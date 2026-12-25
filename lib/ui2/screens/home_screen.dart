@@ -3644,8 +3644,9 @@ class _HomeScreenState extends State<HomeScreen>
     final g = _greeting(widget.hour ?? DateTime.now().hour, l);
 
     if (d == null) {
-      return _refreshable(ListView(padding: pad, children: [
-        const SizedBox(height: S.x8),
+      return _refreshable(ListView(padding: pad.copyWith(top: S.x2), children: [
+        ScreenTitle(l?.tabToday ?? 'Today',
+            trailing: const ProfileAvatar(accent: C.domHome)),
         // No day on screen ⇒ no `todayId`, so this renders the dated form.
         // Shown here TOO: a first run, a failed read and a sync in flight are
         // exactly when "how far are we?" is worth answering, and the header
@@ -3755,28 +3756,16 @@ class _HomeScreenState extends State<HomeScreen>
         : (_days.length <= 1 && d.sleepMin.isEmpty ? 0 : null);
 
     final stale = staleInsightsCard(d.insightsStale, _syncOf(c), l);
-    // Above the greeting, not below it: if the app had to rebuild the database
-    // to start, that outranks anything else this screen has to say today.
+    // Straight under the greeting, above everything else: if the app had to
+    // rebuild the database to start, that outranks the rest of this screen.
     final rebuilt = dbRebuiltCard(dbRebuildOf(c), l);
 
-    return _refreshable(ListView(padding: pad, children: [
-      if (rebuilt != null) ...[const SizedBox(height: S.x3), rebuilt],
-
-      // ── the one observation Home is allowed to make ──
-      //
-      // OUTSIDE the derived / not-derived split, and above the rings, for two
-      // separate reasons. It outranks them: when this fires it is what matters
-      // today, which is the question this screen answers, and under them it
-      // would read as a footnote to three numbers. And it does not depend on
-      // them — the watch comes off the CROSSDAY rollup, so it can carry a real
-      // state on a morning whose own bundle has not derived yet, which is
-      // exactly the morning you would most want to be told.
-      if (_bodyWatch(c, d, todayLabel(widget.now)) case final watch?)
-        Slow(section: HomeSection.core, child: Column(children: watch)),
+    return _refreshable(ListView(padding: pad.copyWith(top: S.x2), children: [
       // ── greeting ──
       Padding(
-        padding: const EdgeInsets.only(top: S.x3, bottom: S.x5),
-        child: Row(children: [
+        // [ScreenTitle]'s own inset: the avatar is on the same spot on every tab.
+        padding: const EdgeInsets.fromLTRB(S.x1, S.x2, S.x1, S.x5),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -3836,6 +3825,20 @@ class _HomeScreenState extends State<HomeScreen>
         ],
             ),
       ),
+
+      if (rebuilt != null) ...[rebuilt, const SizedBox(height: S.x3)],
+
+      // ── the one observation Home is allowed to make ──
+      //
+      // OUTSIDE the derived / not-derived split, and above the rings, for two
+      // separate reasons. It outranks them: when this fires it is what matters
+      // today, which is the question this screen answers, and under them it
+      // would read as a footnote to three numbers. And it does not depend on
+      // them — the watch comes off the CROSSDAY rollup, so it can carry a real
+      // state on a morning whose own bundle has not derived yet, which is
+      // exactly the morning you would most want to be told.
+      if (_bodyWatch(c, d, todayLabel(widget.now)) case final watch?)
+        Slow(section: HomeSection.core, child: Column(children: watch)),
 
       if (bare) ...[
         const _RecoveryStallCard(),

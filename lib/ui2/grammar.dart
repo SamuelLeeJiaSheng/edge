@@ -2860,13 +2860,22 @@ class ScreenTitle extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(S.x1, S.x2, S.x1, S.x3),
       child: Row(
+        // From the top, so [trailing] stays put however tall the title grows:
+        // the avatar has to sit on the same spot on every tab.
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Text(
-              title,
-              style: F.t1.copyWith(color: p.ink),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: Container(
+              // Level with [trailing]; a title alone is only as tall as its text.
+              constraints:
+                  BoxConstraints(minHeight: trailing == null ? 0 : S.tap),
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                title,
+                style: F.t1.copyWith(color: p.ink),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
           ?trailing,
