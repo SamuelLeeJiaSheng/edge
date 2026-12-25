@@ -1,0 +1,68 @@
+# An unsigned iPhone build of a redesign branch, for the fork owner's own
+# phones. It makes no release and uses no secrets: the file is kept on the run
+# page for a week. Whoever installs it signs it with their own Apple account.
+name: iphone-test-build
+
+on:
+  push:
+    branches: ['redesign/**']
+  workflow_dispatch:
+
+concurrency:
+  group: iphone-test-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    # Same image and Flutter pin as build.yml's `ios` job; the reasons are there.
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Xcode version
+        run: xcodebuild -version
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.6'
+
+      # The Crashlytics build phase calls this. Without a Firebase project it
+      # has nowhere to upload to, and the phase carries on.
+      - name: Install flutterfire
+        run: dart pub global activate flutterfire_cli 1.4.0
+
+      - name: App identity
+        run: |
+          cat > ios/Config/Signing.xcconfig <<'EOF'
+          APP_BUNDLE_IDENTIFIER = com.samuelleejiasheng.strapedge
+          APP_WIDGET_BUNDLE_IDENTIFIER = $(APP_BUNDLE_IDENTIFIER).OpenStrapWidget
+          APP_GROUP_IDENTIFIER = group.com.samuelleejiasheng.strapedge
+          APPLE_DEVELOPMENT_TEAM =
+          EOF
+
+      - run: flutter pub get
+
+      - name: Build
+        run: flutter build ios --release --no-codesign
+
+      # The Watch app cannot survive being signed again by a free account.
+      - name: Package
+        run: |
+          rm -rf build/ios/iphoneos/Runner.app/Watch
+          mkdir -p out/Payload
+          cp -R build/ios/iphoneos/Runner.app out/Payload/
+          cd out && zip -qry strap-redesign-unsigned.ipa Payload && rm -rf Payload
+          ls -lh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strap-redesign-unsigned
+          path: out/strap-redesign-unsigned.ipa
+          retention-days: 7
+          if-no-files-found: error
