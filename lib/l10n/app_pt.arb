@@ -4805,7 +4805,9 @@
   "streakDaysCount": "{n, plural, =0{{n} dias} one{{n} dia} other{{n} dias}}",
   "streakTopTier": "Nível máximo",
   "sleepBedtimeTitle": "Suas últimas {n} noites",
+  "@sleepBedtimeTitle": {"placeholders": {"n": {"type": "int"}}},
   "sleepBedtimeSummary": "Você adormeceu a até 30 minutos de {time} em {hits} de {n} noites.",
+  "@sleepBedtimeSummary": {"placeholders": {"time": {"type": "String"}, "hits": {"type": "int"}, "n": {"type": "int"}}},
   "sleepHeartRateDip": "Queda da frequência",
   "healthBeatsTitle": "Seus batimentos na última noite",
   "healthBeatsBody": "Cada ponto compara um batimento com o seguinte. Uma nuvem mais larga indica mais variação.",
@@ -4816,5 +4818,6 @@
   "gesturesYourStrap": "Sua pulseira",
   "gesturesGlassesLater": "Ainda não conecta. Previsto para uma versão futura.",
   "workoutWeekAverage": "Média {value}",
+  "@workoutWeekAverage": {"placeholders": {"value": {"type": "String"}}},
   "workoutStrengthTitle": "Força"
 }

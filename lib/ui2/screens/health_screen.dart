@@ -2204,7 +2204,7 @@ class _NightBeatsState extends State<_NightBeats> with RevisionReload {
       padding: const EdgeInsets.only(top: S.x3),
       child: Surface(
         onTap: () => go(c, const Beats()),
-        child: ChartFrame(
+        child: Fast(child: ChartFrame(
           title: l?.healthBeatsTitle ?? 'Your heartbeats last night',
           unit: 'ms',
           height: 260,
@@ -2217,7 +2217,7 @@ class _NightBeatsState extends State<_NightBeats> with RevisionReload {
             size: Size.infinite,
             painter: Poincare(_nn, p.on(C.green), axis: axis, grid: p.line),
           ),
-        ),
+        )),
       ),
     );
   }

@@ -17,6 +17,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../l10n/app_localizations.dart';
 import 'grammar.dart';
 import 'theme.dart';
+import 'skeleton/guide_plot.dart' show GuideDecoration;
 
 /// The four primary destinations, in bar order.
 enum ShellDomain {
@@ -262,7 +263,7 @@ class _TabBar extends StatelessWidget {
   }
 }
 
-class _Rings extends CustomPainter {
+class _Rings extends CustomPainter implements GuideDecoration {
   final Color ink;
   const _Rings(this.ink);
 

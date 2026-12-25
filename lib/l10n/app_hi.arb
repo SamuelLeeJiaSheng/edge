@@ -4819,7 +4819,9 @@
   "streakDaysCount": "{n, plural, one{{n} दिन} other{{n} दिन}}",
   "streakTopTier": "सर्वोच्च स्तर",
   "sleepBedtimeTitle": "आपकी पिछली {n} रातें",
+  "@sleepBedtimeTitle": {"placeholders": {"n": {"type": "int"}}},
   "sleepBedtimeSummary": "{n} में से {hits} रातों में आप {time} के 30 मिनट के भीतर सो गए।",
+  "@sleepBedtimeSummary": {"placeholders": {"time": {"type": "String"}, "hits": {"type": "int"}, "n": {"type": "int"}}},
   "sleepHeartRateDip": "हृदय गति में कमी",
   "healthBeatsTitle": "पिछली रात आपकी धड़कनें",
   "healthBeatsBody": "हर बिंदु एक धड़कन की तुलना अगली से करता है। चौड़ा बादल मतलब ज़्यादा बदलाव।",
@@ -4830,5 +4832,6 @@
   "gesturesYourStrap": "आपका बैंड",
   "gesturesGlassesLater": "अभी कनेक्ट नहीं हो सकता। आगे के संस्करण में आएगा।",
   "workoutWeekAverage": "औसत {value}",
+  "@workoutWeekAverage": {"placeholders": {"value": {"type": "String"}}},
   "workoutStrengthTitle": "ताकत"
 }

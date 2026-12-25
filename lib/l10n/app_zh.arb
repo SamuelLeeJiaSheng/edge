@@ -4819,7 +4819,9 @@
   "streakDaysCount": "{n, plural, other{{n} 天}}",
   "streakTopTier": "最高等级",
   "sleepBedtimeTitle": "最近 {n} 晚",
+  "@sleepBedtimeTitle": {"placeholders": {"n": {"type": "int"}}},
   "sleepBedtimeSummary": "{n} 晚中有 {hits} 晚在 {time} 前后 30 分钟内入睡。",
+  "@sleepBedtimeSummary": {"placeholders": {"time": {"type": "String"}, "hits": {"type": "int"}, "n": {"type": "int"}}},
   "sleepHeartRateDip": "心率下降",
   "healthBeatsTitle": "昨晚的每次心跳",
   "healthBeatsBody": "每个点是一次心跳与下一次的对比。点云越宽，变化越大。",
@@ -4830,5 +4832,6 @@
   "gesturesYourStrap": "你的手环",
   "gesturesGlassesLater": "暂时无法连接，计划在后续版本支持。",
   "workoutWeekAverage": "平均 {value}",
+  "@workoutWeekAverage": {"placeholders": {"value": {"type": "String"}}},
   "workoutStrengthTitle": "力量"
 }

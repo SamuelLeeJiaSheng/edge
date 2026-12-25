@@ -1109,8 +1109,8 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     return Surface(
       elevation: 2,
       child: Column(children: [
-        Text((l?.sleepDetailTotalSleep ?? 'Total sleep').toUpperCase(),
-            style: F.over.copyWith(color: p.ink3),
+        Text(l?.sleepDetailTotalSleep ?? 'Total sleep',
+            style: F.cap.copyWith(color: p.ink3),
           ),
         const SizedBox(height: S.x1),
         _values(Figure(
@@ -1769,7 +1769,8 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     if (axis == null) return const [];
     return [
       const SizedBox(height: S.x4),
-      _values(ChartFrame(
+      ChartFrame(
+        section: SleepSection.signals,
         title: l?.sleepDetailHeartRate ?? 'Heart rate',
         unit: 'bpm',
         height: 62,
@@ -1778,7 +1779,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
         child: CustomPaint(
             size: Size.infinite,
             painter: LineChart(series, p.on(C.red), axis: axis)),
-      )),
+      ),
     ];
   }
 

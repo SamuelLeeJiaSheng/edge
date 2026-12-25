@@ -888,11 +888,13 @@ class LiveShellState extends State<LiveShell> {
                     alignment: Alignment.center,
                     decoration:
                         BoxDecoration(color: p.card2, borderRadius: R.rPill),
-                    child: Text(
-                        paused
-                            ? (l?.activityLiveResumeLabel ?? 'Resume')
-                            : (l?.activityLivePauseLabel ?? 'Pause'),
-                        style: F.head.copyWith(color: p.ink)),
+                    child: ExcludeSemantics(
+                      child: Text(
+                          paused
+                              ? (l?.activityLiveResumeLabel ?? 'Resume')
+                              : (l?.activityLivePauseLabel ?? 'Pause'),
+                          style: F.head.copyWith(color: p.ink)),
+                    ),
                   ),
                 ),
               ),
@@ -907,8 +909,10 @@ class LiveShellState extends State<LiveShell> {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                         color: p.fill(C.domMove), borderRadius: R.rPill),
-                    child: Text(l?.activitySummaryFinish ?? 'Finish',
-                        style: F.head.copyWith(color: p.inkOnFill)),
+                    child: ExcludeSemantics(
+                      child: Text(l?.activitySummaryFinish ?? 'Finish',
+                          style: F.head.copyWith(color: p.inkOnFill)),
+                    ),
                   ),
                 ),
               ),

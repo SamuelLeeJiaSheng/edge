@@ -18426,7 +18426,9 @@
   "streakDaysCount": "{n, plural, other{{n} วัน}}",
   "streakTopTier": "ระดับสูงสุด",
   "sleepBedtimeTitle": "{n} คืนล่าสุดของคุณ",
+  "@sleepBedtimeTitle": {"placeholders": {"n": {"type": "int"}}},
   "sleepBedtimeSummary": "คุณหลับภายใน 30 นาทีจาก {time} ใน {hits} จาก {n} คืน",
+  "@sleepBedtimeSummary": {"placeholders": {"time": {"type": "String"}, "hits": {"type": "int"}, "n": {"type": "int"}}},
   "sleepHeartRateDip": "อัตราหัวใจลดลง",
   "healthBeatsTitle": "การเต้นของหัวใจเมื่อคืน",
   "healthBeatsBody": "แต่ละจุดเทียบการเต้นหนึ่งครั้งกับครั้งถัดไป กลุ่มจุดที่กว้างกว่าหมายถึงความแปรผันมากกว่า",
@@ -18437,5 +18439,6 @@
   "gesturesYourStrap": "สายรัดของคุณ",
   "gesturesGlassesLater": "ยังเชื่อมต่อไม่ได้ วางแผนไว้ในรุ่นถัดไป",
   "workoutWeekAverage": "เฉลี่ย {value}",
+  "@workoutWeekAverage": {"placeholders": {"value": {"type": "String"}}},
   "workoutStrengthTitle": "ความแข็งแรง"
 }

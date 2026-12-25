@@ -10589,7 +10589,9 @@
   "@streakDaysCount": {"placeholders": {"n": {"type": "int"}}},
   "streakTopTier": "Высший уровень",
   "sleepBedtimeTitle": "Последние ночи: {n}",
+  "@sleepBedtimeTitle": {"placeholders": {"n": {"type": "int"}}},
   "sleepBedtimeSummary": "Вы засыпали в пределах 30 минут от {time}: {hits} из {n} ночей.",
+  "@sleepBedtimeSummary": {"placeholders": {"time": {"type": "String"}, "hits": {"type": "int"}, "n": {"type": "int"}}},
   "sleepHeartRateDip": "Снижение пульса",
   "healthBeatsTitle": "Удары сердца прошлой ночью",
   "healthBeatsBody": "Каждая точка сравнивает один удар со следующим. Чем шире облако, тем больше разброс.",
@@ -10600,5 +10602,6 @@
   "gesturesYourStrap": "Ваш браслет",
   "gesturesGlassesLater": "Пока не подключаются. Запланировано в следующей версии.",
   "workoutWeekAverage": "В среднем {value}",
+  "@workoutWeekAverage": {"placeholders": {"value": {"type": "String"}}},
   "workoutStrengthTitle": "Сила"
 }
