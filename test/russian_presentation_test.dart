@@ -109,7 +109,7 @@ void main() {
         ru,
         'no readiness inputs present — "—" (never imputed).',
       ),
-      contains('не подставляются искусственно'),
+      contains('За ночь не записано данных'),
     );
     expect(
       presentationText(ru, 'A user-entered sentence'),

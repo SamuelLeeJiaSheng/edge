@@ -23,6 +23,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:latlong2/latlong.dart' show LatLng;
 import 'package:provider/provider.dart';
 
+import 'package:openstrap_analytics/onehz.dart' show quietHrrMinDays;
+
 import '../../data/db.dart';
 import '../../gps/gps_source.dart';
 import '../../gps/ghost_math.dart' show ghostUnusableReason;
@@ -35,6 +37,7 @@ import '../../health/auto_workout_import.dart';
 import '../../health/health_workout_import.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/decimal_text.dart';
+import '../../l10n/presentation_text.dart' show presentationText;
 import '../../models/metric.dart';
 import '../../state/app_state.dart';
 import '../../state/clock_format.dart' show formatClockOf;
@@ -465,7 +468,20 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
                           ? (loc?.homeRingNoStrain ?? 'No strain')
                           : (loc?.homeCalibratingDays(days.have, days.need) ??
                               '${days.have} of ${days.need} days'),
-                      style: F.head.copyWith(color: p.ink2))
+                      style: F.head.copyWith(color: p.ink2)),
+                if (v == null && days == null)
+                  if (whyFromNote(d.strain.note, unit: 'days') ??
+                          (d.strain7.every((x) => x == null)
+                              ? (loc?.homeFirstWeekStrain(quietHrrMinDays + 1) ??
+                                  'Strain: from day ${quietHrrMinDays + 1}')
+                              : null)
+                      case final why?) ...[
+                    const SizedBox(height: S.x1),
+                    Text(presentationText(loc, why),
+                        style: F.cap.copyWith(color: p.ink2)),
+                  ],
+                if (v == null)
+                  const SizedBox.shrink()
                 else
                   _figure(p, displayFixed(v, 1), loc?.homeStrainOf21 ?? 'of 21',
                       F.n34.copyWith(color: p.on(C.domMove))),

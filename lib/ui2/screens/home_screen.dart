@@ -37,6 +37,8 @@ import 'dart:async';
 import 'dart:ui' as ui show TextDirection;
 
 import 'package:clock/clock.dart' as pc;
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
@@ -478,17 +480,12 @@ Widget? batteryLine(BuildContext c) {
   final (pct, charging) = battery;
   final p = P.of(c);
   final color = lowBattery(pct, charging) ? p.on(C.red) : p.ink3;
-  return Pressable(
-    onTap: () => go(c, const BandGestures()),
-    semanticLabel: '${AppLocalizations.of(c)?.gesturesYourStrap ?? 'Your strap'}'
-        ', ${pct.round()}%',
-    child: Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(charging ? LucideIcons.batteryCharging : LucideIcons.battery,
-          size: 13, color: color),
-      const SizedBox(width: 3),
-      Text('${pct.round()}%', style: F.cap.copyWith(color: color)),
-    ]),
-  );
+  return Row(mainAxisSize: MainAxisSize.min, children: [
+    Icon(charging ? LucideIcons.batteryCharging : LucideIcons.battery,
+        size: 13, color: color),
+    const SizedBox(width: 3),
+    Text('${pct.round()}%', style: F.cap.copyWith(color: color)),
+  ]);
 }
 
 /// The status line as Home renders it, so the loading / failed / bare paths
@@ -2529,9 +2526,46 @@ class _RingText extends StatelessWidget {
 
 /// The day's heart rate on Home: the curve, with sleep and workouts behind it.
 /// The whole-day screen draws the same [graph] with movement and gaps on top.
+/// The recovery dial before its first score: how many of the nights it needs
+/// are in, and what to do for the next one.
+Widget _nightsDial(BuildContext c, int nights, {VoidCallback? onTap}) {
+  final l = AppLocalizations.of(c);
+  return Surface(
+    elevation: 2,
+    child: Column(children: [
+      _HeroDial(
+          _ringOf(
+              HomeRingKind.recovery,
+              HomeData(
+                  readiness: Metric(
+                      note: 'need_baseline:have=$nights,'
+                          'need=$readinessCompositeMinBaseline')),
+              l),
+          onTap: onTap),
+      Text(
+          l?.homeNothingDerivedBody ??
+              'Wear your device tonight and open the app in the morning.',
+          textAlign: TextAlign.center,
+          style: F.cap.copyWith(color: P.of(c).ink2)),
+    ]),
+  );
+}
+
+/// The heart-rate scale of one day: the readings rounded out to 20s with a
+/// whole number in the middle, so the line fills the card.
+AxisSpec? _hrAxis(List<double?> hr) {
+  final v = [for (final x in hr) if (x != null && x.isFinite) x];
+  if (v.isEmpty) return null;
+  final lo = (v.reduce(math.min) / 20).floor() * 20;
+  var hi = (v.reduce(math.max) / 20).ceil() * 20;
+  if (hi <= lo) hi = lo + 20;
+  if ((hi - lo) % 40 != 0) hi += 20;
+  return AxisSpec(min: lo.toDouble(), max: hi.toDouble(), format: axisInt);
+}
+
 Widget? homeDayCard(BuildContext c, DayGraph graph, {VoidCallback? onTap}) {
   if (!graph.hasCurve) return null;
-  final axis = AxisSpec.of([for (final v in graph.hr) ?v], ticks: 3);
+  final axis = _hrAxis(graph.hr);
   if (axis == null) return null;
   final p = P.of(c);
   final l = AppLocalizations.of(c);
@@ -2573,13 +2607,17 @@ Widget? homeDayCard(BuildContext c, DayGraph graph, {VoidCallback? onTap}) {
             painter: LineChart(graph.hr, p.ink, fill: false, axis: axis),
           ),
         ),
-        // A thin line where the band was double-tapped.
-        for (final t in graph.taps)
+        // A dot on the clock where the band was double-tapped, clear of the
+        // curve. Taps in the same few minutes share one.
+        for (final t in {for (final t in graph.taps) t ~/ 10 * 10})
           Positioned.fill(
             child: Align(
-              alignment: Alignment((t + .5) / n * 2 - 1, 0),
-              child: SizedBox(
-                  width: 2, height: double.infinity, child: ColoredBox(color: tap)),
+              alignment: Alignment((t + 5) / n * 2 - 1, 1),
+              child: Container(
+                  width: 7,
+                  height: 7,
+                  decoration:
+                      BoxDecoration(color: tap, shape: BoxShape.circle)),
             ),
           ),
       ]),
@@ -3629,18 +3667,7 @@ class _HomeScreenState extends State<HomeScreen>
         // Nothing recorded yet: the same dial, counting from none of the nights
         // recovery needs.
         if (!_model.loading && !failed && widget.data == null && _days.isEmpty) ...[
-          Surface(
-            elevation: 2,
-            child: Center(
-              child: _HeroDial(_ringOf(
-                  HomeRingKind.recovery,
-                  HomeData(
-                      readiness: Metric(
-                          note: 'need_baseline:have=0,'
-                              'need=$readinessCompositeMinBaseline')),
-                  l)),
-            ),
-          ),
+          _nightsDial(c, 0),
           const SizedBox(height: S.x3),
         ],
         if (failed)
@@ -3722,6 +3749,10 @@ class _HomeScreenState extends State<HomeScreen>
         d.readiness.isEmpty &&
         (_days.length <= readinessCompositeMinBaseline ||
             recoveryNightsLeft != null);
+    // Nights the baseline already holds; none at all on the strap's first day.
+    final firstNights = d.baselines?['resting_hr'] is Map
+        ? baselineNights(d.baselines!['resting_hr'])
+        : (_days.length <= 1 && d.sleepMin.isEmpty ? 0 : null);
 
     final stale = staleInsightsCard(d.insightsStale, _syncOf(c), l);
     // Above the greeting, not below it: if the app had to rebuild the database
@@ -3771,6 +3802,12 @@ class _HomeScreenState extends State<HomeScreen>
               // only by opening Profile > Devices.
               // Builders: only these two lines follow sync batches and
               // battery ticks, not the whole Home build.
+              // Together they are the strap's line, and open its page.
+              Pressable(
+                onTap: () => go(c, const BandGestures()),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
               Builder(builder: (c) => syncedThroughLine(c, _day ?? (mask ? todayLabel(widget.now) : d.dayId), l,
                         ),
                       ),
@@ -3787,6 +3824,8 @@ class _HomeScreenState extends State<HomeScreen>
                                 );
               },
                       ),
+                    ]),
+              ),
             ],
                   ),
           ),
@@ -3901,6 +3940,9 @@ class _HomeScreenState extends State<HomeScreen>
                 ),
             icon: LucideIcons.heart,
           )
+        else if (firstWeeks && firstNights != null)
+          _nightsDial(c, firstNights,
+              onTap: () => go(c, const ReadinessDetail()))
         else
           Builder(builder: (c) {
             final need = needMessageFromNote(d.readiness.note);
