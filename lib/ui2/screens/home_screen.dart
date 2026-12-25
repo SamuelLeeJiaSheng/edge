@@ -54,6 +54,7 @@ import '../../compute/findings.dart'
         kReadinessEasyBelow,
         kReadinessGoodFrom,
         kReadinessRestBelow;
+import '../../data/triathlon_store.dart' show kTriathlonDoubleTapEventId;
 import '../../data/day_label.dart'
     show calendarDaysBetween, dayLabelOf, localDayStartSec, todayLabel;
 import '../../compute/onehz_pipeline.dart'
@@ -85,6 +86,7 @@ import '../activity/day_strain.dart' show DayStrainDetail;
 import '../profile/alarm.dart'
     show AlarmArmState, alarmArmOf, alarmDoor, alarmGlanceCard;
 import '../profile/devices.dart' show RePair, formatDayTime;
+import '../profile/gestures.dart' show BandGestures;
 import '../profile/profile.dart';
 import '../profile/wearable_numbers.dart'
     show WearableCellsCard, WearableReading, kHomeWearableRows;
@@ -476,13 +478,16 @@ Widget? batteryLine(BuildContext c) {
   final (pct, charging) = battery;
   final p = P.of(c);
   final color = lowBattery(pct, charging) ? p.on(C.red) : p.ink3;
-  return Row(mainAxisSize: MainAxisSize.min, children: [
-    Icon(charging ? LucideIcons.batteryCharging : LucideIcons.battery,
-        size: 13, color: color,
-      ),
-    const SizedBox(width: 3),
-    Text('${pct.round()}%', style: F.cap.copyWith(color: color)),
-  ],
+  return Pressable(
+    onTap: () => go(c, const BandGestures()),
+    semanticLabel: '${AppLocalizations.of(c)?.gesturesYourStrap ?? 'Your strap'}'
+        ', ${pct.round()}%',
+    child: Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(charging ? LucideIcons.batteryCharging : LucideIcons.battery,
+          size: 13, color: color),
+      const SizedBox(width: 3),
+      Text('${pct.round()}%', style: F.cap.copyWith(color: color)),
+    ]),
   );
 }
 
@@ -2532,6 +2537,7 @@ Widget? homeDayCard(BuildContext c, DayGraph graph, {VoidCallback? onTap}) {
   final l = AppLocalizations.of(c);
   final n = graph.slots;
   final asleep = p.on(C.domSleep), workout = p.on(C.domMove);
+  final tap = p.on(C.green);
   return Surface(
     onTap: onTap,
     child: Slow(section: HomeSection.core, child: ChartFrame(
@@ -2547,6 +2553,8 @@ Widget? homeDayCard(BuildContext c, DayGraph graph, {VoidCallback? onTap}) {
       legend: [
         if (graph.rest.isNotEmpty) (l?.dayTimelineAsleep ?? 'Asleep', asleep),
         if (graph.work.isNotEmpty) (l?.dayTimelineWorkout ?? 'Workout', workout),
+        if (graph.taps.isNotEmpty)
+          (l?.dayTimelineDoubleTap ?? 'You double-tapped the band', tap),
       ],
       series: graph.hr,
       child: Stack(children: [
@@ -2565,6 +2573,15 @@ Widget? homeDayCard(BuildContext c, DayGraph graph, {VoidCallback? onTap}) {
             painter: LineChart(graph.hr, p.ink, fill: false, axis: axis),
           ),
         ),
+        // A thin line where the band was double-tapped.
+        for (final t in graph.taps)
+          Positioned.fill(
+            child: Align(
+              alignment: Alignment((t + .5) / n * 2 - 1, 0),
+              child: SizedBox(
+                  width: 2, height: double.infinity, child: ColoredBox(color: tap)),
+            ),
+          ),
       ]),
     )),
   );
@@ -3114,7 +3131,23 @@ Future<Map<String, dynamic>> _softRead(
 /// is another day's heart, so it is refused here.
 Future<DayGraph> _graphOf(LocalRepository repo, String day) async {
   final t = await _softRead(() => repo.getDayTimeline(day));
-  return t['date'] == day ? dayGraph(t) : const DayGraph();
+  if (t['date'] != day) return const DayGraph();
+  final g = dayGraph(t);
+  final start = g.dayStart;
+  if (start == null) return g;
+  return DayGraph(
+    hr: g.hr,
+    movement: g.movement,
+    rest: g.rest,
+    work: g.work,
+    dayStart: start,
+    taps: {
+      for (final e in (t['events'] as List?) ?? const [])
+        if (e is Map && e['event_id'] == kTriathlonDoubleTapEventId)
+          if (e['ts'] case final num ts)
+            if (ts >= start && ts < start + g.slots * 60) (ts - start) ~/ 60,
+    }.toList(),
+  );
 }
 
 /// [day]'s measured SpO₂ %, off the `spo2` series (a device or an import that
@@ -3593,6 +3626,23 @@ class _HomeScreenState extends State<HomeScreen>
         const _RecoveryStallCard(),
         const DetectedActivitiesCard(),
         const TelemetryNotice(),
+        // Nothing recorded yet: the same dial, counting from none of the nights
+        // recovery needs.
+        if (!_model.loading && !failed && widget.data == null && _days.isEmpty) ...[
+          Surface(
+            elevation: 2,
+            child: Center(
+              child: _HeroDial(_ringOf(
+                  HomeRingKind.recovery,
+                  HomeData(
+                      readiness: Metric(
+                          note: 'need_baseline:have=0,'
+                              'need=$readinessCompositeMinBaseline')),
+                  l)),
+            ),
+          ),
+          const SizedBox(height: S.x3),
+        ],
         if (failed)
           StatusCard(
             _day == null

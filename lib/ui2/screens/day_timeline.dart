@@ -469,6 +469,7 @@ class DayGraph {
     this.movement = const [],
     this.rest = const [],
     this.work = const [],
+    this.taps = const [],
     this.dayStart,
   });
 
@@ -490,6 +491,9 @@ class DayGraph {
 
   /// Workouts, same units.
   final List<(int, int, Color)> work;
+
+  /// The minutes the wearer double-tapped the band in, once each.
+  final List<int> taps;
 
   int get slots => hr.length > movement.length ? hr.length : movement.length;
 
