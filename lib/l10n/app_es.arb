@@ -2529,6 +2529,7 @@
   "bandStatusBluetoothOffTitle": "El Bluetooth está apagado",
   "bandStatusBluetoothOffReason": "La radio del teléfono está apagada, así que ninguna app puede alcanzar la banda. Mientras tanto la banda sigue registrando; no se pierde nada.",
   "bandStatusBluetoothOffFix": "Activa el Bluetooth",
+  "pairingBluetoothOnReopen": "Si el Bluetooth ya está activado, cierra la app por completo, vuelve a abrirla e inténtalo de nuevo.",
   "bandStatusBluetoothUnsupportedTitle": "Este teléfono no tiene radio Bluetooth de baja energía",
   "bandStatusBluetoothUnsupportedReason": "La banda solo se puede alcanzar por Bluetooth de baja energía (BLE). Los datos importados siguen funcionando; un enlace en vivo no.",
   "bandStatusReconnectPausedTitle": "La reconexión se ha pausado",

@@ -2523,6 +2523,7 @@
   "bandStatusBluetoothOffTitle": "O Bluetooth está desligado",
   "bandStatusBluetoothOffReason": "O rádio do celular está desligado, então nenhum app consegue alcançar a pulseira. Enquanto isso a pulseira continua gravando; nada se perde.",
   "bandStatusBluetoothOffFix": "Ligue o Bluetooth",
+  "pairingBluetoothOnReopen": "Se o Bluetooth já estiver ligado, feche o app por completo, abra-o de novo e tente outra vez.",
   "bandStatusBluetoothUnsupportedTitle": "Este celular não tem rádio Bluetooth Low Energy",
   "bandStatusBluetoothUnsupportedReason": "A pulseira só pode ser alcançada por Bluetooth Low Energy. Os dados importados continuam funcionando; a conexão ao vivo não.",
   "bandStatusReconnectPausedTitle": "A reconexão foi pausada",

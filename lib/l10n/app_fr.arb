@@ -2515,6 +2515,7 @@
   "bandStatusBluetoothOffTitle": "Le Bluetooth est éteint",
   "bandStatusBluetoothOffReason": "La radio du téléphone est éteinte, donc aucune appli ne peut atteindre le bracelet. Le bracelet continue d’enregistrer pendant ce temps ; rien n’est perdu.",
   "bandStatusBluetoothOffFix": "Activez le Bluetooth",
+  "pairingBluetoothOnReopen": "Si le Bluetooth est déjà activé, fermez complètement l’appli, rouvrez-la et réessayez.",
   "bandStatusBluetoothUnsupportedTitle": "Ce téléphone n’a pas de radio Bluetooth basse consommation",
   "bandStatusBluetoothUnsupportedReason": "Le bracelet n’est joignable que par Bluetooth basse consommation (BLE). Les données importées fonctionnent toujours ; une liaison en direct non.",
   "bandStatusReconnectPausedTitle": "La reconnexion a été mise en pause",

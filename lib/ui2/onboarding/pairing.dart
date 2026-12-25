@@ -366,6 +366,17 @@ class PairingView extends StatelessWidget {
                   style: F.body.copyWith(
                       color: p.on(C.blue), fontWeight: FontWeight.w600)),
             ],
+            // iOS can call a working radio off here (see
+            // `waitForBleAdapterState`), and a fresh launch clears it.
+            if (blocker == BleBlocker.adapterOff &&
+                Theme.of(c).platform == TargetPlatform.iOS) ...[
+              const SizedBox(height: S.x3),
+              Text(
+                  AppLocalizations.of(c)?.pairingBluetoothOnReopen ??
+                      'If Bluetooth is already on, close this app fully, open '
+                          'it again and try once more.',
+                  style: F.body.copyWith(color: p.ink2)),
+            ],
             if (busy) ...[
               const SizedBox(height: S.x8),
               Center(child: CircularProgressIndicator(

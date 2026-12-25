@@ -12225,6 +12225,10 @@
   "@bandStatusBluetoothOffFix": {
     "description": "BandStatus fix action: phone Bluetooth radio is off"
   },
+  "pairingBluetoothOnReopen": "หากเปิด Bluetooth อยู่แล้ว ให้ปิดแอปนี้ให้สนิท เปิดใหม่ แล้วลองอีกครั้ง",
+  "@pairingBluetoothOnReopen": {
+    "description": "iPhone pairing screen, under the Bluetooth-is-off message"
+  },
   "bandStatusBluetoothUnsupportedTitle": "โทรศัพท์นี้ไม่มี Bluetooth Low Energy",
   "@bandStatusBluetoothUnsupportedTitle": {
     "description": "BandStatus card title: phone has no BLE radio"

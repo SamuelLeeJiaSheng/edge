@@ -103,8 +103,8 @@ echo "CocoaPods $(pod --version)"
 # ── 4. The app's code ──
 say "4/6  Getting your app's code"
 if [ -d "$CODE/.git" ]; then
-  # Undo only the two files step 5 edits, then move to the newest version.
-  git -C "$CODE" checkout -q -- ios/Runner.xcodeproj/project.pbxproj ios/Runner/Info.plist
+  # Undo only the file step 5 edits, then move to the newest version.
+  git -C "$CODE" checkout -q -- ios/Runner.xcodeproj/project.pbxproj
   git -C "$CODE" pull --ff-only || stop "The code could not be updated."
 else
   git clone --depth 1 -b "$BRANCH" "$REPO" "$CODE" || stop "The code could not be downloaded."
@@ -123,7 +123,6 @@ EOF
 # The Watch app cannot be signed by an account with no Apple Watch registered,
 # and it would stop the iPhone app from building.
 bash scripts/leave_out_watch_app.sh || stop "The project could not be prepared."
-/usr/libexec/PlistBuddy -c 'Set :CFBundleDisplayName Strap Redesign' ios/Runner/Info.plist
 flutter pub get || stop "The app's parts could not be downloaded."
 
 # ── 6. Build and install ──
@@ -157,9 +156,9 @@ flutter run --release -d "$(printf '%s' "$phone" | cut -f1)" < /dev/tty
 result=$?
 
 if [ $result -eq 0 ]; then
-  say "DONE. Look for \"Strap Redesign\" on your iPhone."
+  say "DONE. Look for \"Strap New\" on your iPhone."
 else
-  say "It did not finish cleanly. If \"Strap Redesign\" is on your iPhone anyway, that is fine."
+  say "It did not finish cleanly. If \"Strap New\" is on your iPhone anyway, that is fine."
 fi
 echo "First time only: on the iPhone, Settings > General > VPN & Device Management > your Apple ID > Trust."
 echo "It works for 7 days. Run this again to renew it, and do not delete the app."

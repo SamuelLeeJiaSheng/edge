@@ -2564,6 +2564,7 @@
   "bandStatusBluetoothOffTitle": "Il Bluetooth è spento",
   "bandStatusBluetoothOffReason": "La radio del telefono è spenta, quindi nessuna app può raggiungere la fascia. Nel frattempo la fascia continua a registrare; non si perde nulla.",
   "bandStatusBluetoothOffFix": "Attiva il Bluetooth",
+  "pairingBluetoothOnReopen": "Se il Bluetooth è già attivo, chiudi del tutto l'app, riaprila e riprova.",
   "bandStatusBluetoothUnsupportedTitle": "Questo telefono non ha una radio Bluetooth Low Energy",
   "bandStatusBluetoothUnsupportedReason": "La fascia è raggiungibile solo tramite Bluetooth Low Energy. I dati importati funzionano comunque; un collegamento diretto no.",
   "bandStatusReconnectPausedTitle": "La riconnessione è stata sospesa",

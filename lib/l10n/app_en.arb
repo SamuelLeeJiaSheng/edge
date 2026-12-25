@@ -12804,6 +12804,10 @@
   "@bandStatusBluetoothOffFix": {
     "description": "BandStatus fix action: phone Bluetooth radio is off"
   },
+  "pairingBluetoothOnReopen": "If Bluetooth is already on, close this app fully, open it again and try once more.",
+  "@pairingBluetoothOnReopen": {
+    "description": "iPhone pairing screen, under the Bluetooth-is-off message"
+  },
   "bandStatusBluetoothUnsupportedTitle": "This phone has no Bluetooth Low Energy radio",
   "@bandStatusBluetoothUnsupportedTitle": {
     "description": "BandStatus card title: phone has no BLE radio"

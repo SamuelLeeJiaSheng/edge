@@ -2515,6 +2515,7 @@
   "bandStatusBluetoothOffTitle": "蓝牙已关闭",
   "bandStatusBluetoothOffReason": "手机的蓝牙已关闭，任何应用都无法连接到手环。手环在此期间仍会继续记录，不会丢失任何数据。",
   "bandStatusBluetoothOffFix": "打开蓝牙",
+  "pairingBluetoothOnReopen": "如果蓝牙已经打开，请完全关闭本应用，重新打开后再试一次。",
   "bandStatusBluetoothUnsupportedTitle": "此手机没有低功耗蓝牙硬件",
   "bandStatusBluetoothUnsupportedReason": "只能通过低功耗蓝牙（BLE）连接手环。导入的数据仍然可用；实时连接则不行。",
   "bandStatusReconnectPausedTitle": "重新连接已暂停",

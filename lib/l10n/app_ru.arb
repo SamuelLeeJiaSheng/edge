@@ -5875,6 +5875,7 @@
   "bandStatusBluetoothOffTitle": "Bluetooth выключен",
   "bandStatusBluetoothOffReason": "Bluetooth телефона выключен, поэтому ни одно приложение не может связаться с браслетом. Он продолжает запись, данные не теряются.",
   "bandStatusBluetoothOffFix": "Включить Bluetooth",
+  "pairingBluetoothOnReopen": "Если Bluetooth уже включён, полностью закройте приложение, откройте его снова и повторите попытку.",
   "bandStatusBluetoothUnsupportedTitle": "Телефон не поддерживает Bluetooth Low Energy",
   "bandStatusBluetoothUnsupportedReason": "Браслет подключается только через Bluetooth Low Energy. Импортированные данные доступны, подключение в реальном времени — нет.",
   "bandStatusReconnectPausedTitle": "Повторное подключение приостановлено",

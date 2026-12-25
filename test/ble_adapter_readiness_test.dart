@@ -75,4 +75,41 @@ void main() {
       throwsA(same(error)),
     );
   });
+
+  group('iOS pairing: an off that passes', () {
+    test('off then on is on', () async {
+      expect(
+        await waitForBleAdapterState(
+          Stream.fromIterable(['unknown', 'off', 'on']),
+          timeout: const Duration(seconds: 2),
+          offMayPass: true,
+        ),
+        'on',
+      );
+    });
+
+    test('off that stays off is still off at the deadline', () async {
+      final states = StreamController<String>();
+      final ready = waitForBleAdapterState(
+        states.stream,
+        timeout: const Duration(milliseconds: 10),
+        offMayPass: true,
+      );
+      states.add('off');
+      expect(await ready, 'off');
+      expect(states.hasListener, isFalse);
+      await states.close();
+    });
+
+    test('a refused permission is not waited out', () async {
+      expect(
+        await waitForBleAdapterState(
+          Stream.fromIterable(['off', 'unauthorized', 'on']),
+          timeout: const Duration(seconds: 2),
+          offMayPass: true,
+        ),
+        'unauthorized',
+      );
+    });
+  });
 }

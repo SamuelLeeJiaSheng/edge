@@ -108,22 +108,33 @@ class BleUnavailableException implements Exception {
 /// Wait past the adapter's initial/transition states before issuing a radio
 /// command. A deadline or an ended stream leaves the state unknown; neither
 /// proves that Bluetooth is off. State names keep this independent of FBP.
+///
+/// [offMayPass]: hold an `off` until the deadline in case `on` follows, and
+/// return it only if none does. iOS reports a powered-on radio as off to an app
+/// that pairs through AccessorySetupKit until it has an approved accessory, and
+/// again for a moment while the pairing sheet closes.
 Future<String> waitForBleAdapterState(
   Stream<String> states, {
   required Duration timeout,
+  bool offMayPass = false,
 }) async {
   final result = Completer<String>();
+  var held = 'unknown';
   final sub = states.listen((state) {
+    if (offMayPass && (state == 'off' || state == 'turningOff')) {
+      held = state;
+      return;
+    }
     if (state != 'unknown' && state != 'turningOn' && !result.isCompleted) {
       result.complete(state);
     }
   }, onError: (Object error, StackTrace stack) {
     if (!result.isCompleted) result.completeError(error, stack);
   }, onDone: () {
-    if (!result.isCompleted) result.complete('unknown');
+    if (!result.isCompleted) result.complete(held);
   });
   final deadline = Timer(timeout, () {
-    if (!result.isCompleted) result.complete('unknown');
+    if (!result.isCompleted) result.complete(held);
   });
   try {
     return await result.future;

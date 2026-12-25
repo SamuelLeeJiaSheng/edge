@@ -2992,10 +2992,16 @@ class BleEngine {
   /// Read past pre-init/resetting states without an unbounded startup await.
   static const Duration _blockerProbe = Duration(seconds: 2);
 
-  Future<String> _readAdapterState() => waitForBleAdapterState(
-    FlutterBluePlus.adapterState.map((s) => s.name),
-    timeout: _blockerProbe,
-  );
+  Future<String> _readAdapterState({bool connecting = false}) {
+    // Same allowance the ring's link makes after its pairing sheet
+    // (oura_link.dart `_awaitAdapterOn`).
+    final wait = connecting && Platform.isIOS;
+    return waitForBleAdapterState(
+      FlutterBluePlus.adapterState.map((s) => s.name),
+      timeout: wait ? const Duration(seconds: 10) : _blockerProbe,
+      offMayPass: wait,
+    );
+  }
 
   Future<BleBlocker?> _detectBlocker() async {
     try {
@@ -3119,7 +3125,7 @@ class BleEngine {
       // central initially reports Unknown even with the radio on. Calling
       // connect immediately makes Darwin reject it with generic "Bluetooth
       // must be turned on" text, forcing an unnecessary user retry.
-      final adapter = await _readAdapterState();
+      final adapter = await _readAdapterState(connecting: true);
       if (adapter != 'on') {
         final blocker = classifyBleBlocker(adapterState: adapter);
         if (blocker != null) {

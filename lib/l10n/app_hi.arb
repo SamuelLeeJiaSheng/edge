@@ -2515,6 +2515,7 @@
   "bandStatusBluetoothOffTitle": "ब्लूटूथ बंद है",
   "bandStatusBluetoothOffReason": "फ़ोन का रेडियो बंद है, इसलिए कोई भी ऐप बैंड तक नहीं पहुँच सकता। इस दौरान बैंड रिकॉर्ड करता रहता है; कुछ भी नहीं खोता।",
   "bandStatusBluetoothOffFix": "ब्लूटूथ चालू करें",
+  "pairingBluetoothOnReopen": "अगर ब्लूटूथ पहले से चालू है, तो ऐप को पूरी तरह बंद करें, फिर से खोलें और दोबारा कोशिश करें।",
   "bandStatusBluetoothUnsupportedTitle": "इस फ़ोन में ब्लूटूथ लो एनर्जी रेडियो नहीं है",
   "bandStatusBluetoothUnsupportedReason": "बैंड तक केवल ब्लूटूथ लो एनर्जी (BLE) से पहुँचा जा सकता है। आयात किया गया डेटा फिर भी काम करता है; लाइव लिंक नहीं।",
   "bandStatusReconnectPausedTitle": "फिर से जोड़ना रोक दिया गया है",
