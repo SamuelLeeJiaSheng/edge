@@ -29,6 +29,7 @@ import '../../import/whoop_import.dart' show WhoopPartialImportException;
 import '../../l10n/app_localizations.dart';
 import '../../state/app_state.dart';
 import '../../sync/reset_gate.dart';
+import '../pairing/pair_widgets.dart';
 import '../ui2.dart';
 
 /// What an import actually achieved, including what it could NOT use.
@@ -257,8 +258,15 @@ class _PassphraseDialogState extends State<_PassphraseDialog> {
   Widget build(BuildContext c) {
     final creating = widget.creating;
     final l = AppLocalizations.of(c);
+    final p = P.of(c);
     return AlertDialog(
       scrollable: true,
+      backgroundColor: p.card,
+      surfaceTintColor: p.card,
+      shape: RoundedRectangleBorder(
+          borderRadius: R.rXl, side: BorderSide(color: p.line)),
+      titleTextStyle: F.t2.copyWith(color: p.ink),
+      contentTextStyle: F.body.copyWith(color: p.ink2),
       title: Text(creating
           ? (l?.welcomeChoosePassphrase ?? 'Choose a passphrase')
           : (l?.welcomePassphrase ?? 'Passphrase')),
@@ -277,8 +285,8 @@ class _PassphraseDialogState extends State<_PassphraseDialog> {
           controller: _a,
           obscureText: true,
           autofocus: true,
-          decoration: InputDecoration(
-              labelText: l?.welcomePassphrase ?? 'Passphrase'),
+          style: F.head.copyWith(color: p.ink),
+          decoration: setupField(p, label: l?.welcomePassphrase ?? 'Passphrase'),
           onSubmitted: creating ? null : (_) => _submit(),
         ),
         if (creating) ...[
@@ -286,21 +294,23 @@ class _PassphraseDialogState extends State<_PassphraseDialog> {
           TextField(
             controller: _b,
             obscureText: true,
-            decoration: InputDecoration(
-                labelText: l?.welcomeRepeatIt ?? 'Repeat it'),
+            style: F.head.copyWith(color: p.ink),
+            decoration: setupField(p, label: l?.welcomeRepeatIt ?? 'Repeat it'),
             onSubmitted: (_) => _submit(),
           ),
         ],
         if (_error != null) ...[
           const SizedBox(height: S.x3),
-          Text(_error!, style: F.cap.copyWith(color: P.of(c).on(C.red))),
+          Text(_error!, style: F.cap.copyWith(color: p.on(C.red))),
         ],
       ]),
       actions: [
         TextButton(
+            style: TextButton.styleFrom(foregroundColor: p.ink2),
             onPressed: () => Navigator.of(c).pop(),
             child: Text(l?.actionCancel ?? 'Cancel')),
         TextButton(
+            style: TextButton.styleFrom(foregroundColor: p.on(C.green)),
             onPressed: _submit,
             child: Text(creating
                 ? (l?.welcomeEncrypt ?? 'Encrypt')
@@ -1171,82 +1181,102 @@ class WelcomeView extends StatelessWidget {
     final p = P.of(c);
     final l = AppLocalizations.of(c);
     final o = outcome;
-    return Scaffold(
-      backgroundColor: p.bg,
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(S.x4, S.x8, S.x4, S.x8),
-          children: [
-            Icon(LucideIcons.activity, size: 40, color: p.on(C.green)),
-            const SizedBox(height: S.x5),
-            Text(l?.welcomeHeadline ?? 'Your band, decoded here',
-                style: F.display.copyWith(color: p.ink)),
-            const SizedBox(height: S.x3),
+    // Centred under the dial, in line with the report without it.
+    final align = o == null ? TextAlign.center : TextAlign.start;
+    return SetupPage(
+      step: 1,
+      // With a report to read, the only way on is Continue below it, so
+      // nobody leaves before seeing what was rejected.
+      footer: onContinue != null
+          ? null
+          : SetupButton(l?.welcomeSetUpMyBand ?? 'Set up my band',
+              icon: LucideIcons.bluetooth, onTap: busy ? null : onNew),
+      children: [
+        // A report takes the dial's place: it is what there is to read.
+        if (o == null) ...[
+          const SizedBox(height: S.x4),
+          SetupDial(LucideIcons.activity,
+              state: busy ? DialState.searching : DialState.idle,
+              semanticLabel: l?.welcomeImporting ?? 'Importing…'),
+          const SizedBox(height: S.x6),
+        ],
+        Text(l?.welcomeHeadline ?? 'Your band, decoded here',
+            textAlign: align,
+            style: setupTitle(c, F.display)),
+        const SizedBox(height: S.x3),
+        Text(
+          l?.welcomeSubhead ??
+              'Every number is computed on this phone from the raw signal.',
+          textAlign: align,
+          style: F.body.copyWith(color: p.ink2),
+        ),
+        const SizedBox(height: S.x6),
+        if (o != null) ...[
+          ImportReport(o),
+          const SizedBox(height: S.x4),
+          if (onContinue != null) ...[
+            SetupButton(l?.actionContinue ?? 'Continue',
+                icon: LucideIcons.arrowRight,
+                onTap: busy ? null : onContinue),
+            const SizedBox(height: S.x4),
+          ],
+        ],
+        // One primary path. Importing first is a real choice but a rarer
+        // one, so it is a row rather than a second button of equal weight
+        // beside "Set up my band".
+        _ImportRow(busy: busy, progress: progress, onTap: onImport),
+      ],
+    );
+  }
+}
+
+/// "Bring my history first", and while it runs, the step it is on.
+class _ImportRow extends StatelessWidget {
+  final bool busy;
+  final String? progress;
+  final VoidCallback onTap;
+  const _ImportRow({required this.busy, this.progress, required this.onTap});
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    final l = AppLocalizations.of(c);
+    return Surface(
+      onTap: busy ? null : onTap,
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const SetupTile(LucideIcons.upload),
+        const SizedBox(width: S.x3),
+        Expanded(
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(
-              l?.welcomeSubhead ??
-                  'Every number is computed on this phone from the raw signal.',
-              style: F.body.copyWith(color: p.ink2),
-            ),
-            const SizedBox(height: S.x6),
-            // With a report to read, the only way on is Continue below it, so
-            // nobody leaves before seeing what was rejected.
-            if (onContinue == null) ...[
-              BigButton(l?.welcomeSetUpMyBand ?? 'Set up my band',
-                  icon: LucideIcons.bluetooth,
-                  color: C.green,
-                  onTap: busy ? null : onNew),
-              const SizedBox(height: S.x3),
-            ],
-            // One primary path. Importing first is a real choice but a rarer
-            // one, so it is a text link rather than a second button of equal
-            // weight beside "Set up my band".
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: busy ? null : onImport,
-                icon: const Icon(LucideIcons.upload, size: 16),
-                label: Text(busy
+                busy
                     ? (l?.welcomeImporting ?? 'Importing…')
                     : (l?.welcomeBringMyHistoryFirst ??
-                        'Bring my history first')),
+                        'Bring my history first'),
+                style: F.head.copyWith(color: p.ink)),
+            const SizedBox(height: S.x1),
+            if (busy && progress != null)
+              Text(progress!, style: F.cap.copyWith(color: p.on(C.green)))
+            else
+              Text(
+                // Was: "imported days are marked as imported — they are never
+                // mixed into days this app measured itself". There is no source
+                // column on day_result or metric_series, two of the four
+                // importers write no marker at all, and imported values do feed
+                // the same rolling baselines. What IS true is the half that
+                // protects data: no import overwrites a day this band measured.
+                l?.welcomeImportFooterNote ??
+                    'A sensor export, an OpenStrap backup or a vendor CSV. Imported days count toward your usual range, and never overwrite a day the band measured.',
+                style: F.cap.copyWith(color: p.ink2),
               ),
-            ),
-            Text(
-              // Was: "imported days are marked as imported — they are never
-              // mixed into days this app measured itself". There is no source
-              // column on day_result or metric_series, two of the four
-              // importers write no marker at all, and imported values do feed
-              // the same rolling baselines. What IS true is the half that
-              // protects data: no import overwrites a day this band measured.
-              l?.welcomeImportFooterNote ??
-                  'A sensor export, an OpenStrap backup or a vendor CSV. Imported days count toward your usual range, and never overwrite a day the band measured.',
-              style: F.cap.copyWith(color: p.ink3),
-            ),
-            if (busy) ...[
-              const SizedBox(height: S.x6),
-              Center(child: CircularProgressIndicator(color: p.on(C.blue))),
-              if (progress != null) ...[
-                const SizedBox(height: S.x3),
-                Center(
-                    child: Text(progress!,
-                        textAlign: TextAlign.center,
-                        style: F.cap.copyWith(color: p.ink2))),
-              ],
-            ],
-            if (o != null) ...[
-              const SizedBox(height: S.x6),
-              ImportReport(o),
-              if (onContinue != null) ...[
-                const SizedBox(height: S.x4),
-                BigButton(l?.actionContinue ?? 'Continue',
-                    icon: LucideIcons.arrowRight,
-                    color: C.green,
-                    onTap: busy ? null : onContinue),
-              ],
-            ],
-          ],
+          ]),
         ),
-      ),
+        if (!busy) ...[
+          const SizedBox(width: S.x2),
+          Icon(LucideIcons.chevronRight, size: 18, color: p.ink3),
+        ],
+      ]),
     );
   }
 }
@@ -1258,7 +1288,7 @@ class ImportReport extends StatelessWidget {
   final ImportOutcome o;
   const ImportReport(this.o, {super.key});
 
-  Widget _rollupFailed(ImportOutcome o, AppLocalizations? l) => StatusCard(
+  Widget _rollupFailed(ImportOutcome o, AppLocalizations? l) => SetupNotice(
     l?.welcomeSummariesDidNotTitle ??
         'The days landed, the summaries did not',
     l?.welcomeSummariesDidNotBody('${o.rollupError}') ??
@@ -1266,36 +1296,40 @@ class ImportReport extends StatelessWidget {
     icon: LucideIcons.triangleAlert,
   );
 
-  Widget _prefsSkipped(ImportOutcome o, AppLocalizations? l) => StatusCard(
+  Widget _prefsSkipped(ImportOutcome o, AppLocalizations? l) => SetupNotice(
     _settingsSkippedText(l, o.prefsRefused),
     l?.welcomeSettingsSkippedBody ??
         'Those keep this phone\'s values.',
     icon: LucideIcons.fileWarning,
+    color: C.orange,
   );
 
   Widget _keyReentry(AppLocalizations? l, List<String> keys) =>
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-    if (keys.contains('coach_api_key')) StatusCard(
+    if (keys.contains('coach_api_key')) SetupNotice(
       l?.coachApiKeyLabel ?? 'API key',
       l?.welcomeCoachKeyReentry ??
           'Your coach API key stays in secure storage and was not backed up. '
               'Enter it again in AI settings to use the coach on this phone.',
       icon: LucideIcons.keyRound,
+      color: C.green,
     ),
     if (keys.length > 1) const SizedBox(height: S.x3),
-    if (keys.contains('coach_base_url')) StatusCard(
+    if (keys.contains('coach_base_url')) SetupNotice(
       l?.coachBaseUrlLabel ?? 'Base URL',
       l?.welcomeCoachServerReentry ??
           'Your custom coach server address was not backed up, because an '
               'address can hold a key. Enter it again in AI settings.',
       icon: LucideIcons.keyRound,
+      color: C.green,
     ),
-    if (keys.contains('coach_chatgpt')) StatusCard(
+    if (keys.contains('coach_chatgpt')) SetupNotice(
       'ChatGPT',
       l?.welcomeCoachChatGptReentry ??
           'Your ChatGPT sign-in stays in secure storage and was not backed up. '
               'Sign in again in AI settings to use the coach on this phone.',
       icon: LucideIcons.keyRound,
+      color: C.green,
     ),
   ]);
 
@@ -1306,7 +1340,8 @@ class ImportReport extends StatelessWidget {
     final p = P.of(c);
     return Surface(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(l?.importFilesTitle ?? 'Each file', style: F.over.copyWith(color: p.ink3)),
+        Text((l?.importFilesTitle ?? 'Each file').toUpperCase(),
+            style: F.over.copyWith(color: p.ink3)),
         for (final f in o.files)
           Semantics(
             container: true,
@@ -1323,8 +1358,9 @@ class ImportReport extends StatelessWidget {
                     Text(f.name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: F.body.copyWith(color: p.ink)),
-                    Text(f.summary, style: F.over.copyWith(color: p.ink3)),
+                        style: F.body.copyWith(
+                            color: p.ink, fontWeight: FontWeight.w600)),
+                    Text(f.summary, style: F.cap.copyWith(color: p.ink2)),
                   ]),
                 ),
               ]),
@@ -1339,7 +1375,7 @@ class ImportReport extends StatelessWidget {
     final p = P.of(c);
     final l = AppLocalizations.of(c);
     if (o.error != null) {
-      return StatusCard(
+      return SetupNotice(
         l?.welcomeSourceCouldNotBeRead(o.source) ??
             '${o.source} could not be read',
         o.error!,
@@ -1349,7 +1385,7 @@ class ImportReport extends StatelessWidget {
     }
     // A zero is not a success. Same tick, same words, nothing in the database.
     if (o.nothingLanded) {
-      final nothing = StatusCard(
+      final nothing = SetupNotice(
         l?.welcomeNothingWasImported ?? 'Nothing was imported',
         // Every row refused is its own answer to "why is it empty?", and it
         // has to survive the empty case or the validation is invisible.
@@ -1366,6 +1402,7 @@ class ImportReport extends StatelessWidget {
                         'measured.'),
         fix: l?.actionTryAnotherFile ?? 'Try another file',
         icon: LucideIcons.fileWarning,
+    color: C.orange,
       );
       // A re-import of days this phone already finalized lands nothing — and
       // can still have skipped archive buckets it could not read. That is the
@@ -1390,12 +1427,13 @@ class ImportReport extends StatelessWidget {
         // The rebuild after an import that added nothing can still have
         // failed; the recovery step is the same.
         if (o.rollupError != null) _rollupFailed(o, l),
-        if (o.archiveBucketsSkipped > 0) StatusCard(
+        if (o.archiveBucketsSkipped > 0) SetupNotice(
           l?.welcomePartOfFileNotUsedTitle ??
               'Part of that file could not be used',
           _archiveSkipped(o, l),
           fix: l?.actionUpdateApp ?? 'Update the app',
           icon: LucideIcons.fileWarning,
+    color: C.orange,
         ),
       ]);
     }
@@ -1458,19 +1496,19 @@ class ImportReport extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Surface(
         child: Row(children: [
-          Icon(LucideIcons.check, size: 20, color: p.on(C.green)),
+          const SetupTile(LucideIcons.check, color: C.green),
           const SizedBox(width: S.x3),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(headline, style: F.head.copyWith(color: p.ink)),
-              Text(o.source, style: F.over.copyWith(color: p.ink3)),
+              Text(o.source, style: F.cap.copyWith(color: p.ink2)),
               if (also.isNotEmpty)
-                Text(also.join(' · '), style: F.over.copyWith(color: p.ink3)),
+                Text(also.join(' · '), style: F.cap.copyWith(color: p.ink2)),
               if (o.days > 0 && o.journalRows > 0)
                 Text(l?.welcomeJournalDaysReplaced(o.journalRows) ??
                         '${o.journalRows} journal '
                         'day${o.journalRows == 1 ? '' : 's'} replaced',
-                    style: F.over.copyWith(color: p.ink3)),
+                    style: F.cap.copyWith(color: p.ink2)),
             ]),
           ),
         ]),
@@ -1492,7 +1530,7 @@ class ImportReport extends StatelessWidget {
       // wrote — so it is refused by line number and the other 300 land.
       if (o.rejectedRows.isNotEmpty) ...[
         const SizedBox(height: S.x3),
-        StatusCard(
+        SetupNotice(
           l?.welcomeRowsRefused(o.rejectedRows.length) ??
               '${o.rejectedRows.length} '
                   'row${o.rejectedRows.length == 1 ? ' was' : 's were'} refused',
@@ -1500,16 +1538,18 @@ class ImportReport extends StatelessWidget {
               '${_rejects(o, l)} Nothing was trimmed to fit — fix those lines and '
                   'import again.',
           icon: LucideIcons.fileWarning,
+    color: C.orange,
         ),
       ],
       if (o.readError != null) ...[
         const SizedBox(height: S.x3),
-        StatusCard(
+        SetupNotice(
           l?.welcomeOneFileCouldNotBeRead ??
               'One of those files could not be read',
           l?.welcomeRestImported('${o.readError}') ??
               'The rest imported. ${o.readError}',
           icon: LucideIcons.fileWarning,
+    color: C.orange,
         ),
       ],
       if (o.rollupError != null) ...[
@@ -1518,7 +1558,7 @@ class ImportReport extends StatelessWidget {
       ],
       if (o.lostSomething) ...[
         const SizedBox(height: S.x3),
-        StatusCard(
+        SetupNotice(
           l?.welcomePartOfFileNotUsedTitle ??
               'Part of that file could not be used',
           [
@@ -1544,6 +1584,7 @@ class ImportReport extends StatelessWidget {
                     'Export again in date order')
               : (l?.actionUpdateApp ?? 'Update the app'),
           icon: LucideIcons.fileWarning,
+    color: C.orange,
         ),
       ],
     ]);
@@ -1561,7 +1602,7 @@ String _archiveSkipped(ImportOutcome o, AppLocalizations? l) {
 }
 
 /// The first few refusals, with a count for the rest. Six is where a
-/// StatusCard stops being read.
+/// notice stops being read.
 String _rejects(ImportOutcome o, AppLocalizations? l) {
   final shown = o.rejectedRows.take(6).join('; ');
   final more = o.rejectedRows.length - 6;

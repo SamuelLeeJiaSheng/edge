@@ -58,8 +58,8 @@ String slotLabel(AppLocalizations l, DeviceSlot s) => switch (s) {
 /// Each column's colour and icon, the same on the table, the chips and the
 /// device card.
 Color slotColor(DeviceSlot s) => switch (s) {
-  DeviceSlot.everyDay => C.teal,
-  DeviceSlot.workoutsOnly => C.purple,
+  DeviceSlot.everyDay => C.green,
+  DeviceSlot.workoutsOnly => C.blue,
 };
 
 IconData slotIcon(DeviceSlot s) => switch (s) {

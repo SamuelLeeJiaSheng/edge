@@ -248,160 +248,145 @@ class PairingView extends StatelessWidget {
     PairPhase.failed,
   };
 
-  /// The failure screen with a device's reset steps.
-  Widget _resetScaffold(BuildContext c, BandEntry entry) {
+  /// The failures that are not the user's choice. Dismissing the picker is.
+  static bool _isError(PairPhase phase) =>
+      phase == PairPhase.bluetoothBlocked || _resetPhases.contains(phase);
+
+  static IconData _icon(PairPhase phase) => switch (phase) {
+        PairPhase.scanning => LucideIcons.bluetoothSearching,
+        PairPhase.bluetoothBlocked => LucideIcons.bluetoothOff,
+        PairPhase.notFound => LucideIcons.searchX,
+        PairPhase.bondRefused => LucideIcons.unlink,
+        PairPhase.failed => LucideIcons.triangleAlert,
+        PairPhase.paired => LucideIcons.check,
+        _ => LucideIcons.bluetooth,
+      };
+
+  /// The dial, then what is happening in a sentence.
+  Widget _hero(BuildContext c, String title, String body) {
     final p = P.of(c);
+    return Column(children: [
+      SetupDial(_icon(phase),
+          state: switch (phase) {
+            PairPhase.scanning => DialState.searching,
+            PairPhase.paired => DialState.done,
+            _ => DialState.idle,
+          },
+          color: _isError(phase) ? C.red : C.green,
+          semanticLabel: title),
+      const SizedBox(height: S.x2),
+      Semantics(
+          liveRegion: true,
+          child: Text(title,
+              textAlign: TextAlign.center,
+              style: setupTitle(c, F.t1))),
+      const SizedBox(height: S.x2),
+      Text(body,
+          textAlign: TextAlign.center,
+          style: F.body.copyWith(color: p.ink2)),
+    ]);
+  }
+
+  Widget _page(BuildContext c, List<Widget> children) => SetupPage(
+        // Pushed from the band list there is a page to go back to; as the
+        // gate's own page there is not.
+        title: Navigator.of(c).canPop() ? pairL10n(c).pairSetUpTitle : null,
+        accent: _isError(phase) ? C.red : C.green,
+        footer: SetupButton(_cta(c, phase),
+            icon: _resetPhases.contains(phase)
+                ? LucideIcons.refreshCw
+                : phase == PairPhase.paired
+                    ? null
+                    : LucideIcons.radio,
+            onTap: phase == PairPhase.scanning ? null : onPair),
+        children: children,
+      );
+
+  /// The failure screen with a device's reset steps.
+  Widget _resetPage(BuildContext c, BandEntry entry) {
     final l = pairL10n(c);
     final label = localizedText(AppLocalizations.of(c), entry.label);
-    return Scaffold(
-      backgroundColor: p.bg,
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(S.x4, S.x6, S.x4, S.x8),
-          children: [
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Container(
-                width: 56,
-                height: 56,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                    color: p.wash(C.orange), borderRadius: R.rMd),
-                child: Icon(LucideIcons.triangleAlert,
-                    size: 28, color: p.on(C.orange)),
-              ),
-            ),
-            const SizedBox(height: S.x4),
-            Text(resetTitle(l, entry), style: F.t1.copyWith(color: p.ink)),
-            const SizedBox(height: S.x2),
-            Text(l.pairResetBody(label), style: F.body.copyWith(color: p.ink2)),
-            const SizedBox(height: S.x4),
-            ResetStepsView(
-                entry: entry,
-                openLink: openLink,
-                bondRefused: phase == PairPhase.bondRefused),
-            if (phase == PairPhase.failed && detail.isNotEmpty) ...[
-              const SizedBox(height: S.x3),
-              _Detail(detail),
-            ],
-            const SizedBox(height: S.x4),
-            BigButton(_cta(c, phase),
-                icon: LucideIcons.refreshCw, color: C.green, onTap: onPair),
-            const SizedBox(height: S.x4),
-            // The maker's page sits in the steps above when they are general
-            // ones; the card does not offer it twice.
-            TroubleConnectingCard(
-                entries: [
-                  if (entry.resetSteps?.kind != ResetKind.unverified) entry,
-                ],
-                openLink: openLink,
-                showSteps: false),
-            if (onPickDifferent != null)
-              TextLinkButton(l.pairPickDifferentBand, onTap: onPickDifferent),
-            ..._skip(c),
+    return _page(c, [
+      _hero(c, resetTitle(l, entry), l.pairResetBody(label)),
+      const SizedBox(height: S.x6),
+      ResetStepsView(
+          entry: entry,
+          openLink: openLink,
+          bondRefused: phase == PairPhase.bondRefused),
+      if (phase == PairPhase.failed && detail.isNotEmpty) ...[
+        const SizedBox(height: S.x3),
+        _Detail(detail),
+      ],
+      const SizedBox(height: S.x3),
+      // The maker's page sits in the steps above when they are general
+      // ones; the card does not offer it twice.
+      TroubleConnectingCard(
+          entries: [
+            if (entry.resetSteps?.kind != ResetKind.unverified) entry,
           ],
-        ),
-      ),
-    );
+          openLink: openLink,
+          showSteps: false),
+      if (onPickDifferent != null)
+        TextLinkButton(l.pairPickDifferentBand, onTap: onPickDifferent),
+      ..._skip(c),
+    ]);
   }
 
   /// "Skip for now" and its note; nothing when there is no way to skip.
   List<Widget> _skip(BuildContext c) {
-    final p = P.of(c);
     if (onSkip == null || phase == PairPhase.paired) return const [];
-    return [
-      const SizedBox(height: S.x3),
-      // Never disabled, not even mid-scan: waiting out a scan you
-      // already know will fail is exactly the trap this exists for.
-      BigButton(AppLocalizations.of(c)?.pairingSkipForNow ?? 'Skip for now',
-          color: C.blue, soft: true, onTap: onSkip),
-      const SizedBox(height: S.x2),
-      Text(
-        AppLocalizations.of(c)?.pairingSkipNote ??
-            'The app opens without a band. Nothing is measured until one is '
-                'paired.',
-        style: F.cap.copyWith(color: p.ink3),
-      ),
-    ];
+    // Never disabled, not even mid-scan: waiting out a scan you
+    // already know will fail is exactly the trap this exists for.
+    return [const SizedBox(height: S.x6), SetupSkip(onSkip!)];
   }
 
   @override
   Widget build(BuildContext c) {
     final reset = resetEntry;
     if (reset != null && _resetPhases.contains(phase)) {
-      return _resetScaffold(c, reset);
+      return _resetPage(c, reset);
     }
     final p = P.of(c);
-    final busy = phase == PairPhase.scanning;
     // The copy for this one lives in the BLE layer, so this screen and the
     // Devices screen cannot drift into two different accounts of one state.
     final blocked = phase == PairPhase.bluetoothBlocked
         ? localizedBandStatus(
             c, bandStatusFor(connection: 'disconnected', blocker: blocker))
         : null;
-    return Scaffold(
-      backgroundColor: p.bg,
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(S.x4, S.x8, S.x4, S.x8),
-          children: [
-            const WhoopFirmwareWarning(),
-            const SizedBox(height: S.x5),
-            Icon(
-                blocked == null
-                    ? LucideIcons.bluetooth
-                    : LucideIcons.bluetoothOff,
-                size: 36,
-                color: p.on(C.blue)),
-            const SizedBox(height: S.x5),
-            Semantics(
-                liveRegion: true,
-                child: Text(_title(c, phase, blocker),
-                    style: F.t1.copyWith(color: p.ink))),
-            const SizedBox(height: S.x3),
-            Text(_body(c, phase, blocker), style: F.body.copyWith(color: p.ink2)),
-            if (blocked?.fix != null) ...[
-              const SizedBox(height: S.x3),
-              Text(blocked!.fix!,
-                  style: F.body.copyWith(
-                      color: p.on(C.blue), fontWeight: FontWeight.w600)),
-            ],
-            // iOS can call a working radio off here (see
-            // `waitForBleAdapterState`), and a fresh launch clears it.
-            if (blocker == BleBlocker.adapterOff &&
-                Theme.of(c).platform == TargetPlatform.iOS) ...[
-              const SizedBox(height: S.x3),
-              Text(
-                  AppLocalizations.of(c)?.pairingBluetoothOnReopen ??
-                      'If Bluetooth is already on, close this app fully, open '
-                          'it again and try once more.',
-                  style: F.body.copyWith(color: p.ink2)),
-            ],
-            if (busy) ...[
-              const SizedBox(height: S.x8),
-              Center(child: CircularProgressIndicator(
-                  color: p.on(C.blue),
-                  semanticsLabel: _title(c, phase, blocker))),
-            ],
-            ..._advice(c, phase, detail),
-            const SizedBox(height: S.x8),
-            BigButton(_cta(c, phase),
-                icon: LucideIcons.radio,
-                color: C.blue,
-                onTap: busy ? null : onPair),
-            // A failure with no reset steps (the iOS accessory picker, an
-            // unknown model) still needs Discord and the report form. No
-            // entry reaches this screen, so there is no maker's page.
-            if (_resetPhases.contains(phase)) ...[
-              const SizedBox(height: S.x4),
-              TroubleConnectingCard(
-                  entries: const [], openLink: openLink, showSteps: false),
-            ],
-            ..._skip(c),
-          ],
-        ),
-      ),
-    );
+    return _page(c, [
+      const WhoopFirmwareWarning(),
+      const SizedBox(height: S.x6),
+      _hero(c, _title(c, phase, blocker), _body(c, phase, blocker)),
+      if (blocked?.fix != null) ...[
+        const SizedBox(height: S.x3),
+        Text(blocked!.fix!,
+            textAlign: TextAlign.center,
+            style:
+                F.body.copyWith(color: p.ink, fontWeight: FontWeight.w600)),
+      ],
+      // iOS can call a working radio off here (see
+      // `waitForBleAdapterState`), and a fresh launch clears it.
+      if (blocker == BleBlocker.adapterOff &&
+          Theme.of(c).platform == TargetPlatform.iOS) ...[
+        const SizedBox(height: S.x3),
+        Text(
+            AppLocalizations.of(c)?.pairingBluetoothOnReopen ??
+                'If Bluetooth is already on, close this app fully, open '
+                    'it again and try once more.',
+            textAlign: TextAlign.center,
+            style: F.body.copyWith(color: p.ink2)),
+      ],
+      ..._advice(c, phase, detail),
+      // A failure with no reset steps (the iOS accessory picker, an
+      // unknown model) still needs Discord and the report form. No
+      // entry reaches this screen, so there is no maker's page.
+      if (_resetPhases.contains(phase)) ...[
+        const SizedBox(height: S.x3),
+        TroubleConnectingCard(
+            entries: const [], openLink: openLink, showSteps: false),
+      ],
+      ..._skip(c),
+    ]);
   }
 
   static String _title(BuildContext c, PairPhase phase, [BleBlocker? blocker]) {
@@ -463,7 +448,7 @@ class PairingView extends StatelessWidget {
     return switch (phase) {
       PairPhase.notFound => [
           const SizedBox(height: S.x6),
-          StatusCard(
+          SetupNotice(
             l?.pairingNotFoundAdviceTitle ??
                 'Three things stop a band answering',
             l?.pairingNotFoundAdviceBody ??
@@ -476,7 +461,7 @@ class PairingView extends StatelessWidget {
         ],
       PairPhase.bondRefused => [
           const SizedBox(height: S.x6),
-          StatusCard(
+          SetupNotice(
             l?.pairingBondRefusedAdviceTitle ??
                 'Forget the band in Bluetooth settings first',
             l?.pairingBondRefusedAdviceBody ??
@@ -495,7 +480,7 @@ class PairingView extends StatelessWidget {
         ],
       PairPhase.failed => [
           const SizedBox(height: S.x6),
-          StatusCard(
+          SetupNotice(
             l?.pairingFailedAdviceTitle ??
                 'The band was found but the session did not finish',
             l?.pairingFailedAdviceBody ??
@@ -522,8 +507,6 @@ class _Detail extends StatelessWidget {
   Widget build(BuildContext c) {
     final p = P.of(c);
     return Surface(
-      elevation: 0,
-      color: p.card2,
       child: Text(text, style: F.cap.copyWith(color: p.ink3)),
     );
   }

@@ -21,6 +21,7 @@ import '../../l10n/app_localizations.dart';
 import '../../l10n/date_text.dart';
 import '../../state/app_state.dart';
 import '../../state/units_controller.dart';
+import '../pairing/pair_widgets.dart';
 import '../screens/home_screen.dart' show monthShortName, weekdayShortName;
 import '../ui2.dart';
 
@@ -197,96 +198,122 @@ class _ProfileSetupViewState extends State<ProfileSetupView> {
     final p = P.of(c);
     final l = AppLocalizations.of(c);
     final sexes = _sexes(c);
-    return Scaffold(
-      backgroundColor: p.bg,
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(S.x4, S.x6, S.x4, S.x8),
-          children: [
-            Text(l?.profileSetupTitle ?? 'About you',
-                style: F.t1.copyWith(color: p.ink)),
-            const SizedBox(height: S.x3),
-            Text(
-              l?.profileSetupBody ??
-                  'Sex is the one choice you need to make to continue. Age, '
-                      'height and weight change how your data is scored; leave '
-                      'any of them blank and only the metrics that need it stay '
-                      'unavailable.',
-              style: F.body.copyWith(color: p.ink2),
-            ),
-            const SizedBox(height: S.x6),
+    final cap = F.cap.copyWith(color: p.ink2);
+    return SetupPage(
+      step: 3,
+      footer: Column(mainAxisSize: MainAxisSize.min, children: [
+        if (_sex == null) ...[
+          Text(
+              l?.profileSetupPickOneToContinue ??
+                  'Pick one option above to continue.',
+              textAlign: TextAlign.center,
+              style: cap),
+          const SizedBox(height: S.x3),
+        ],
+        SetupButton(l?.actionContinue ?? 'Continue',
+            onTap: (_sex == null || _saving) ? null : _continue),
+      ]),
+      children: [
+        Text(l?.profileSetupTitle ?? 'About you',
+            style: setupTitle(c, F.display)),
+        const SizedBox(height: S.x3),
+        Text(
+          l?.profileSetupBody ??
+              'Sex is the one choice you need to make to continue. Age, '
+                  'height and weight change how your data is scored; leave '
+                  'any of them blank and only the metrics that need it stay '
+                  'unavailable.',
+          style: F.body.copyWith(color: p.ink2),
+        ),
+        const SizedBox(height: S.x6),
+        Surface(
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(l?.profileSetupSexHeader ?? 'SEX',
                 style: F.over.copyWith(color: p.ink3)),
-            const SizedBox(height: S.x2),
-            ChoiceTiles<String>(
-              options: sexes,
-              selected: _sex,
-              onPick: (key) => setState(() => _sex = key),
-            ),
+            const SizedBox(height: S.x3),
+            // Side by side, or one under another where a third of the width
+            // would break the words.
+            for (final row in bigText(c) ? [for (final s in sexes) [s]] : [sexes])
+              Padding(
+                padding: EdgeInsets.only(bottom: row.length == 1 ? S.x2 : 0),
+                child: ChoiceTiles<String>(
+                  options: row,
+                  selected: _sex,
+                  onPick: (key) => setState(() => _sex = key),
+                ),
+              ),
             // Which constants that choice actually gets. Calories average the
             // two published sets; training load has no third set to average,
             // so it uses the male one — said here rather than nowhere.
             if (_sex == 'other') ...[
-              const SizedBox(height: S.x2),
+              const SizedBox(height: S.x3),
               Text(
-                l?.profileSetupOtherSexNote ??
-                    'Calories use the mean of the two published sets. Training '
-                        'load and strain have only two published constants and no '
-                        'third, so they use the male pair.',
-                style: F.cap.copyWith(color: p.ink3, height: 1.45),
-              ),
+                  l?.profileSetupOtherSexNote ??
+                      'Calories use the mean of the two published sets. Training '
+                          'load and strain have only two published constants and no '
+                          'third, so they use the male pair.',
+                  style: cap),
             ],
-            const SizedBox(height: S.x5),
+          ]),
+        ),
+        const SizedBox(height: S.x3),
+        Surface(
+          pad: const EdgeInsets.symmetric(horizontal: S.x4),
+          child: Column(children: [
             _Field(_age, l?.profileSetupAgeLabel ?? 'AGE',
                 l?.profileSetupAgeUnit ?? 'years',
                 l?.profileSetupAgeConsequence ??
                     'Without it: heart-rate zones, calories, fitness age.'),
+            Divider(color: p.line, height: 1),
             _Field(
               _height,
               l?.profileSetupHeightLabel ?? 'HEIGHT',
               uiText(c, _u.isImperial ? 'in' : 'cm'),
               l?.profileSetupHeightConsequence ??
-                    'Without it: stride length, and distance from steps.',
+                  'Without it: stride length, and distance from steps.',
               decimal: true,
             ),
+            Divider(color: p.line, height: 1),
             _Field(
               _weight,
               l?.profileSetupWeightLabel ?? 'WEIGHT',
               uiText(c, _u.isImperial ? 'lb' : 'kg'),
               l?.profileSetupWeightConsequence ??
-                    'Without it: calories and training load.',
+                  'Without it: calories and training load.',
               decimal: true,
             ),
-            // Offered to everyone, on by default for a female profile.
-            // Changeable any time in Settings; switching it off keeps what
-            // was logged.
-            SwitchListTile.adaptive(
+          ]),
+        ),
+        const SizedBox(height: S.x3),
+        // Offered to everyone, on by default for a female profile.
+        // Changeable any time in Settings; switching it off keeps what
+        // was logged.
+        Surface(
+          pad: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x2),
+          child: Material(
+            type: MaterialType.transparency,
+            child: SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
+              activeTrackColor: p.fill(C.green),
               value: _cycleOn,
               onChanged: (v) => setState(() => _cycle = v),
               title: Text(l?.settingsCycleTrackingRowTitle ?? 'Cycle tracking',
-                  style: F.body.copyWith(color: p.ink)),
+                  style: F.head.copyWith(color: p.ink)),
               subtitle: Text(
                   l?.profileSetupCycleSub ??
                       'Log your period in Health. You can change this later.',
-                  style: F.cap.copyWith(color: p.ink3)),
+                  style: cap),
             ),
-            const SizedBox(height: S.x5),
-            BigButton(l?.actionContinue ?? 'Continue',
-                color: C.green, onTap: (_sex == null || _saving) ? null : _continue),
-            if (_sex == null) ...[
-              const SizedBox(height: S.x2),
-              Text(l?.profileSetupPickOneToContinue ??
-                      'Pick one option above to continue.',
-                  style: F.cap.copyWith(color: p.ink3)),
-            ],
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }
 
+/// One measurement: what it is and what goes without it on the left, the
+/// number on the right. Under each other at large text sizes.
 class _Field extends StatelessWidget {
   final TextEditingController controller;
   final String label, unit, consequence;
@@ -300,37 +327,42 @@ class _Field extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
+    final words = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(
+          '$label · ${AppLocalizations.of(c)?.profileSetupOptional ?? 'OPTIONAL'}',
+          style: F.over.copyWith(color: p.ink3)),
+      const SizedBox(height: S.x1),
+      Text(consequence, style: F.cap.copyWith(color: p.ink2)),
+    ]);
+    final field = Semantics(
+      label: label,
+      child: TextField(
+        controller: controller,
+        keyboardType: decimal
+            ? const TextInputType.numberWithOptions(decimal: true)
+            : TextInputType.number,
+        style: F.n24.copyWith(color: p.ink),
+        cursorColor: p.on(C.green),
+        decoration: setupField(p,
+            unit: Padding(
+              padding: const EdgeInsetsDirectional.only(end: S.x3),
+              child: Text(unit, style: F.cap.copyWith(color: p.ink2)),
+            )),
+      ),
+    );
     return Padding(
-      padding: const EdgeInsets.only(bottom: S.x4),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(child: Text(label, style: F.over.copyWith(color: p.ink3))),
-          Text(AppLocalizations.of(c)?.profileSetupOptional ?? 'OPTIONAL',
-              style: F.over.copyWith(color: p.ink3)),
-        ]),
-        const SizedBox(height: S.x1),
-        Semantics(
-          label: label,
-          child: TextField(
-          controller: controller,
-          keyboardType: decimal
-              ? const TextInputType.numberWithOptions(decimal: true)
-              : TextInputType.number,
-          style: F.head.copyWith(color: p.ink),
-          decoration: InputDecoration(
-            hintText: unit,
-            hintStyle: F.head.copyWith(color: p.ink3),
-            isDense: true,
-            contentPadding: const EdgeInsets.symmetric(vertical: S.x3),
-            enabledBorder:
-                UnderlineInputBorder(borderSide: BorderSide(color: p.line)),
-            focusedBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: p.on(C.green))),
-          ),
-        )),
-        const SizedBox(height: S.x1),
-        Text(consequence, style: F.cap.copyWith(color: p.ink3)),
-      ]),
+      padding: const EdgeInsets.symmetric(vertical: S.x4),
+      child: bigText(c)
+          ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              words,
+              const SizedBox(height: S.x3),
+              field,
+            ])
+          : Row(children: [
+              Expanded(child: words),
+              const SizedBox(width: S.x4),
+              SizedBox(width: 136, child: field),
+            ]),
     );
   }
 }

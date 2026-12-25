@@ -353,6 +353,7 @@ const _notComponents = {
   'SlotTable', 'SlotMark', 'PairNote', 'CategoryFilterPills',
   'ResetStepsView', 'PairingModeSection',
   'PairBandView',
+  'SetupPage', 'SetupDial', 'SetupButton', 'SetupSkip', 'SetupTile', 'SetupNotice',
   'PairChoiceSheet', 'PairStepRow', 'TextLinkButton', 'ChoiceRow',
   'DeviceSlotCard',
   // tabs and drill-downs

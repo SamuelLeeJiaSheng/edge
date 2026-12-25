@@ -85,63 +85,51 @@ class _PairBandViewState extends State<PairBandView> {
     final p = P.of(c);
     final l = pairL10n(c);
     final shown = filterByGroup(widget.entries, _group.value);
-    return Scaffold(
-      backgroundColor: p.bg,
-      body: SafeArea(
-        child: Column(children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: S.x4),
-            child: NavBar(l.pairSetUpTitle, onBack: widget.onBack),
+    return SetupPage(
+      title: l.pairSetUpTitle,
+      onBack: widget.onBack,
+      // The skip exists only in the first run, and so does the step count.
+      step: widget.onSkip == null ? null : 2,
+      children: [
+        Text(l.pairBandTitle,
+            key: const ValueKey('pair-band-title'),
+            style: setupTitle(c, F.display)),
+        const SizedBox(height: S.x2),
+        Text(l.pairBandSubtitle, style: F.body.copyWith(color: p.ink2)),
+        const SizedBox(height: S.x5),
+        const WhoopFirmwareWarning(),
+        const SizedBox(height: S.x3),
+        CategoryFilterPills(
+          kinds: [for (final e in widget.entries) e.kind],
+          selection: _group,
+        ),
+        if (shown.isNotEmpty) const SizedBox(height: S.x3),
+        for (var i = 0; i < shown.length; i++) ...[
+          if (i > 0) const SizedBox(height: S.x3),
+          _BandRow(
+            entry: shown[i],
+            onTap: () => widget.host.pickBand(shown[i]),
           ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(S.x4, S.x2, S.x4, S.x10),
-              children: [
-                Text(l.pairBandTitle,
-                    key: const ValueKey('pair-band-title'),
-                    style: F.t1.copyWith(color: p.ink)),
-                const SizedBox(height: S.x2),
-                Text(l.pairBandSubtitle, style: F.body.copyWith(color: p.ink2)),
-                const SizedBox(height: S.x2),
-                Text(l.pairMainBandWhoopOnly,
-                    key: const ValueKey('main-band-whoop-only-note'),
-                    style: F.cap.copyWith(color: p.ink3)),
-                const SizedBox(height: S.x4),
-                const WhoopFirmwareWarning(),
-                const SizedBox(height: S.x4),
-                CategoryFilterPills(
-                  kinds: [for (final e in widget.entries) e.kind],
-                  selection: _group,
-                ),
-                if (shown.isNotEmpty) const SizedBox(height: S.x3),
-                for (var i = 0; i < shown.length; i++) ...[
-                  if (i > 0) const SizedBox(height: S.x3),
-                  _BandRow(
-                    entry: shown[i],
-                    onTap: () => widget.host.pickBand(shown[i]),
-                  ),
-                ],
-                if (widget.problem != null) ...[
-                  const SizedBox(height: S.x4),
-                  StatusCard(l.pairSensorThatDidNotWork, widget.problem!,
-                      icon: LucideIcons.circleAlert),
-                ],
-                const SizedBox(height: S.x4),
-                TroubleConnectingCard(
-                    entries: widget.entries, openLink: widget.openLink),
-                TextLinkButton(l.pairStrapOnlyLink, onTap: _strapOnly),
-                if (widget.onSkip != null) ...[
-                  BigButton(l.pairingSkipForNow,
-                      color: C.blue, soft: true, onTap: widget.onSkip),
-                  const SizedBox(height: S.x2),
-                  Text(l.pairingSkipNote,
-                      style: F.cap.copyWith(color: p.ink3)),
-                ],
-              ],
-            ),
-          ),
-        ]),
-      ),
+        ],
+        const SizedBox(height: S.x3),
+        Text(l.pairMainBandWhoopOnly,
+            key: const ValueKey('main-band-whoop-only-note'),
+            style: F.cap.copyWith(color: p.ink2)),
+        if (widget.problem != null) ...[
+          const SizedBox(height: S.x5),
+          SetupNotice(l.pairSensorThatDidNotWork, widget.problem!,
+              icon: LucideIcons.circleAlert),
+        ],
+        const SizedBox(height: S.x5),
+        TroubleConnectingCard(
+            entries: widget.entries, openLink: widget.openLink),
+        const SizedBox(height: S.x2),
+        TextLinkButton(l.pairStrapOnlyLink, onTap: _strapOnly),
+        if (widget.onSkip != null) ...[
+          const SizedBox(height: S.x2),
+          SetupSkip(widget.onSkip!),
+        ],
+      ],
     );
   }
 }
@@ -164,21 +152,14 @@ class _BandRow extends StatelessWidget {
       key: ValueKey('band-row-${entry.id}'),
       onTap: onTap,
       child: Row(children: [
-        Container(
-          width: 48,
-          height: 48,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(color: p.card2, borderRadius: R.rMd),
-          child: Icon(deviceKindIcon(entry.kind), size: 22, color: p.ink2),
-        ),
+        SetupTile(deviceKindIcon(entry.kind)),
         const SizedBox(width: S.x3),
         Expanded(
           child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(uiText(c, entry.label),
-                    style: F.body
-                        .copyWith(color: p.ink, fontWeight: FontWeight.w600)),
+                    style: F.head.copyWith(color: p.ink)),
                 if (_isWhoop(entry)) ...[
                   const SizedBox(height: 2),
                   Text(l.pairWhoopRowLine,

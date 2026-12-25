@@ -439,6 +439,9 @@ void main() {
       expect(find.byKey(const ValueKey('trouble-link-discord')), findsOneWidget);
       await t.tap(find.byKey(ValueKey('trouble-link-${kWhoopGen5.id}')));
       expect(links.opened, [kWhoopGen5.resetSteps!.officialUrl]);
+      // Try again is pinned under the list, so the last row may need a scroll.
+      await t.ensureVisible(find.byKey(const ValueKey('trouble-link-discord')));
+      await t.pumpAndSettle();
       await t.tap(find.byKey(const ValueKey('trouble-link-discord')));
       expect(links.opened.last, kDiscordUrl);
       expect(find.byType(Dialog), findsNothing);

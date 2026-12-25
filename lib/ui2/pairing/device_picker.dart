@@ -59,6 +59,7 @@ import 'add_device_flow.dart';
 import 'pair_band_view.dart';
 import 'category_filter_pills.dart';
 import 'pair_dispatch.dart';
+import 'pair_widgets.dart';
 import 'pair_text.dart'
     show PairFilter, pairFilterOf, pairL10n, slotPill;
 import 'whoop_firmware_warning.dart';
@@ -70,7 +71,6 @@ import '../profile/devices.dart'
         sensorCapReached,
         sensorIcon;
 import '../profile/pair_sensor.dart' show PairSensorScreen;
-import '../profile/profile.dart' show SetRow;
 
 /// Refreshes the sensor list once a pairing has been SAVED. The pairing is
 /// already durable here, so a failing refresh must not surface as "could not
@@ -651,125 +651,142 @@ class DevicePickerView extends StatelessWidget {
             for (final e in this.categories)
               if (pairFilterOf(e.entry.kind) == group) e,
           ];
-    return Scaffold(
-      backgroundColor: p.bg,
-      body: SafeArea(
-        child: Column(children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: S.x4),
-            child: NavBar(title, onBack: onBack),
+    return SetupPage(
+      title: title,
+      onBack: onBack,
+      children: [
+        if (showWhoopWarning) ...[
+          const WhoopFirmwareWarning(),
+          const SizedBox(height: S.x4),
+        ],
+        Text(subtitle, style: F.body.copyWith(color: p.ink2)),
+        const SizedBox(height: S.x5),
+        if (onReplaceBand != null) ...[
+          SetupButton(l?.pairReplaceMyBand ?? 'Replace my band',
+              key: const ValueKey('device-picker-replace-band'),
+              icon: LucideIcons.arrowLeftRight,
+              soft: true,
+              onTap: busy ? null : onReplaceBand),
+          const SizedBox(height: S.x4),
+        ],
+        _SearchField(controller: query),
+        if (kindSelection != null && groups.length > 1) ...[
+          const SizedBox(height: S.x3),
+          CategoryFilterPills(kinds: kinds, selection: kindSelection!),
+        ],
+        const SizedBox(height: S.x5),
+        if (notice != null) ...[
+          SetupNotice(notice!, '',
+              icon: LucideIcons.circleCheck, color: C.green),
+          const SizedBox(height: S.x4),
+        ],
+        if (heldBack != null)
+          SetupNotice(
+            l?.pairSensorSearchWouldHideSheet ??
+                'Searching would hide the system pairing sheet',
+            heldBack!,
+            fix: l?.pairSensorSearchAnyway ?? 'Search anyway',
+            icon: LucideIcons.triangleAlert,
+            color: C.orange,
+            onFix: busy ? null : onScan,
+          )
+        else if (noMatch)
+          SetupNotice(
+            l?.devicePickerNoMatch ?? 'Nothing nearby matches that search.',
+            '',
+            icon: LucideIcons.searchX,
+            color: C.green,
+          )
+        // Right after a pair the list is cleared on purpose; the
+        // notice says what happened, so no "Nothing found yet".
+        else if (notice == null || shownFound.isNotEmpty || scanning)
+          _NearbySection(
+            found: shownFound,
+            scanning: scanning,
+            busyRemoteId: busyRemoteId,
+            onTap: locked ? null : onPickNearby,
           ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x10),
-              children: [
-                if (showWhoopWarning) ...[
-                  const WhoopFirmwareWarning(),
-                  const SizedBox(height: S.x4),
-                ],
-                Text(subtitle, style: F.body.copyWith(color: p.ink3)),
-                const SizedBox(height: S.x4),
-                if (onReplaceBand != null) ...[
-                  BigButton(l?.pairReplaceMyBand ?? 'Replace my band',
-                      key: const ValueKey('device-picker-replace-band'),
-                      soft: true, onTap: busy ? null : onReplaceBand),
-                  const SizedBox(height: S.x4),
-                ],
-                _SearchField(controller: query),
-                if (kindSelection != null && groups.length > 1) ...[
-                  const SizedBox(height: S.x3),
-                  CategoryFilterPills(
-                      kinds: kinds, selection: kindSelection!),
-                ],
-                const SizedBox(height: S.x5),
-                if (notice != null) ...[
-                  StatusCard(notice!, '',
-                      icon: LucideIcons.circleCheck),
-                  const SizedBox(height: S.x4),
-                ],
-                if (heldBack != null)
-                  StatusCard(
-                    l?.pairSensorSearchWouldHideSheet ??
-                        'Searching would hide the system pairing sheet',
-                    heldBack!,
-                    fix: l?.pairSensorSearchAnyway ?? 'Search anyway',
-                    icon: LucideIcons.triangleAlert,
-                    onFix: busy ? null : onScan,
-                  )
-                else if (noMatch)
-                  StatusCard(
-                    l?.devicePickerNoMatch ??
-                        'Nothing nearby matches that search.',
-                    '',
-                    icon: LucideIcons.searchX,
-                  )
-                // Right after a pair the list is cleared on purpose; the
-                // notice says what happened, so no "Nothing found yet".
-                else if (notice == null || shownFound.isNotEmpty || scanning)
-                  _NearbySection(
-                    found: shownFound,
-                    scanning: scanning,
-                    busyRemoteId: busyRemoteId,
-                    onTap: locked ? null : onPickNearby,
-                  ),
-                if (heldBack == null && onScan != null) ...[
-                  const SizedBox(height: S.x3),
-                  BigButton(l?.pairSearchDevices ?? 'Search for devices',
-                      key: const ValueKey('device-picker-scan'),
-                      icon: LucideIcons.search,
-                      soft: true,
-                      onTap: busy || scanning ? null : onScan),
-                ],
-                if (problem != null) ...[
-                  const SizedBox(height: S.x4),
-                  StatusCard(
-                    l?.pairSensorThatDidNotWork ?? 'That did not work',
-                    problem!,
-                    icon: LucideIcons.circleAlert,
+        if (heldBack == null && onScan != null) ...[
+          const SizedBox(height: S.x4),
+          SetupButton(l?.pairSearchDevices ?? 'Search for devices',
+              key: const ValueKey('device-picker-scan'),
+              icon: LucideIcons.search,
+              onTap: busy || scanning ? null : onScan),
+        ],
+        if (problem != null) ...[
+          const SizedBox(height: S.x4),
+          SetupNotice(
+            l?.pairSensorThatDidNotWork ?? 'That did not work',
+            problem!,
+            icon: LucideIcons.circleAlert,
+          ),
+        ],
+        if (categories.isNotEmpty)
+          Section(
+            l?.devicePickerBrowseByCategory ?? 'Browse by category',
+            Surface(
+              pad: const EdgeInsets.symmetric(horizontal: S.x4),
+              child: Column(children: [
+                for (var i = 0; i < categories.length; i++) ...[
+                  if (i > 0) Divider(color: p.line, height: 1),
+                  _DeviceRow(
+                    categories[i].icon,
+                    uiText(c, categories[i].entry.label),
+                    uiText(c, categories[i].blurb),
+                    entry: categories[i].entry,
+                    onTap: busy
+                        ? null
+                        : () => onOpenEntry?.call(categories[i].entry),
                   ),
                 ],
-                  if (categories.isNotEmpty)
-                    Section(
-                      l?.devicePickerBrowseByCategory ?? 'Browse by category',
-                      Surface(
-                        pad: const EdgeInsets.symmetric(horizontal: S.x4),
-                        child: Column(
-                          children: [
-                            for (var i = 0; i < categories.length; i++) ...[
-                              SetRow(
-                                categories[i].icon,
-                                C.blue,
-                                uiText(c, categories[i].entry.label),
-                                sub: uiText(c, categories[i].blurb),
-                            onTap: busy
-                                ? null
-                                : () => onOpenEntry?.call(categories[i].entry),
-                          ),
-                          ?_slotChip(c, categories[i].entry),
-                          if (i < categories.length - 1)
-                            Divider(color: p.line, height: 1),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
-                if (onSkip != null) ...[
-                  const SizedBox(height: S.x5),
-                  BigButton(l?.pairingSkipForNow ?? 'Skip for now',
-                      color: C.blue, soft: true, onTap: onSkip),
-                  const SizedBox(height: S.x2),
-                  Text(
-                    l?.pairingSkipNote ??
-                        'The app opens without a band. Nothing is measured until '
-                            'one is paired.',
-                    style: F.cap.copyWith(color: p.ink3),
-                  ),
-                ],
-                ],
-              ),
+              ]),
             ),
+          ),
+        if (onSkip != null) ...[
+          const SizedBox(height: S.x5),
+          SetupSkip(onSkip!),
+        ],
+      ],
+    );
+  }
+}
+
+/// A device in a list: its tile, its name, one line about it and where it
+/// fits. The whole row is one tap target and one announcement.
+class _DeviceRow extends StatelessWidget {
+  final IconData icon;
+  final String title, sub;
+  final BandEntry? entry;
+  final bool chevron;
+  final VoidCallback? onTap;
+  const _DeviceRow(this.icon, this.title, this.sub,
+      {this.entry, this.chevron = true, this.onTap});
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    final chip = entry == null ? null : _slotChip(c, entry!);
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: '$title. $sub',
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: S.x4),
+        child: Row(children: [
+          SetupTile(icon),
+          const SizedBox(width: S.x3),
+          Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: F.head.copyWith(color: p.ink)),
+              Text(sub, style: F.cap.copyWith(color: p.ink2)),
+              ?chip,
+            ]),
+          ),
+          if (chevron) ...[
+            const SizedBox(width: S.x2),
+            Icon(LucideIcons.chevronRight, size: 18, color: p.ink3),
           ],
-        ),
+        ]),
       ),
     );
   }
@@ -784,9 +801,12 @@ class _SearchField extends StatelessWidget {
     final p = P.of(c);
     final l = AppLocalizations.of(c);
     return Container(
-      constraints: const BoxConstraints(minHeight: S.tap),
+      constraints: const BoxConstraints(minHeight: 52),
       padding: const EdgeInsets.symmetric(horizontal: S.x4),
-      decoration: BoxDecoration(color: p.card2, borderRadius: R.rMd),
+      decoration: BoxDecoration(
+          color: p.card,
+          borderRadius: R.rPill,
+          border: Border.all(color: p.line)),
       child: Row(children: [
         Icon(LucideIcons.search, size: 17, color: p.ink3),
         const SizedBox(width: S.x2),
@@ -797,7 +817,7 @@ class _SearchField extends StatelessWidget {
             child: TextField(
               controller: controller,
               style: F.body.copyWith(color: p.ink),
-              cursorColor: p.on(C.blue),
+              cursorColor: p.on(C.green),
               decoration: InputDecoration(
                 border: InputBorder.none,
                 isDense: true,
@@ -832,12 +852,13 @@ class _NearbySection extends StatelessWidget {
     final l = AppLocalizations.of(c);
     final busy = busyRemoteId != null;
     if (found.isEmpty && !scanning) {
-      return StatusCard(
+      return SetupNotice(
         l?.devicePickerNothingNearbyTitle ?? 'Nothing found yet',
         l?.devicePickerNothingNearbyBody ??
             'A device answers only while it is awake, worn, and not already '
                 'connected to another phone or app.',
         icon: LucideIcons.searchX,
+        color: C.green,
       );
     }
     return Section(
@@ -847,9 +868,9 @@ class _NearbySection extends StatelessWidget {
         child: Column(children: [
           if (scanning)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: S.x3),
+              padding: const EdgeInsets.symmetric(vertical: S.x4),
               child: Row(children: [
-                Icon(LucideIcons.bluetoothSearching, size: 18, color: p.on(C.blue)),
+                Icon(LucideIcons.bluetoothSearching, size: 18, color: p.on(C.green)),
                 const SizedBox(width: S.x3),
                 Expanded(
                   child: Text(
@@ -883,11 +904,10 @@ class _NearbySection extends StatelessWidget {
     final idle = cand.label == null ? '…$tail · $signal' : signal;
     // Where it fits, read off the band it turned out to be when it passed
     // itself off as a heart-rate sensor.
-    final row = SetRow(
+    return _DeviceRow(
       sensorIcon(cand.entryId),
-      C.green,
       _foundTitle(c, cand),
-      sub: busyRemoteId == id
+      busyRemoteId == id
           // A Mi Band 2/3 may wait up to 30 s for a tap on the band, and this
           // path opens no screen of its own to say so.
           ? (cand.entryId == kMiBand234.id
@@ -899,13 +919,10 @@ class _NearbySection extends StatelessWidget {
           : cand.entryId == kMiBand234.id
               ? '$idle\n${deviceCategoryBlurb(AppLocalizations.of(c), kMiBand234)}'
               : idle,
+      entry: _foundEntry(cand),
       chevron: !busy,
       onTap: busy || onTap == null ? null : () => onTap!(cand),
     );
-    final entry = _foundEntry(cand);
-    final chip = entry == null ? null : _slotChip(c, entry);
-    if (chip == null) return row;
-    return Column(children: [row, chip]);
   }
 }
 
@@ -934,7 +951,7 @@ Widget? _slotChip(BuildContext c, BandEntry e) {
     key: ValueKey('row-slot-${e.id}'),
     alignment: AlignmentDirectional.centerStart,
     child: Padding(
-      padding: const EdgeInsets.only(bottom: S.x3),
+      padding: const EdgeInsets.only(top: S.x2),
       child: slotPill(pairL10n(c), slot),
     ),
   );

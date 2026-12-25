@@ -138,8 +138,10 @@ Future<bool> showReplaceBandConfirm(BuildContext c, {String? mainBandName}) asyn
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Icon(LucideIcons.arrowLeftRight, size: 24, color: p.ink2),
-                const SizedBox(height: S.x3),
+                const Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: SetupTile(LucideIcons.arrowLeftRight)),
+                const SizedBox(height: S.x4),
                 Text(l.pairReplaceConfirmTitle(name),
                     key: const ValueKey('replace-confirm-title'),
                     style: F.t2.copyWith(color: p.ink)),
@@ -147,7 +149,7 @@ Future<bool> showReplaceBandConfirm(BuildContext c, {String? mainBandName}) asyn
                 Text(l.pairReplaceConfirmBody,
                     style: F.body.copyWith(color: p.ink2)),
                 const SizedBox(height: S.x5),
-                BigButton(l.pairReplaceConfirmYes,
+                SetupButton(l.pairReplaceConfirmYes,
                     key: const ValueKey('replace-confirm-yes'),
                     onTap: () => Navigator.of(d).pop(true)),
                 TextLinkButton(l.actionCancel,
