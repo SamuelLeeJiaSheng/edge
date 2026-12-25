@@ -17,9 +17,15 @@ permissions:
 
 jobs:
   ios:
-    # Not build.yml's `xcode-27`, a preview image this fork sat queued on. This
-    # one has Xcode 26, which costs only the iPhone Duo's full inner display.
-    runs-on: macos-26
+    # Both of GitHub's macOS 26 machines at once, because the arm64 pool can be
+    # out of capacity; either file will do. Not build.yml's `xcode-27`, a preview
+    # image this fork sat queued on: Xcode 26 costs only the iPhone Duo's full
+    # inner display.
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -64,7 +70,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: strap-redesign-unsigned
+          name: strap-redesign-unsigned-${{ matrix.mac }}
           path: out/strap-redesign-unsigned.ipa
           retention-days: 7
           if-no-files-found: error
