@@ -972,7 +972,7 @@ Widget? dayGraphCard(BuildContext c, DayGraph g,
         if (g.rest.isNotEmpty) (l?.dayTimelineAsleep ?? 'Asleep', asleep),
         if (g.work.isNotEmpty) (l?.dayTimelineWorkout ?? 'Workout', workout),
         if (g.movement.any((v) => v != null))
-          (l?.dayTimelineMoving ?? 'Moving', p.on(C.domMove)),
+          (l?.dayTimelineMoving ?? 'Moving', p.on(C.teal)),
         if (gaps.isNotEmpty) (l?.dayTimelineNotRecorded ?? 'Not recorded', p.card2),
       ],
       series: curve,

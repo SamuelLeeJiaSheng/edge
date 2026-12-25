@@ -197,7 +197,8 @@ void main() {
       await loadingFrames(t);
       expect(find.textContaining('could not be read'), findsNothing);
       expect(find.text('Try again'), findsOneWidget);
-      expect(find.text('?'), sleep ? findsOneWidget : findsNWidgets(2));
+      // Home: recovery, and the HRV and resting HR it is scored from.
+      expect(find.text('?'), sleep ? findsOneWidget : findsNWidgets(3));
       expect(
         find.text(sleep ? 'No night to show' : 'No nights scored yet'),
         findsNothing,

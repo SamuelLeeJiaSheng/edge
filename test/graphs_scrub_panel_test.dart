@@ -616,18 +616,18 @@ void main() {
         expect(find.byKey(_panelKey), findsNWidgets(2));
         final panel = find.byKey(_panelKey).first;
         final p = P.of(t.element(panel));
-        for (final (at, stage, pigment) in [
-          (0.0, 'Light sleep', C.sky),
-          (.25, 'Deep sleep', C.blue),
-          (.75, 'REM', C.teal),
-          (1.0, 'Awake', C.orange),
+        for (final (at, stage, lane) in [
+          (0.0, 'Light sleep', SleepStage.light),
+          (.25, 'Deep sleep', SleepStage.deep),
+          (.75, 'REM', SleepStage.rem),
+          (1.0, 'Awake', SleepStage.awake),
         ]) {
           await scrub(t, 'Hypnogram', at == 1 ? .9999 : at);
           final caption = find.descendant(
               of: panel, matching: find.byKey(_captionKey));
           for (final text in [inPanel(panel, stage), caption]) {
             final color = t.widget<Text>(text).style!.color!;
-            expect(color, p.on(pigment));
+            expect(color, p.on(Hypnogram.pigment[lane]!));
             expect(P.contrast(color, p.card2), greaterThanOrEqualTo(4.5));
           }
         }

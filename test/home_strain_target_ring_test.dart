@@ -252,8 +252,9 @@ void main() {
 
     testWidgets('no target (no plan): no mark on any ring', (t) async {
       await _pump(t, _day(9.2, target: null));
+      // The recovery dial is itself drawn in lines, so a mark is told by ink.
       for (final ring in _rings(t)) {
-        expect(ring.named(#drawLine), isEmpty);
+        expect(ring.lines(_p(t).ink), isEmpty);
         expect(ring.named(#drawArc), isEmpty);
       }
     });
@@ -262,7 +263,7 @@ void main() {
       await _pump(t, _day(9.2));
       final rings = _rings(t);
       for (final i in [0, 2]) {
-        expect(rings[i].named(#drawLine), isEmpty);
+        expect(rings[i].lines(_p(t).ink), isEmpty);
         expect(rings[i].named(#drawArc), isEmpty);
       }
     });

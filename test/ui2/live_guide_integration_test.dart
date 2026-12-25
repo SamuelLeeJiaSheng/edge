@@ -103,15 +103,13 @@ void main() { setUpAll(() async { sqfliteFfiInit(); databaseFactory = databaseFa
       expect(await app.runner.start(_guide('heart-rate-zones'), band: null), isA<GuideStartNoShell>()); }); }); group('guide #1 heart-rate zones, on the real screens', () {
     testWidgets('start from Help: Help is gone, Today is on screen, step 1 skeletonizes the REAL Today and keeps the Strain ring', (t) async {
       // why: the headline integration claim: Help -> live overlay on the user\'s own Today tab. Spec phase 1 keeps the whole target Surface legible;
-      // RingTrio puts all three rings in that single Surface.
+      // Strain has a Surface of its own, so its neighbours are not kept with it.
       final app = await pumpLiveGuideApp(t); await _startFromHelp(t, app, 'heart-rate-zones'); final l = _l(t);
       expect(find.byType(HelpScreen), findsNothing, reason: 'popped to the shell root');
       expect(find.byType(LiveGuideOverlay), findsOneWidget); expect(app.navigator.canPop(), isFalse); expect(_step(app), 0);
       expect(_caption(t), _plain(l.guideHrZonesStep1(l.tabToday, l.homeRingStrain)));
       final shapes = _overlay(t).paintedShapes; final ring = t.getRect(_label(l.homeRingStrain)); expect(shapes, isNotEmpty);
       expect(shapes.any((s) => s.rect.overlaps(ring.deflate(1))), isFalse, reason: 'the Strain ring stays legible');
-      final recovery = t.getRect(_label(l.homeRingRecovery)); expect(shapes.any((s) => s.rect.overlaps(recovery.deflate(1))), isFalse,
-          reason: 'the target Surface stays whole, including its Recovery ring');
       final targetCard = find.ancestor(of: _label(l.homeRingStrain), matching: find.byType(Surface)).first;
       final targetCardRect = t.getRect(targetCard); expect(shapes.any((s) => s.rect.overlaps(targetCardRect.deflate(1))), isFalse,
           reason: 'no part of the kept Surface is skeletonized'); expect(shapes.any((s) => !s.rect.overlaps(targetCardRect)), isTrue,

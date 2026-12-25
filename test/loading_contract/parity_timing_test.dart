@@ -72,7 +72,7 @@ void main() {
       expect(listEquals(settled[0], settled[1]), isFalse);
       expect(listEquals(masked[0], masked[1]), isTrue);
       // Immediate ink replaces values on the first frame, including the image footprint.
-      expect(pixel(masked[0], 12, 12)[0], inInclusiveRange(34, 44));
+      expect(pixel(masked[0], 12, 12)[0], inInclusiveRange(28, 36));
     } finally {
       semantics.dispose();
     }
@@ -93,15 +93,15 @@ void main() {
       );
       await t.pumpWidget(page(true));
       await recordFrame(t, 'initial-first-ink');
-      expect(pixel(await rgba(t), 12, 12)[0], inInclusiveRange(34, 44));
+      expect(pixel(await rgba(t), 12, 12)[0], inInclusiveRange(28, 36));
       await t.pump(const Duration(milliseconds: 80));
       await t.pumpWidget(page(false));
       await t.pump(const Duration(milliseconds: 119));
-      expect(pixel(await rgba(t), 12, 12)[0], inInclusiveRange(34, 44));
+      expect(pixel(await rgba(t), 12, 12)[0], inInclusiveRange(28, 36));
       await t.pump(const Duration(milliseconds: 1));
-      expect(pixel(await rgba(t), 12, 12)[0], inInclusiveRange(34, 44));
+      expect(pixel(await rgba(t), 12, 12)[0], inInclusiveRange(28, 36));
       await t.pump(const Duration(milliseconds: 125));
-      expect(pixel(await rgba(t), 12, 12)[0], inInclusiveRange(22, 28));
+      expect(pixel(await rgba(t), 12, 12)[0], inInclusiveRange(19, 24));
       await t.pump(const Duration(milliseconds: 125));
       expect(pixel(await rgba(t), 12, 12), [11, 16, 23]);
       await t.pump(const Duration(milliseconds: 50));
@@ -250,7 +250,7 @@ void main() {
         await t.pumpWidget(page(false));
         await t.pump(const Duration(milliseconds: 179));
         await recordFrame(t, 'refresh-449-held-ink');
-        expect(pixel(await rgba(t), 12, 12)[0], inInclusiveRange(29, 38));
+        expect(pixel(await rgba(t), 12, 12)[0], inInclusiveRange(23, 31));
         expect(find.bySemanticsLabel('reading'), findsNothing);
         expect(find.bySemanticsLabel('Loading'), findsOneWidget);
         await t.tap(find.byType(GestureDetector).last, warnIfMissed: false);
@@ -522,9 +522,9 @@ Future<void> _reducedBoundary(WidgetTester t) async {
   final before = pixel(await rgba(t), 12, 12);
   await t.pump(const Duration(milliseconds: 1));
   final ink = pixel(await rgba(t), 12, 12);
-  expect(before, [44, 47, 52]);
+  expect(before, [36, 36, 36]);
   await recordFrame(t, 'reduced-static-ink');
-  expect(ink, [44, 47, 52]);
+  expect(ink, [36, 36, 36]);
   expect(t.binding.transientCallbackCount, 0);
 }
 
@@ -644,15 +644,15 @@ Future<void> _refreshEdges(WidgetTester t) async {
   expect(pixel(await rgba(t), 12, 12), [11, 16, 23]);
   await t.pump(const Duration(milliseconds: 20));
   await t.pumpWidget(page(true, latest: true, query: 'B'));
-  expect(pixel(await rgba(t), 12, 12)[0], inInclusiveRange(34, 44));
+  expect(pixel(await rgba(t), 12, 12)[0], inInclusiveRange(28, 36));
   await t.pump(const Duration(milliseconds: 80));
   await t.pumpWidget(page(false, latest: true, query: 'B'));
   await t.pump(
     const Duration(milliseconds: 100),
   ); // original refresh hold expires
-  expect(pixel(await rgba(t), 12, 12)[0], inInclusiveRange(34, 44));
+  expect(pixel(await rgba(t), 12, 12)[0], inInclusiveRange(28, 36));
   await t.pump(const Duration(milliseconds: 20)); // B's own minimum ends
-  expect(pixel(await rgba(t), 12, 12)[0], inInclusiveRange(34, 44));
+  expect(pixel(await rgba(t), 12, 12)[0], inInclusiveRange(28, 36));
   await t.pump(const Duration(milliseconds: 250));
   expect(pixel(await rgba(t), 12, 12), [11, 16, 23]);
   await t.pump(const Duration(milliseconds: 250));
@@ -663,11 +663,11 @@ Future<void> _refreshEdges(WidgetTester t) async {
     await t.pumpWidget(page(true, reduced: reduced));
     await t.pump(const Duration(milliseconds: 250));
     await t.pump(const Duration(milliseconds: 1000));
-    expect(pixel(await rgba(t), 12, 12)[0], inInclusiveRange(34, 44));
+    expect(pixel(await rgba(t), 12, 12)[0], inInclusiveRange(28, 36));
     await t.pumpWidget(page(false, latest: true, reduced: reduced));
     expect(
       pixel(await rgba(t), 12, 12)[1],
-      reduced ? 255 : inInclusiveRange(40, 47),
+      reduced ? 255 : inInclusiveRange(31, 36),
     );
     await t.pump(const Duration(milliseconds: 250));
     await t.pump(const Duration(milliseconds: 250));

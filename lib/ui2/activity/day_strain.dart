@@ -368,7 +368,7 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
                 'Effort above your usual waking pace. It can ease later if you slow back toward that pace. From $drawn recorded waking minutes.',
             child: CustomPaint(
               size: Size.infinite,
-              painter: LineChart(d.curve, p.on(C.purple),
+              painter: LineChart(d.curve, p.on(C.domMove),
                   axis: axis, t: animate(context, 1)),
             ),
           ),
@@ -377,7 +377,7 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
             InlineMetrics([
               if (d.strain != null)
                 (l?.dayStrainTitle ?? 'Day strain', displayFixed(d.strain!, 1),
-                    C.purple),
+                    C.domMove),
               if (d.peakHr != null)
                 (l?.dayStrainPeakHr ?? 'Peak HR', '${d.peakHr} ${l?.activityZonesBpmUnit ?? 'bpm'}', C.red),
               if (d.wornMin != null)

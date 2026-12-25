@@ -82,8 +82,10 @@ void main() {
 
   testWidgets('mode off is unchanged', (t) async {
     await _pump(t, _data(spo2: _m(97), skin: {'value': .4}), noScores: false);
-    expect(find.text('Heart rate'), findsOneWidget);
-    expect(find.text('Respiratory rate'), findsNothing);
+    // The recovery dial carries both readings, so neither has a tile.
+    expect(find.text('Heart rate'), findsNothing);
+    expect(find.text('Resting HR'), findsOneWidget);
+    expect(find.text('Respiratory rate'), findsOneWidget);
     expect(find.text('Blood oxygen'), findsNothing);
   });
 

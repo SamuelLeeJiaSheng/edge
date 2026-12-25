@@ -27,7 +27,7 @@ void main() {
       expect(pixel(settled, 12, 45), [244, 67, 54]);
       await t.pumpWidget(page(true));
       await t.pump(const Duration(milliseconds: 100));
-      expect(pixel(await rgba(t), 12, 5)[0], inInclusiveRange(34, 44));
+      expect(pixel(await rgba(t), 12, 5)[0], inInclusiveRange(28, 36));
       await t.pumpWidget(page(false));
       // Initial ink holds 200ms, exits over 250ms, then reveals over 250ms.
       await t.pump(const Duration(milliseconds: 100));

@@ -274,7 +274,7 @@ const _specs = <String, MetricSpec>{
   'strain': MetricSpec(
     chartKey: 'strain',
     title: 'Strain',
-    color: C.purple,
+    color: C.domMove,
     icon: LucideIcons.zap,
     method: 'Cardiovascular load over the day, compressed onto a 0–21 scale.',
     citation: 'Banister TRIMP family · log-compressed',
@@ -283,7 +283,7 @@ const _specs = <String, MetricSpec>{
   'trimp': MetricSpec(
     chartKey: 'trimp',
     title: 'Heart effort',
-    color: C.purple,
+    color: C.domMove,
     icon: LucideIcons.dumbbell,
     method: 'Training impulse: time in each heart-rate zone, weighted by the '
         'physiological cost of that zone.',

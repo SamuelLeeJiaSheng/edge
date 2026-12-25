@@ -94,7 +94,7 @@ import '../guides/help_entry.dart';
 import 'ai_briefing.dart' show AiBriefingScreen;
 import 'coach.dart';
 import 'detected_activities.dart';
-import 'day_timeline.dart' show DayTimelineScreen;
+import 'day_timeline.dart' show DayGraph, DayTimelineScreen, dayGraph;
 import 'health_screen.dart' show skinTempText;
 import 'metric_detail.dart';
 import 'readiness_detail.dart';
@@ -1109,12 +1109,16 @@ class RingTrio extends StatelessWidget {
   /// worth pushing onto.
   final void Function(HomeRingKind)? onOpen;
 
+  /// Push one of the readings under the recovery dial, by metric key.
+  final void Function(String metricKey)? onMetric;
+
   /// No-scores mode (Settings › Vitals only): Resting HR and HRV gauges in
   /// place of the Recovery and Strain scores. Sleep stays.
   final bool noScores;
 
   const RingTrio(
-      {super.key, required this.d, this.onOpen, this.noScores = false});
+      {super.key, required this.d, this.onOpen, this.onMetric,
+      this.noScores = false});
 
   static List<HomeRingKind> _kinds(bool noScores) => noScores
       ? const [HomeRingKind.restingHr, HomeRingKind.hrv, HomeRingKind.sleep]
@@ -1204,6 +1208,30 @@ class RingTrio extends StatelessWidget {
         row,
       ],
     ];
+
+    // THE DEFAULT: recovery leads as one large dial with the readings it was
+    // scored from, strain and sleep follow as a pair of tiles. Vitals only has
+    // no lead score and big text has no width for a pair, so both keep the
+    // plain three.
+    if (!noScores && !bigText(c)) {
+      return Column(children: [
+        Surface(
+          elevation: 2,
+          child: Column(children: [
+            _HeroDial(rings.first, onTap: _open(c, HomeRingKind.recovery)),
+            _HeroReadings(
+                d, onMetric: onMetric),
+          ]),
+        ),
+        const SizedBox(height: S.x3),
+        LevelPair(children: [
+          for (final r in rings.skip(1))
+            _RingTile(r, onTap: _open(c, r.kind)),
+        ]),
+        // Last, so a reason arriving never moves a ring.
+        ...slot,
+      ]);
+    }
 
     return Surface(
       elevation: 2,
@@ -1791,12 +1819,12 @@ _RingState _ringOf(HomeRingKind k, HomeData d, AppLocalizations? l,
       final v = d.strain.value;
       // 0–21 is the scale's own ceiling, not a target invented here.
       return v == null
-          ? _gap(k, l?.homeRingStrain ?? 'Strain', LucideIcons.zap, C.purple,
+          ? _gap(k, l?.homeRingStrain ?? 'Strain', LucideIcons.zap, C.domMove,
               d.strain, l?.homeRingNoStrain ?? 'No strain', l, unit: 'days',
               // The plan row names the target before there is a reading.
               aim: _strainAim(d.strainTarget),
             )
-          : _RingState(k, l?.homeRingStrain ?? 'Strain', LucideIcons.zap, C.purple,
+          : _RingState(k, l?.homeRingStrain ?? 'Strain', LucideIcons.zap, C.domMove,
               value: displayFixed(v, 1), sub: l?.homeStrainOf21 ?? 'of 21',
               // Bounded 0-21 scale: out of range is bad data, not overflow.
               frac: (v / 21).clamp(0.0, 1.0),
@@ -2139,6 +2167,200 @@ class _RingColumn extends StatelessWidget {
       );
 }
 
+/// Recovery, large: the open dial with the number inside it. Same states as
+/// the small ring — a measured arc, dashes filling night by night, or an empty
+/// track with the absence in words.
+class _HeroDial extends StatelessWidget {
+  final _RingState r;
+  final VoidCallback? onTap;
+  const _HeroDial(this.r, {this.onTap});
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    final l = AppLocalizations.of(c);
+    final waiting = Shown.waiting(c, r.kind);
+    final s = waiting ? _ringOf(r.kind, const HomeData(), l) : r;
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: waiting ? r.label : r.spoken,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 256),
+        child: AspectRatio(
+          // The arc's lowest tick sits at three quarters of the circle.
+          aspectRatio: 1 / .78,
+          child: Stack(children: [
+            Positioned.fill(
+              child: Slow(
+                section: r.kind,
+                memoryId: 'home-ring-${r.kind.name}',
+                child: CustomPaint(
+                  size: Size.infinite,
+                  painter: s.calibrating
+                      ? DashGauge(s.frac ?? 0, s.arc(p), p.track,
+                          segments: s.need ?? 24)
+                      : TickGauge(s.frac ?? 0, s.arc(p), p.track,
+                          t: animate(c, 1), solid: s.measured),
+                ),
+              ),
+            ),
+            Align(
+              alignment: const Alignment(0, .5),
+              // A long wording or larger text shrinks to stay inside the arc.
+              child: FractionallySizedBox(
+                widthFactor: .62,
+                heightFactor: .68,
+                child: FittedBox(fit: BoxFit.scaleDown, child: SizedBox(
+                width: 158,
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Text(r.label.toUpperCase(),
+                      style: F.over.copyWith(color: p.ink3),
+                      textAlign: TextAlign.center),
+                  Slow(
+                    section: r.kind,
+                    child: Column(children: [
+                      const SizedBox(height: S.x1),
+                      Figure(
+                        presentationText(l, r.value),
+                        style: r.measured || r.reading
+                            ? F.n64.copyWith(
+                                color: r.provisional ? p.ink3 : p.ink)
+                            : F.t2.copyWith(color: p.ink2),
+                        textAlign: TextAlign.center,
+                      ),
+                      if (r.sub.isNotEmpty) ...[
+                        const SizedBox(height: S.x1),
+                        Figure(
+                          presentationText(l, r.sub),
+                          style: F.body.copyWith(
+                              color: r.ink(p), fontWeight: FontWeight.w600),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ]),
+                  ),
+                ]),
+                )),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// What recovery was scored from, under its dial. A reading the night did not
+/// give is left out, never drawn as a dash or a zero; one still being read
+/// holds its place behind the placeholder, and one that failed says "?".
+class _HeroReadings extends StatelessWidget {
+  final HomeData d;
+  final void Function(String metricKey)? onMetric;
+  const _HeroReadings(this.d, {this.onMetric});
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    final l = AppLocalizations.of(c);
+    final cells = [
+      for (final (kind, key, label, metric, digits, unit, provisional) in [
+        (HomeRingKind.hrv, 'hrv', l?.healthRowHrv ?? 'HRV', d.hrv, 0, 'ms',
+            d.hrvProvisional),
+        (HomeRingKind.restingHr, 'resting_hr',
+            l?.homeRingRestingHr ?? 'Resting HR', d.rhr, 0, 'bpm',
+            d.rhrProvisional),
+        // Breathing is read beside resting HR and has no section of its own.
+        (HomeRingKind.restingHr, 'resp_rate',
+            l?.healthRowRespRate ?? 'Respiratory rate', d.resp, 1, 'br/min',
+            d.respProvisional),
+      ])
+        if (d.failedRings.contains(kind))
+          if (key == 'resp_rate') ...[]
+          else (kind, key, label, '?', '', true, false)
+        else if (Shown.waiting(c, kind) || metric.value != null)
+          (kind, key, label, displayFixed(metric.value ?? 0, digits), unit,
+              provisional, !Shown.waiting(c, kind)),
+    ];
+    if (cells.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: S.x4),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (final (kind, key, label, value, unit, muted, ready) in cells)
+          Expanded(
+            child: Pressable(
+              onTap: ready && onMetric != null ? () => onMetric!(key) : null,
+              semanticLabel: ready
+                  ? '$label, $value ${uiText(c, unit)}' : label,
+              child: Column(children: [
+                Text(label,
+                    style: F.cap.copyWith(color: p.ink2),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis),
+                const SizedBox(height: S.x1),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Slow(
+                        section: kind,
+                        child: Figure(value,
+                            style: F.n24.copyWith(
+                                color: muted ? p.ink3 : p.ink)),
+                      ),
+                      const SizedBox(width: 3),
+                      Text(uiText(c, unit),
+                          style: F.over.copyWith(color: p.ink3)),
+                    ],
+                  ),
+                ),
+              ]),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+/// Strain or sleep, beside its partner under the recovery card.
+class _RingTile extends StatelessWidget {
+  final _RingState r;
+  final VoidCallback? onTap;
+  const _RingTile(this.r, {this.onTap});
+
+  @override
+  Widget build(BuildContext c) => Surface(
+        onTap: onTap,
+        semanticLabel: Shown.waiting(c, r.kind) ? r.label : r.spoken,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              SizedBox(
+                width: 56,
+                height: 56,
+                child: Stack(alignment: Alignment.center, children: [
+                  Positioned.fill(child: Slow(section: r.kind,
+                    memoryId: 'home-ring-${r.kind.name}',
+                    child: _Dial(Shown.waiting(c, r.kind)
+                        ? _ringOf(r.kind, const HomeData(), AppLocalizations.of(c)) : r, stroke: 7),
+                  )),
+                  Icon(r.icon, size: 18, color: r.ink(P.of(c))),
+                ]),
+              ),
+              if (onTap != null)
+                Icon(LucideIcons.chevronRight,
+                    size: 18, color: P.of(c).ink3),
+            ],
+          ),
+          const SizedBox(height: S.x3),
+          _RingText(r, align: TextAlign.start, tile: true),
+        ]),
+      );
+}
+
 /// The accessibility layout: ring left, type in the width it needs.
 class _RingRow extends StatelessWidget {
   final _RingState r;
@@ -2235,7 +2457,11 @@ class _CaptionSpec {
 class _RingText extends StatelessWidget {
   final _RingState r;
   final TextAlign align;
-  const _RingText(this.r, {required this.align});
+
+  /// In a tile the number wears its ring's colour instead of body ink, and the
+  /// caption takes the first wording that fits one line.
+  final bool tile;
+  const _RingText(this.r, {required this.align, this.tile = false});
 
   @override
   Widget build(BuildContext c) {
@@ -2254,8 +2480,10 @@ class _RingText extends StatelessWidget {
         Figure(
           presentationText(AppLocalizations.of(c), r.value),
           style: r.measured || r.reading
-              ? F.n24.copyWith(color: r.provisional ? p.ink3 : p.ink)
-              : F.body.copyWith(color: p.ink2),
+              ? F.n24.copyWith(color: r.provisional ? p.ink3
+                  : tile ? r.ink(p) : p.ink)
+              // As tall as the numeral, so a tile without one stays level.
+              : F.body.copyWith(color: p.ink2, height: tile ? 1.6 : null),
           textAlign: align,
         ),
         // No reserved caption lines: an empty caption takes no space, so the
@@ -2264,10 +2492,10 @@ class _RingText extends StatelessWidget {
         if (r.sub.isNotEmpty)
           LayoutBuilder(builder: (c, box) {
                   final l = AppLocalizations.of(c);
-                  // The three-line bound is the centred column's; the big-text
+                  // The three-line bound is the narrow layouts'; the big-text
                   // row has the width it needs and wraps without a limit.
                   final spec = _CaptionSpec.of(c, p.ink3, align,
-                      align == TextAlign.center ? 3 : null,
+                      tile ? 1 : align == TextAlign.center ? 3 : null,
                     );
                   final forms = [
                     presentationText(l, r.sub),
@@ -2294,6 +2522,54 @@ class _RingText extends StatelessWidget {
   }
 }
 
+
+/// The day's heart rate on Home: the curve, with sleep and workouts behind it.
+/// The whole-day screen draws the same [graph] with movement and gaps on top.
+Widget? homeDayCard(BuildContext c, DayGraph graph, {VoidCallback? onTap}) {
+  if (!graph.hasCurve) return null;
+  final axis = AxisSpec.of([for (final v in graph.hr) ?v], ticks: 3);
+  if (axis == null) return null;
+  final p = P.of(c);
+  final l = AppLocalizations.of(c);
+  final n = graph.slots;
+  final asleep = p.on(C.domSleep), workout = p.on(C.domMove);
+  return Surface(
+    onTap: onTap,
+    child: Slow(section: HomeSection.core, child: ChartFrame(
+      title: l?.dayTimelineHeartRateTitle ?? 'Heart rate',
+      unit: 'bpm',
+      height: 132,
+      yAxis: axis,
+      xLabels: [
+        l?.dayTimelineMidnight ?? 'Midnight',
+        l?.dayTimelineNoon ?? 'Noon',
+        l?.dayTimelineMidnight ?? 'Midnight',
+      ],
+      legend: [
+        if (graph.rest.isNotEmpty) (l?.dayTimelineAsleep ?? 'Asleep', asleep),
+        if (graph.work.isNotEmpty) (l?.dayTimelineWorkout ?? 'Workout', workout),
+      ],
+      series: graph.hr,
+      child: Stack(children: [
+        Positioned.fill(
+          child: CustomPaint(
+            size: Size.infinite,
+            painter: DayLanes(p: p,
+              rest: [for (final (a, b, _) in graph.rest) (a / n, b / n, asleep)],
+              work: [for (final (a, b, _) in graph.work) (a / n, b / n, workout)],
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: CustomPaint(
+            size: Size.infinite,
+            painter: LineChart(graph.hr, p.ink, fill: false, axis: axis),
+          ),
+        ),
+      ]),
+    )),
+  );
+}
 
 // ═══════════════════ the screen ═══════════════════
 
@@ -2341,6 +2617,13 @@ class HomeData {
   /// [skinTemp] is the raw `skin_temp` envelope, worded by `skinTempText`.
   final Metric resp, spo2;
   final Map<String, dynamic>? skinTemp;
+
+  /// The night's 0–100 stress score, gated like [rhr]. Today only.
+  final Metric stress;
+
+  /// The day's heart rate minute by minute, with its sleep and workouts.
+  /// Empty unless the stored curve is this day's own.
+  final DayGraph graph;
 
   /// The day's 0–21 strain, read from the same `getToday` bundle the Workout
   /// tab reads. Nothing on this screen computes it.
@@ -2461,6 +2744,8 @@ class HomeData {
     this.resp = Metric.empty,
     this.spo2 = Metric.empty,
     this.skinTemp,
+    this.stress = Metric.empty,
+    this.graph = const DayGraph(),
   });
 
   /// The three illness fields, replaced together. Test-facing sugar, and they
@@ -2503,6 +2788,8 @@ class HomeData {
         resp: resp,
         spo2: spo2,
         skinTemp: skinTemp,
+        stress: stress,
+        graph: graph,
       );
 
   /// A day OTHER than today, for the Home day switcher.
@@ -2522,6 +2809,7 @@ class HomeData {
     final failedRings = <HomeRingKind>{};
     final profile = await repo.getProfile();
     Map<String, dynamic> overview = {}, strain = {}, sleep = {}, lungs = {};
+    var graph = const DayGraph();
     Map<String, dynamic>? heart;
     Map<String, dynamic>? absentDiag;
     Metric spo2 = Metric.empty;
@@ -2567,6 +2855,7 @@ class HomeData {
       // Only the Vitals only tile shows it; a mode flip reloads Home.
       spo2: spo2,
       skinTemp: (heart?['skin_temp'] as Map?)?.cast<String, dynamic>(),
+      graph: graph,
     );
     }
     return repo.sharingDayReads(() async {
@@ -2598,6 +2887,7 @@ class HomeData {
           heart = await _heartOf(repo, date);
         }),
         () async { lungs = await _softRead(() => repo.getDayLungs(date)); publish(); }(),
+        () async { graph = await _graphOf(repo, date); publish(); }(),
       ]);
       if (metricOf(overview['readiness']).isEmpty) {
         absentDiag = await LocalDb.readinessAbsentDiag(date);
@@ -2612,7 +2902,7 @@ class HomeData {
   ]) async {
     // getToday and the night's stage read decode the same stored day bundle:
     // read both in one scope, so the UI isolate decodes it once per reload.
-    final (today, stages, heart, night) =
+    final (today, stages, heart, night, graph) =
         await repo.sharingDayReads(() async {
       final t = await repo.getToday();
       final sl = t['sleep'];
@@ -2633,7 +2923,9 @@ class HomeData {
         } catch (_) {}
       }
       // Same scope: the baselines read is today's bundle again.
-      return (t, st, await _heartOf(repo, day ?? todayLabel()), night);
+      final shown = day ?? todayLabel();
+      return (t, st, await _heartOf(repo, shown), night,
+          await _graphOf(repo, shown));
     });
     Map<String, dynamic> cd = {}, profile = {};
     var planPending = true;
@@ -2716,6 +3008,7 @@ class HomeData {
     final hrvProvisional = hrvFromProvisional && greyWhileSettling;
     // Respiratory rate and skin temperature, the same way: Vitals only shows
     // them as tiles, so only there.
+    final stressBlock = today['stress'];
     final settledResp = overnightMetric(today, today['resp'], l);
     final provResp = today['resp_provisional'];
     final respFromProvisional = vitalsOn &&
@@ -2766,6 +3059,11 @@ class HomeData {
       // Withheld with the rest of the night when it is not today's.
       skinTemp: skinFromProvisional ? provSkinBlock : settledSkin,
       skinTempProvisional: skinFromProvisional && greyWhileSettling,
+      stress: overnightMetric(
+          today,
+          stressBlock is Map && stressBlock['score'] is num
+              ? {'value': stressBlock['score']} : null, l),
+      graph: graph,
       steps: metricOf(d('steps')),
       calories: metricOf(d('calories')),
       caloriesTotal: metricOf(d('calories_total')),
@@ -2810,6 +3108,14 @@ Future<Map<String, dynamic>> _softRead(
   } catch (_) {
     return const {};
   }
+}
+
+/// [day]'s heart-rate curve with its sleep and workouts, or an empty graph.
+/// The repository answers an unfinished day with the last complete one; that
+/// is another day's heart, so it is refused here.
+Future<DayGraph> _graphOf(LocalRepository repo, String day) async {
+  final t = await _softRead(() => repo.getDayTimeline(day));
+  return t['date'] == day ? dayGraph(t) : const DayGraph();
 }
 
 /// [day]'s measured SpO₂ %, off the `spo2` series (a device or an import that
@@ -3509,6 +3815,8 @@ class _HomeScreenState extends State<HomeScreen>
             key: const ValueKey('home-rings'),
             d: d,
             noScores: VitalsOnlyMode.instance.on,
+            onMetric: (key) => go(c, isToday || _day == null
+                ? MetricDetail(key) : metricDayScreen(key, _day!)),
             onOpen: (k) => go(
                 c,
                 switch (k) {
@@ -3590,6 +3898,16 @@ class _HomeScreenState extends State<HomeScreen>
 
         // ── the rollup was withheld, not absent ──
         if (stale != null) ...[const SizedBox(height: S.x3), Slow(section: HomeSection.core, child: stale)],
+
+        // ── the day's heart rate ──
+        // Drawn only from this day's own stored curve; without one there is
+        // no card, and the door to the whole day stays further down.
+        if (homeDayCard(c, d.graph,
+                onTap: () => go(c, DayTimelineScreen(day: _day)))
+            case final day?) ...[
+          const SizedBox(height: S.x3),
+          day,
+        ],
 
         // ── at a glance ──
         // First, in the first weeks too: resting HR, steps and the night's
@@ -3800,7 +4118,9 @@ class _HomeScreenState extends State<HomeScreen>
     // Sleep is a RING now, duration and all — the card here was the same
     // number twice on one screen, and the ring is the one that says what the
     // duration was measured against.
-    if (!noScores) {
+    // The recovery dial shows it now; the tile is for the layout without one,
+    // and for saying why there is none.
+    if (!noScores && (bigText(c) || resting.rhr.isEmpty)) {
       add(
         resting.rhr,
         () => SignalCard(LucideIcons.heart, C.red, l?.homeHeartRate ?? 'Heart rate',
@@ -3908,6 +4228,14 @@ class _HomeScreenState extends State<HomeScreen>
         activity.calories,
       ),
     );
+    // The night's stress, where it scored. A gap is Health's to explain.
+    if (!noScores && !d.stress.isEmpty) {
+      cards.add(SignalCard(LucideIcons.brain, C.purple,
+          l?.healthRowStress ?? 'Stress', '${d.stress.value!.round()}',
+          unit: '/100',
+          sub: l?.healthSubAsleep ?? 'Asleep',
+          section: HomeSection.core, onTap: () => go(c, detail('stress'))));
+    }
     // The activity streak: today only, and only once any workout exists.
     final streak = _streak;
     if (isToday && streak != null && streak.hasAnySession) {
@@ -3982,13 +4310,7 @@ class _HomeScreenState extends State<HomeScreen>
         else
           // A shrinking subtitle can still occupy two lines after its text
           // fits on one. Match the cards using their laid-out heights.
-          Table(
-            columnWidths: const {1: FixedColumnWidth(S.x3)},
-            defaultVerticalAlignment: TableCellVerticalAlignment.intrinsicHeight,
-            children: [
-              TableRow(children: [cards[i], const SizedBox.shrink(), cards[i + 1]]),
-            ],
-          ),
+          LevelPair(children: [cards[i], cards[i + 1]]),
         ],
         // One card for everything missing, not one card each: a partial
         // night used to stack two or three absence cards and read as broken.
@@ -4053,7 +4375,7 @@ class _HomeScreenState extends State<HomeScreen>
       rows.add(_row(
           p,
           LucideIcons.zap,
-          C.purple,
+          C.domMove,
           met
               ? strainMetTitle(l, target)
               : (l?.homeAimForStrain(displayFixed(aim, 1)) ??

@@ -26,7 +26,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 1));
     await t.pump(const Duration(milliseconds: 125));
     final ink = pixel(await rgba(t), 12, 12);
-    expect(before[0], inInclusiveRange(34, 44));
+    expect(before[0], inInclusiveRange(28, 36));
     expect(ink[0], greaterThan(20));
   });
   // why: accessibility changes do not restart or bypass the logical deadline.
@@ -47,8 +47,8 @@ void main() {
     final before = pixel(await rgba(t), 12, 12);
     await t.pump(const Duration(milliseconds: 1));
     final ink = pixel(await rgba(t), 12, 12);
-    expect(before[0], inInclusiveRange(34, 44));
-    expect(ink, [44, 47, 52]);
+    expect(before[0], inInclusiveRange(28, 36));
+    expect(ink, [36, 36, 36]);
     expect(t.binding.transientCallbackCount, 0);
   });
 }

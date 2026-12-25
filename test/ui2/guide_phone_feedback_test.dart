@@ -52,7 +52,7 @@ void main() { TestWidgetsFlutterBinding.ensureInitialized(); setUpAll(() async {
   testWidgets('heart-rate-zones step 1 on Home: own card lit and next card dim', (t) async { final key = GlobalKey();
     await _start(t, 'heart-rate-zones', key); final o = _overlay(t); final ring = t.getRect(find.ancestor(of: find.text('STRAIN'), matching: find.byType(Surface)).last);
     expect(look(o, ring), 'lit', reason: 'the target\'s own card');
-    final review = t.getRect(find.ancestor(of: find.text('Detected activities'), matching: find.byType(Surface)).last); expect(look(o, review), 'dim'); });
+    final next = t.getRect(find.ancestor(of: find.text('RECOVERY'), matching: find.byType(Surface)).last); expect(look(o, next), 'dim'); });
   // WHY: main's window-edit Surface is the target card; Stages is a later Section. They must use the same card-window rule as the other screens.
   // # catches: dimming the edit action, nested dims or leaving the next section lit.
   testWidgets('fix-sleep-times step 1 on Sleep: window card lit and Stages dimmed', (t) async { final key = GlobalKey();

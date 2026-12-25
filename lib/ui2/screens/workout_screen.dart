@@ -268,8 +268,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
         count: allActivities.length,
         noun: loc?.workoutActivitiesNoun ?? 'activities',
         asset: 'mascot_workout.png',
-        accent: C.purple,
-        deep: C.indigo,
+        accent: C.domMove,
+        deep: C.orange,
         onTap: () => _openPicker(c, d),
       ),
       const SizedBox(height: S.x3),
@@ -355,7 +355,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
                         shape: BoxShape.circle,
                         color: done
                             ? p.wash(C.green, strength: 1.5)
-                            : (i == today ? p.fill(C.purple) : p.card2)),
+                            : (i == today ? p.fill(C.domMove) : p.card2)),
                     child: Icon(
                         done
                             ? LucideIcons.check
@@ -730,7 +730,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
               anchor: end,
               bars: true,
               label: title,
-              color: p.on(C.purple),
+              color: p.on(C.domMove),
               format: (v) => '${v.round()} $unit',
               builder: (c, pick, scrub, panel) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -760,7 +760,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
                       size: Size.infinite,
                       // Today is the last slot at rest — not "the newest
                       // value"; a touch moves the highlight.
-                      painter: Bars(d.trimp7, p.on(C.purple),
+                      painter: Bars(d.trimp7, p.on(C.domMove),
                           highlight:
                               pick ?? (d.trimp7.last == null ? -1 : 6),
                           axis: axis,
@@ -789,7 +789,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
             ld.tsb == null
                 ? notYet
                 : '${ld.tsb! >= 0 ? '+' : '−'}${ld.tsb!.abs().round()}',
-            C.purple
+            C.domMove
           ),
         ]),
         ],

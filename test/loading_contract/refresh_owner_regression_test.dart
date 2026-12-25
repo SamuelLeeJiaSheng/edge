@@ -381,7 +381,7 @@ void main() {
     );
     expect(recovery, findsOneWidget);
     expect(t.widget<PendingContent>(recovery).pending, false);
-    expect(find.text('?'), findsNWidgets(2));
+    expect(find.text('?'), findsNWidgets(3));
     expect(find.text('This could not be read'), findsNothing);
     expect(find.text('9.8'), findsOneWidget);
     final retry = repo.hold('home:$loadingYesterday');

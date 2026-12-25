@@ -35,14 +35,14 @@ import 'package:flutter/material.dart';
 /// [P.fill] (accent as a filled surface under [P.inkOnFill]) first.
 class C {
   // primary
-  static const green = Color(0xFF22C55E);
-  static const greenD = Color(0xFF16A34A);
-  static const blue = Color(0xFF3B82F6);
+  static const green = Color(0xFF3DDBA7);
+  static const greenD = Color(0xFF14B885);
+  static const blue = Color(0xFF6F8FFF);
   static const purple = Color(0xFF8B5CF6);
 
   // secondary
   static const orange = Color(0xFFF97316);
-  static const red = Color(0xFFEF4444);
+  static const red = Color(0xFFFF5C63);
   static const teal = Color(0xFF14B8A6);
   static const yellow = Color(0xFFEAB308);
   static const pink = Color(0xFFEC4899);
@@ -107,14 +107,24 @@ class C {
 
   static const white = Color(0xFFFFFFFF);
 
+  /// The three lead hues as drawn on a light card, and as a fill under white:
+  /// darkened by hand, because the solver's own nudge greys them.
+  static final deep = <Color, Color>{
+    green: const Color(0xFF067A56),
+    blue: const Color(0xFF3750D8),
+    red: const Color(0xFFD6223A),
+  };
+
   /// Each domain owns an accent — the mental map is colour-coded, and the map
   /// is the point. Today, Sleep, Activity and Health are the four tabs; food
   /// and mind keep their accents as sections inside Activity and Health.
   static const domHome = green;
-  static const domSleep = indigo;
-  static const domHealth = blue;
+  static const domSleep = blue;
+  static const domHealth = green;
   static const domFood = orange;
-  static const domMove = purple;
+  /// Activity and strain: the coral the heart is drawn in, because strain is
+  /// heart-rate load.
+  static const domMove = red;
   static const domMind = teal;
 
   /// Every accent the contrast test sweeps. Adding a colour above without
@@ -135,24 +145,24 @@ class P {
 
   static P of(BuildContext c) => P(Theme.of(c).brightness == Brightness.dark);
 
-  Color get bg => dark ? const Color(0xFF0B1017) : C.n50;
-  Color get card => dark ? const Color(0xFF151C26) : C.white;
-  Color get card2 => dark ? const Color(0xFF1D2632) : C.n100;
-  Color get line => dark ? const Color(0xFF232D3B) : C.n200;
-  Color get track => dark ? const Color(0xFF232D3B) : C.n200;
+  Color get bg => dark ? const Color(0xFF000000) : const Color(0xFFF2F2F7);
+  Color get card => dark ? const Color(0xFF101114) : C.white;
+  Color get card2 => dark ? const Color(0xFF1B1C21) : const Color(0xFFF2F2F7);
+  Color get line => dark ? const Color(0xFF24252B) : const Color(0xFFE5E5EA);
+  Color get track => dark ? const Color(0xFF2A2B31) : const Color(0xFFE5E5EA);
 
   /// The colour an elevated surface casts. Black in the dark theme: a navy
   /// shadow is lighter than the dark page and reads as a glow, not a shadow.
   Color get shadow => dark ? const Color(0xFF000000) : C.n900;
 
-  Color get ink => dark ? const Color(0xFFF1F5F9) : C.n900;
-  Color get ink2 => dark ? const Color(0xFF94A3B8) : C.n600;
+  Color get ink => dark ? const Color(0xFFF5F5F7) : const Color(0xFF111114);
+  Color get ink2 => dark ? const Color(0xFFA1A1A8) : const Color(0xFF5C5C63);
 
   /// The muted caption ink. Hand-solved to clear 4.5:1 on [card2], the darkest
   /// (light theme) / lightest (dark theme) surface it can sit on — so it is
   /// legible on every surface, not just the one it was eyeballed against.
   /// The values it replaces measured 4.34:1 and 3.21:1 respectively.
-  Color get ink3 => dark ? const Color(0xFF7F8DA0) : const Color(0xFF627188);
+  Color get ink3 => dark ? const Color(0xFF8B8B93) : const Color(0xFF66666D);
 
   /// The ink that goes on top of a [fill]. White by construction — [fill]
   /// darkens the accent until white clears AA on it.
@@ -171,13 +181,15 @@ class P {
   /// surface cannot un-clear the first.
   Color on(Color accent) {
     final toward = dark ? ink : C.n900;
-    final flat = _solve(accent, toward, card2, dark);
+    final flat =
+        _solve(dark ? accent : C.deep[accent] ?? accent, toward, card2, dark);
     return _solve(flat, toward, Color.alphaBlend(wash(accent), card2), dark);
   }
 
   /// [accent] rendered as a FILLED surface under [inkOnFill], darkened until
   /// white text on it clears [_aa]. Buttons, chips, CTA badges.
-  Color fill(Color accent) => _solve(accent, const Color(0xFF000000), C.white, false);
+  Color fill(Color accent) => _solve(C.deep[accent] ?? accent,
+      const Color(0xFF000000), C.white, false);
 
   /// A tinted wash of [accent] — the InsightCard / Pill / active-tab
   /// background. Never carries text of its own colour; pair it with [on].
@@ -311,6 +323,14 @@ class F {
 
   // Numerals — a parallel display ramp. Tabular, so a live value never jitters
   // its own layout as digits change.
+  static const n64 = TextStyle(
+      fontFamily: _f,
+      fontFamilyFallback: _fb,
+      fontSize: 64,
+      height: 1,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -2.6,
+      fontFeatures: _tab);
   static const n48 = TextStyle(
       fontFamily: _f,
       fontFamilyFallback: _fb,

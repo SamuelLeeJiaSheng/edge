@@ -816,8 +816,8 @@ void main() {
           reason: 'settled, resting HR 52 is judged against its usual again');
     });
 
-    testWidgets('the scored-mode resting HR tile is greyed with the night\'s '
-        'word', (t) async {
+    testWidgets('the scored-mode resting HR under the dial is greyed until '
+        'the night settles', (t) async {
       SharedPreferences.setMockInitialValues({'ui.vitals_only': false});
       await Prefs.reload();
       t.view.physicalSize = const Size(390 * 3, 4000 * 3);
@@ -838,29 +838,16 @@ void main() {
 
       await pumpHome(vitals(provisional: true, state: 'night_in_progress'));
       final p = P.of(t.element(find.byType(HomeScreen)));
-      final tile = find.ancestor(
-          of: find.text('Heart rate'), matching: find.byType(SignalCard));
-      expect(tile, findsOneWidget);
-      expect(
-          find.descendant(of: tile, matching: find.text('Sleeping…')),
-          findsOneWidget);
-      expect(
-          t
-              .widget<Text>(find.descendant(of: tile, matching: find.text('52')))
-              .style!
-              .color,
-          p.ink3);
+      Color inkOfReading(String n) => t.widget<Text>(find.text(n)).style!.color!;
+
+      expect(find.text('Heart rate'), findsNothing);
+      expect(find.text('Sleeping…'), findsWidgets);
+      expect(inkOfReading('52'), p.ink3);
+      expect(inkOfReading('48'), p.ink3);
 
       await pumpHome(vitals(provisional: false));
-      expect(
-          find.descendant(of: tile, matching: find.text('Resting')),
-          findsOneWidget);
-      expect(
-          t
-              .widget<Text>(find.descendant(of: tile, matching: find.text('52')))
-              .style!
-              .color,
-          p.ink);
+      expect(inkOfReading('52'), p.ink);
+      expect(inkOfReading('48'), p.ink);
     });
   });
 }

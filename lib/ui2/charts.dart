@@ -911,6 +911,71 @@ class DashedRing extends CustomPainter implements GuideRing {
       o.stroke != stroke;
 }
 
+/// The hero dial: a [Ring]'s value on an open arc of fine ticks. The same
+/// value, colour and track as the ring it extends, only a different drawing.
+class TickGauge extends Ring {
+  TickGauge(super.v, super.color, super.track, {super.t, super.solid});
+
+  static const ticks = 61;
+
+  /// The arc runs from [from] over [sweep], leaving the bottom open.
+  static const from = -pi / 2 - sweep / 2, sweep = 4 * pi / 3;
+
+  @override
+  void paint(Canvas cv, Size s) {
+    final c = Offset(s.width / 2, s.width / 2);
+    final r = s.width / 2 - 2;
+    if (r <= 0) return;
+    final value = v.isFinite ? v.clamp(0.0, 1.0) * t.clamp(0.0, 1.0) : 0.0;
+    final last = value <= 0 ? -1 : (value * (ticks - 1)).round();
+    final paint = Paint()..strokeCap = StrokeCap.round;
+    for (var i = 0; i < ticks; i++) {
+      final a = from + sweep * i / (ticks - 1);
+      final d = Offset(cos(a), sin(a));
+      final lit = i <= last, head = i == last;
+      cv.drawLine(
+        c + d * (r - (head ? 26 : 18)),
+        c + d * r,
+        paint
+          ..strokeWidth = head ? 4 : 2.6
+          ..color = lit
+              ? (solid ? color : color.withValues(alpha: .6))
+              // Brightening towards the reading, so the eye lands on it.
+              .withValues(alpha: head ? 1 : .4 + .6 * i / max(last, 1))
+              : track,
+      );
+    }
+  }
+}
+
+/// [TickGauge]'s calibrating state: one dash per night the score needs.
+class DashGauge extends DashedRing {
+  DashGauge(super.v, super.color, super.track, {super.segments});
+
+  @override
+  void paint(Canvas cv, Size s) {
+    const stroke = 10.0;
+    final c = Offset(s.width / 2, s.width / 2);
+    final r = s.width / 2 - stroke / 2;
+    if (r <= 0 || segments <= 0) return;
+    final filled = (segments * v.clamp(0, 1)).round();
+    final step = TickGauge.sweep / segments;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < segments; i++) {
+      cv.drawArc(
+        Rect.fromCircle(center: c, radius: r),
+        TickGauge.from + step * (i + .3),
+        step * .4,
+        false,
+        paint..color = i < filled ? color : track,
+      );
+    }
+  }
+}
+
 /// The small flat ring used in macro/nutrient clusters.
 class MacroRing extends CustomPainter implements GuideRing {
   @override
@@ -987,10 +1052,10 @@ class Hypnogram extends CustomPainter implements GuidePlot {
   Hypnogram(this.stages, this.p, {this.t = 1});
 
   static const pigment = <SleepStage, Color>{
-    SleepStage.awake: C.orange,
-    SleepStage.rem: C.teal,
-    SleepStage.light: C.sky,
-    SleepStage.deep: C.blue,
+    SleepStage.awake: C.red,
+    SleepStage.rem: C.blueSoft,
+    SleepStage.light: C.blue,
+    SleepStage.deep: C.indigo,
   };
 
   /// Contrast each lane is drawn at against the worst surface it can sit on,
@@ -1559,7 +1624,7 @@ class NightStack extends CustomPainter implements GuidePlot {
 /// with the band on the charger drew identically.
 class DayLanes extends CustomPainter implements GuidePlot {
   @override
-  Color get guideLineColor => work.isNotEmpty ? work.first.$3 : rest.isNotEmpty ? rest.first.$3 : C.domMove;
+  Color get guideLineColor => work.isNotEmpty ? work.first.$3 : rest.isNotEmpty ? rest.first.$3 : C.teal;
   /// Stretches with nothing recorded in them, as (from, to) fractions.
   final List<(double, double)> gaps;
 
@@ -1615,7 +1680,7 @@ class DayLanes extends CustomPainter implements GuidePlot {
       final v = Bars._columns(
           movement, (s.width / 2.5).floor().clamp(1, movement.length));
       final cw = s.width / v.length;
-      final ink = p.on(C.domMove);
+      final ink = p.on(C.teal);
       final watched = Paint()..color = ink.withValues(alpha: .40);
       for (var i = 0; i < v.length; i++) {
         final m = v[i];

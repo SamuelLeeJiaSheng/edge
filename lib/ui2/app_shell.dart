@@ -184,7 +184,20 @@ class _AppShellState extends State<AppShell> {
       },
       child: Scaffold(
         backgroundColor: p.bg,
-        body: SafeArea(
+        // The tab's own colour, fading out behind its title.
+        body: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                p.wash(_current.accent),
+                p.wash(_current.accent, strength: 0),
+              ],
+              stops: const [0, .36],
+            ),
+          ),
+          child: SafeArea(
           bottom: false,
           child: Column(
             children: [
@@ -205,6 +218,7 @@ class _AppShellState extends State<AppShell> {
               if (widget.banner != null) widget.banner!,
             ],
           ),
+        ),
         ),
         bottomNavigationBar: _TabBar(current: _current, onTap: _select),
       ),

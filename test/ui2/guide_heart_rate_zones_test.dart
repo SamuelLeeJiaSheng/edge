@@ -113,13 +113,14 @@ void main() { setUpAll(() async { TestWidgetsFlutterBinding.ensureInitialized();
       // the Surface above also wraps a (tap-less) Pressable: the link is the last one
       final link = t.getRect(find.byType(Pressable).last); for (final s in state.shapes) { expect(s.rect.overlaps(link), isFalse); }
       expect(state.shapes, isNotEmpty, reason: 'the other card is still covered'); }); }); group('plans on the REAL screens (item 1)', () {
-    testWidgets('Home step 1: the ring card stays whole, everything else is skeletonized', (t) async {
+    testWidgets('Home step 1: the strain card stays whole, everything else is skeletonized', (t) async {
       // why: wrong card detection (e.g. only the ring Text kept, or the whole screen kept) would pass every label test but break the picture.
       final l = lookupAppLocalizations(const Locale('en')); final step = _steps()[0]; final root = await _pumpScreen(t, step);
-      final plan = _plan(t, step, root, l); final trio = skLocalRect(t, find.byType(RingTrio), find.byKey(_root));
-      _expectUntouched(plan, trio, 'the ring card'); final chrome = defaultSkeletonChrome(root);
+      final plan = _plan(t, step, root, l);
+      final card = skLocalRect(t, find.ancestor(of: find.text('STRAIN'), matching: find.byType(Surface)).first, find.byKey(_root));
+      _expectUntouched(plan, card, 'the strain card'); final chrome = defaultSkeletonChrome(root);
       expect(plan.where((s) => s.kind == SkeletonKind.surface), isNotEmpty, reason: 'other Home cards are repainted as surfaces');
-      _expectEveryOtherLineCovered(t, plan, [trio, ...chrome], root); _expectWholeUnitProgress(plan); expect(t.takeException(), isNull); });
+      _expectEveryOtherLineCovered(t, plan, [card, ...chrome], root); _expectWholeUnitProgress(plan); expect(t.takeException(), isNull); });
     testWidgets('DayStrainDetail step 2: heading + action + zones chart stay, the rest is covered', (t) async {
       // why: mock-up step 2: "Time in zones" heading and chart stay readable; the trace card and "What this is made of" collapse.
       final l = lookupAppLocalizations(const Locale('en')); final step = _steps()[1]; final root = await _pumpScreen(t, step);
