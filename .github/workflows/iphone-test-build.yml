@@ -54,15 +54,17 @@ jobs:
           APPLE_DEVELOPMENT_TEAM =
           EOF
 
+      # As scripts/install_on_my_iphone.sh does, so that path is built here too.
+      - name: Leave out the Watch app
+        run: bash scripts/leave_out_watch_app.sh
+
       - run: flutter pub get
 
       - name: Build
         run: flutter build ios --release --no-codesign
 
-      # The Watch app cannot survive being signed again by a free account.
       - name: Package
         run: |
-          rm -rf build/ios/iphoneos/Runner.app/Watch
           mkdir -p out/Payload
           cp -R build/ios/iphoneos/Runner.app out/Payload/
           cd out && zip -qry strap-redesign-unsigned.ipa Payload && rm -rf Payload
