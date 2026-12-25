@@ -12,6 +12,7 @@ import '../ui2.dart';
 import '../guides/help_report_footer.dart';
 import '../../support/issue_report.dart';
 import 'pair_text.dart';
+import 'pair_widgets.dart' show SetupTile;
 import 'reset_steps_view.dart' show PairingModeSection;
 
 /// Opens a link outside the app; true when something took it. An interface
@@ -67,18 +68,24 @@ class TroubleConnectingCard extends StatelessWidget {
     ];
     return Surface(
       key: const ValueKey('trouble-connecting'),
+      // The report link brings its own space below.
+      pad: const EdgeInsets.fromLTRB(S.x4, S.x4, S.x4, 0),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Icon(LucideIcons.lifeBuoy, size: 18, color: p.ink2),
-          const SizedBox(width: S.x2),
+          const SetupTile(LucideIcons.lifeBuoy),
+          const SizedBox(width: S.x3),
           Expanded(
-            child: Text(l.pairTroubleTitle,
-                style: F.head.copyWith(color: p.ink)),
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.pairTroubleTitle,
+                      style: F.head.copyWith(color: p.ink)),
+                  Text(l.pairTroubleBody,
+                      style: F.cap.copyWith(color: p.ink2)),
+                ]),
           ),
         ]),
-        const SizedBox(height: S.x2),
-        Text(l.pairTroubleBody, style: F.cap.copyWith(color: p.ink2)),
-        const SizedBox(height: S.x2),
+        const SizedBox(height: S.x4),
         for (final k in links) ...[
           _LinkRow(
             key: ValueKey('trouble-link-${k.entry.id}'),
@@ -132,14 +139,7 @@ class _LinkRow extends StatelessWidget {
         decoration:
             BoxDecoration(border: Border(top: BorderSide(color: p.line))),
         child: Row(children: [
-          Container(
-            width: 36,
-            height: 36,
-            alignment: Alignment.center,
-            decoration:
-                BoxDecoration(color: p.wash(C.blue), borderRadius: R.rMd),
-            child: Icon(icon, size: 18, color: p.on(C.blue)),
-          ),
+          SetupTile(icon, color: C.green, size: 36),
           const SizedBox(width: S.x3),
           Expanded(
             child: Column(

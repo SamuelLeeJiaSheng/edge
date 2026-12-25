@@ -64,39 +64,31 @@ class PairChoiceSheet extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(children: [
-                Container(
-                  width: 32,
-                  height: 32,
-                  alignment: Alignment.center,
-                  decoration:
-                      BoxDecoration(color: p.card2, borderRadius: R.rSm),
-                  child: Icon(deviceIcon, size: 16, color: p.ink2),
-                ),
-                const SizedBox(width: S.x2),
+                SetupTile(deviceIcon),
+                const SizedBox(width: S.x3),
                 Expanded(
                   child: Text(deviceName,
                       key: const ValueKey('choice-device'),
-                      style: F.cap.copyWith(
-                          color: p.ink2, fontWeight: FontWeight.w600)),
+                      style: F.head.copyWith(color: p.ink2)),
                 ),
               ]),
-              const SizedBox(height: S.x3),
+              const SizedBox(height: S.x5),
               Text(title,
                   key: const ValueKey('choice-title'),
-                  style: F.t1.copyWith(color: p.ink)),
+                  style: setupTitle(c, F.t1)),
               if (lead != null) ...[
                 const SizedBox(height: S.x2),
                 Text(lead!, style: F.body.copyWith(color: p.ink2)),
               ],
-              const SizedBox(height: S.x4),
+              const SizedBox(height: S.x5),
               SlotTable(comparison: comparison, focus: focus),
               ...notes,
               if (pairingMode != null) ...[
                 const SizedBox(height: S.x5),
                 pairingMode!,
               ],
-              const SizedBox(height: S.x5),
-              BigButton(primaryLabel,
+              const SizedBox(height: S.x6),
+              SetupButton(primaryLabel,
                   key: const ValueKey('choice-primary'),
                   icon: primaryIcon,
                   onTap: () => pop(PairChoice.primary)),

@@ -14,6 +14,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../pairing/pair_widgets.dart' show SetupDial;
 import '../ui2.dart';
 
 class BootSplash extends StatefulWidget {
@@ -82,9 +83,9 @@ class _Cover extends StatelessWidget {
       color: p.bg,
       child: Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(LucideIcons.activity, size: 44, color: p.on(C.green)),
+          const SetupDial(LucideIcons.activity),
           const SizedBox(height: S.x4),
-          Text('OpenStrap', style: F.t2.copyWith(color: p.ink)),
+          Text('OpenStrap', style: F.t1.copyWith(color: p.ink)),
         ]),
       ),
     );

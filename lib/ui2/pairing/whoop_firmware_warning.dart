@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../ui2.dart';
+import 'pair_widgets.dart' show SetupTile;
 
 /// Shared by the connection picker and WHOOP pairing, including retries.
 /// Keep this advisory: a firmware number alone cannot prove a band is locked.
@@ -18,26 +19,23 @@ class WhoopFirmwareWarning extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(S.x4),
       decoration: BoxDecoration(
-        color: p.on(C.orange).withValues(alpha: 0.12),
-        border: Border.all(color: p.on(C.orange), width: 2),
+        color: p.card,
+        border: Border.all(color: p.on(C.orange).withValues(alpha: .5)),
         borderRadius: R.rLg,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(LucideIcons.triangleAlert, color: p.on(C.orange)),
+              const SetupTile(LucideIcons.triangleAlert,
+                  color: C.orange, size: 40),
               const SizedBox(width: S.x3),
               Expanded(
                 child: Text(
                   l?.whoopFirmwareWarningTitle ??
                       'WHOOP users: do not reconnect to the WHOOP app',
-                  style: F.body.copyWith(
-                    color: p.ink,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: F.head.copyWith(color: p.ink),
                 ),
               ),
             ],
@@ -50,11 +48,11 @@ class WhoopFirmwareWarning extends StatelessWidget {
                     'official WHOOP app again. It can install firmware updates '
                     'automatically. Uninstall or disable the WHOOP app to '
                     'prevent it from updating your band.',
-            style: F.body.copyWith(color: p.ink, height: 1.4),
+            style: F.cap.copyWith(color: p.ink),
           ),
           if (bandFirmware case final value?) ...[
             const SizedBox(height: S.x3),
-            Divider(height: 1, color: p.on(C.orange).withValues(alpha: .25)),
+            Divider(height: 1, color: p.line),
             const SizedBox(height: S.x2),
             SizedBox(
               width: double.infinity,
@@ -86,7 +84,7 @@ class WhoopFirmwareWarning extends StatelessWidget {
                     'connect. OpenStrap cannot issue the WHOOP-signed '
                     'membership token needed to unlock affected bands. '
                     'We are working on a solution, but no fix is available yet.',
-            style: F.cap.copyWith(color: p.ink2, height: 1.4),
+            style: F.cap.copyWith(color: p.ink2),
           ),
         ],
       ),
