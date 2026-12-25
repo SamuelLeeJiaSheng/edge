@@ -1994,6 +1994,13 @@ class MetricRow extends StatelessWidget {
   final Rising rising;
 
   final String? status;
+
+  /// Where the reading sits against the user's own range, in words and its
+  /// colour. Printed under the value, in the arrow's place.
+  final (String, Color)? verdict;
+
+  /// No icon, and the taller line a short list of readings is given.
+  final bool plain;
   final VoidCallback? onTap;
 
   const MetricRow(
@@ -2007,6 +2014,8 @@ class MetricRow extends StatelessWidget {
     this.series = const [],
     this.rising = Rising.neither,
     this.status,
+    this.verdict,
+    this.plain = false,
     this.onTap,
   });
 
@@ -2062,7 +2071,11 @@ class MetricRow extends StatelessWidget {
     // has nothing to say here, and a horizontal arrow would say "no change",
     // which is a measurement it has not made. The reason goes to the screen
     // reader and the row stays quiet — see [_trendWord].
-    final trailing = status != null
+    final trailing = verdict != null
+        ? Text(verdict!.$1,
+            style: F.over.copyWith(
+                color: verdict!.$2, fontWeight: FontWeight.w600))
+        : status != null
         ? Text(
             status!,
             style: F.over.copyWith(color: p.on(C.green)),
@@ -2091,7 +2104,8 @@ class MetricRow extends StatelessWidget {
       // is not on screen — a row reading 'ON TRACK' told a screen reader
       // 'trending up'.
       semanticLabel:
-          '$name, $value $displayUnit ${status ?? uiText(c, _trendWord(trend))}'
+          '$name, $value $displayUnit '
+                  '${verdict?.$1 ?? status ?? uiText(c, _trendWord(trend))}'
               .replaceAll(RegExp(r'\s+'), ' ')
               .trim(),
       child: Padding(
@@ -2130,13 +2144,24 @@ class MetricRow extends StatelessWidget {
             // readings that did not read as a column.
             : Row(
                 children: [
-                  Icon(icon, size: 18, color: p.on(color)),
-                  const SizedBox(width: S.x3),
+                  if (plain)
+                    const SizedBox(height: 46)
+                  else ...[
+                    Icon(icon, size: 18, color: p.on(color)),
+                    const SizedBox(width: S.x3),
+                  ],
                   Expanded(child: title),
                   const SizedBox(width: S.x2),
-                  amount,
-                  const SizedBox(width: S.x3),
-                  trailing,
+                  if (verdict != null)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [amount, trailing],
+                    )
+                  else ...[
+                    amount,
+                    const SizedBox(width: S.x3),
+                    trailing,
+                  ],
                 ],
               ),
       ),

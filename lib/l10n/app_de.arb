@@ -4817,5 +4817,18 @@
   "streakTierPhoenix": "Phönix",
   "streakDaysUnit": "{n, plural, one{Tag} other{Tage}}",
   "streakDaysCount": "{n, plural, one{{n} Tag} other{{n} Tage}}",
-  "streakTopTier": "Höchste Stufe"
+  "streakTopTier": "Höchste Stufe",
+  "sleepBedtimeTitle": "Deine letzten {n} Nächte",
+  "sleepBedtimeSummary": "In {hits} von {n} Nächten bist du höchstens 30 Minuten vor oder nach {time} eingeschlafen.",
+  "sleepHeartRateDip": "Pulsabfall",
+  "healthBeatsTitle": "Deine Herzschläge letzte Nacht",
+  "healthBeatsBody": "Jeder Punkt vergleicht einen Schlag mit dem nächsten. Eine breitere Wolke bedeutet mehr Variation.",
+  "healthBeatsNote": "Nur für die letzten Nächte gespeichert. Dieses Bild ist keine Diagnose.",
+  "healthLiveNow": "Live",
+  "activityLiveDoubleTapFinish": "Oder tippe zum Beenden zweimal auf dein Band",
+  "gesturesStrapAndGlasses": "Band und Brille",
+  "gesturesYourStrap": "Dein Band",
+  "gesturesGlassesLater": "Noch nicht verbindbar. Für eine spätere Version geplant.",
+  "workoutWeekAverage": "Durchschnitt {value}",
+  "workoutStrengthTitle": "Kraft"
 }

@@ -1226,8 +1226,14 @@ class ZoneRows extends StatelessWidget {
   /// two-line rows would make every session in the list twice as tall.
   final bool compact;
 
+  /// One hue for all five bars, deepening zone by zone, in place of the five
+  /// solved ones: for a page that is one colour. The row's words and minutes
+  /// carry the zone either way.
+  final Color? tint;
+
   const ZoneRows(this.minutes,
-      {super.key, this.lowerBpm, this.title, this.footnote, this.compact = false});
+      {super.key, this.lowerBpm, this.title, this.footnote, this.compact = false,
+      this.tint});
 
   static const pigment = [C.blueSoft, C.blue, C.green, C.orange, C.red];
 
@@ -1249,7 +1255,12 @@ class ZoneRows extends StatelessWidget {
   Widget build(BuildContext c) {
     final p = P.of(c);
     final l = AppLocalizations.of(c);
-    final ink = cols(p);
+    final ink = switch (tint) {
+      null => cols(p),
+      final t => [
+          for (var i = 0; i < 5; i++) p.on(t).withValues(alpha: .4 + .15 * i),
+        ],
+    };
     final top = minutes.fold<double>(0, (a, v) => v.isFinite && v > a ? v : a);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1262,6 +1273,40 @@ class ZoneRows extends StatelessWidget {
           ),
           const SizedBox(height: S.x3),
         ],
+        if (tint != null)
+          // Hardest first, one line each, like a scoreboard.
+          for (var i = min(5, minutes.length) - 1; i >= 0; i--)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: S.x2),
+              child: MergeSemantics(
+                child: Row(children: [
+                  Expanded(
+                    flex: 9,
+                    child: Text(_name(l, i),
+                        style: F.cap.copyWith(
+                            color: p.ink2, fontWeight: FontWeight.w600)),
+                  ),
+                  const SizedBox(width: S.x2),
+                  Expanded(flex: 10, child: _bar(p, ink[i], top, minutes[i])),
+                  const SizedBox(width: S.x3),
+                  Text(
+                      l?.zoneRowsMinutes(_round(minutes[i])) ??
+                          '${_round(minutes[i])} min',
+                      style: F.cap.copyWith(
+                          color: p.ink, fontWeight: FontWeight.w600)),
+                  if (range(lowerBpm, i, l) case final r?) ...[
+                    const SizedBox(width: S.x3),
+                    Expanded(
+                      flex: 10,
+                      child: Text(r,
+                          textAlign: TextAlign.end,
+                          style: F.cap.copyWith(color: p.ink3)),
+                    ),
+                  ],
+                ]),
+              ),
+            )
+        else
         for (var i = 0; i < 5 && i < minutes.length; i++)
           Padding(
             padding: EdgeInsets.only(top: i == 0 ? 0 : (compact ? S.x1 : S.x3)),
@@ -1323,6 +1368,14 @@ class ZoneRows extends StatelessWidget {
 
   static int _round(double v) => v.isFinite ? v.round() : 0;
 
+  static String _name(AppLocalizations? l, int i) => switch (i) {
+        0 => l?.activityZonesNameWarmUp ?? 'Warm-up',
+        1 => l?.activityZonesNameEasy ?? 'Easy',
+        2 => l?.activityZonesNameAerobic ?? 'Aerobic',
+        3 => l?.activityZonesNameThreshold ?? 'Threshold',
+        _ => l?.activityZonesNameMaxEffort ?? 'Max effort',
+      };
+
   /// A bar as long as this zone's share of the longest one.
   static Widget _bar(P p, Color ink, double top, double v) => ExcludeSemantics(
         child: Container(
@@ -1378,6 +1431,45 @@ class Actogram extends CustomPainter implements GuidePlot {
 
   @override
   bool shouldRepaint(covariant Actogram o) => o.days != days;
+}
+
+/// One bar per night from falling asleep to waking, on one clock, the newest
+/// night brightest. A null night is a gap.
+class NightBars extends CustomPainter implements GuidePlot {
+  @override
+  Color get guideLineColor => color;
+
+  /// Minutes after noon that each night began and ended, oldest first.
+  final List<(int, int)?> nights;
+  final int from, to;
+  final Color color, latest;
+
+  NightBars(this.nights, this.color, this.latest,
+      {required this.from, required this.to});
+
+  @override
+  void paint(Canvas cv, Size s) {
+    if (nights.isEmpty || to <= from) return;
+    final w = s.width / nights.length, bar = min(w * .64, 14.0);
+    double y(int m) => (m - from) / (to - from) * s.height;
+    for (var i = 0; i < nights.length; i++) {
+      final n = nights[i];
+      if (n == null || n.$2 <= n.$1) continue;
+      cv.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTRB(i * w + (w - bar) / 2, y(n.$1),
+                i * w + (w + bar) / 2, y(n.$2)),
+            Radius.circular(bar / 2)),
+        Paint()
+          ..color =
+              i == nights.length - 1 ? latest : color.withValues(alpha: .62),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant NightBars o) =>
+      o.nights != nights || o.color != color || o.latest != latest;
 }
 
 /// Column-major grid. [weeks] is one list per COLUMN — seven days of a

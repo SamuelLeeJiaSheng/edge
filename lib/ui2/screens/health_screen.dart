@@ -28,6 +28,7 @@ import '../../data/session_load.dart';
 import '../../data/local_repository.dart';
 import '../../import/journal_csv_import.dart' show isValidDayLabel;
 import '../../l10n/app_localizations.dart';
+import '../../l10n/decimal_text.dart';
 import '../../models/metric.dart';
 import '../../models/payloads.dart' show todayHeadlineOf;
 import '../../state/app_state.dart';
@@ -40,6 +41,7 @@ import '../ui2.dart';
 import 'detail_load.dart';
 import '../guides/help_entry.dart';
 import 'advanced.dart';
+import 'beats.dart' show Beats;
 import 'blood_pressure.dart' show CuffBpEntryCard;
 import 'ecg.dart' show EcgEntryCard, pairedIsMaverickOf;
 import 'compare_days.dart';
@@ -711,7 +713,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
         builder: (c, _) => ListView(padding: pad, children: [
       ScreenTitle(l?.healthTitle ?? 'Health',
           trailing: const ProfileAvatar(accent: C.domHealth)),
-      SubTabs(_tabsOf(l), _tab, _select, color: C.blue),
+      SubTabs(_tabsOf(l), _tab, _select, color: C.domHealth),
       const SizedBox(height: S.x5),
       switch (_tab) {
         1 => _explore(c),
@@ -791,7 +793,8 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
   Widget _overview(BuildContext c, HealthData d) {
     final p = P.of(c);
     final l = AppLocalizations.of(c);
-    final rows = <Widget>[];
+    // The night's vitals in one card, everything else in the next.
+    final vitals = <Widget>[], rows = <Widget>[];
     final gaps = <Widget>[];
 
     // ALL FIVE ROWS ARE READ FROM THE NIGHT, so all five take the same
@@ -817,11 +820,35 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
         if (s != null) gaps.add(s);
         return;
       }
-      rows.add(MetricRow(icon, col, name, value,
-          sub: sub,
+      final digits = metricKey == 'resp_rate' ? 1 : 0;
+      final band = kBaselineKeyOf.containsKey(metricKey)
+          ? usualRangeFor(metricKey,
+              [for (final x in d.points(metricKey)) x.v], d.baselines)
+          : null;
+      final side = band?.side(m.value!.toDouble());
+      final good = side == null
+          ? null
+          : sideIsGood(side,
+              higherBetter: switch (metricKey) {
+                'hrv' => true,
+                'resting_hr' => false,
+                _ => null,
+              });
+      (kBaselineKeyOf.containsKey(metricKey) ? vitals : rows).add(MetricRow(
+          icon, col, name, value,
+          // The range this reading usually falls in, once there is one.
+          sub: band == null
+              ? sub
+              : usualRangeText(l, displayFixed(band.lo, digits),
+                  displayFixed(band.hi, digits), ''),
           unit: unit,
           series: series,
           rising: rising,
+          plain: true,
+          verdict: side == null
+              ? null
+              : (usualWord(l, side),
+                  good == null ? p.ink2 : p.on(good ? C.green : C.orange)),
           onTap: () => go(c, MetricDetail(metricKey))));
     }
 
@@ -893,6 +920,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
       final fa = fitnessAgeFor(vo2, _liveProfile(c) ?? d.profile);
       rows.add(MetricRow(LucideIcons.gauge, C.orange, 'VO2max', '${vo2.round()}',
           unit: 'mL/kg/min',
+          plain: true,
           sub: fa == null
               ? (l?.healthVo2maxSub ?? 'From your recent runs')
               : (l?.healthVo2maxFitnessAge('${fa.round()}') ??
@@ -959,6 +987,17 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
                     'Read only from sleep, and no night was scored.')
                 : (l?.healthWhyNoReadingLastNight ??
                     'No reading from last night.')));
+
+    if (skinTempText((d.today['skin_temp'] as Map?)?.cast<String, dynamic>(),
+            night: night, units: unitsOf(c), l: l)
+        case final temp?) {
+      vitals.add(MetricRow(LucideIcons.thermometer, C.orange,
+          l?.healthRowSkinTemp ?? 'Skin temperature', temp.value,
+          sub: temp.sub,
+          unit: temp.unit,
+          plain: true,
+          onTap: () => go(c, const MetricDetail('skin_temp'))));
+    }
 
     final illness = d.today['illness'];
     final state = illness is Map ? illness['state']?.toString() : null;
@@ -1032,16 +1071,32 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
             style: F.cap.copyWith(color: p.ink3)),
         const SizedBox(height: S.x2),
       ],
-      if (rows.isNotEmpty)
-        Surface(
-          pad: const EdgeInsets.symmetric(horizontal: S.x4),
-          child: Column(children: [
-            for (var i = 0; i < rows.length; i++) ...[
-              if (i > 0) Divider(color: p.line, height: 1),
-              rows[i],
-            ],
-          ]),
-        ),
+      if (widget.data == null) const _LiveNow(),
+      for (final (i, list) in [vitals, rows].indexed)
+        if (list.isNotEmpty) ...[
+          if (i > 0) const SizedBox(height: S.x3),
+          Surface(
+            pad: const EdgeInsets.symmetric(horizontal: S.x4),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (i == 0 && night == null)
+                Padding(
+                  padding: const EdgeInsets.only(top: S.x4, bottom: S.x1),
+                  child: Text(
+                      (l?.healthSubLastNight ?? 'Last night').toUpperCase(),
+                      style: F.over.copyWith(color: p.ink3)),
+                ),
+              for (final (j, r) in list.indexed) ...[
+                if (j > 0) Divider(color: p.line, height: 1),
+                r,
+              ],
+            ]),
+          ),
+        ],
+      if (d.points('hrv').length > 1) ...[
+        const SizedBox(height: S.x3),
+        Surface(child: _hrvPreview(c, d)),
+      ],
+      if (widget.data == null) const Fast(child: _NightBeats()),
       for (final g in gaps) ...[const SizedBox(height: S.x3), g],
       // OBSERVATIONS — the illness watch, wrapped, plus a door to the other
       // three detectors.
@@ -1450,7 +1505,9 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
     final end = DateTime.now();
     final win = denseDays(pts, days);
     final have = [for (final v in win) ?v];
-    final axis = AxisSpec.of(have, ticks: 2);
+    final band = usualRangeFor('hrv', [for (final x in pts) x.v], d.baselines);
+    final axis =
+        AxisSpec.of([...have, if (band != null) ...[band.lo, band.hi]], ticks: 2);
     final p = P.of(c);
     final l = AppLocalizations.of(c);
     final heading = l?.healthHeartRateVariability ?? 'Heart rate variability';
@@ -1471,7 +1528,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
             title: l?.healthRmssdOfLastNights(have.length, days) ??
                 'HRV, ${have.length} of the last $days nights',
             unit: 'ms',
-            height: 48,
+            height: 120,
             yAxis: axis,
             xLabels: have.length < 2
                 ? const []
@@ -1485,13 +1542,18 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
                         'One night is not a trend yet')
                 : null,
             series: win,
-            child: scrub(CustomPaint(
-              size: Size.infinite,
-              painter: LineChart(win, p.on(C.green),
-                  t: animate(c, 1),
-                  axis: axis,
-                  selectedX: pick == null ? null : pick / (win.length - 1)),
-            )),
+            child: scrub(Stack(children: [
+              if (band != null && axis != null)
+                Positioned.fill(child: BandLayer(band, axis, p.wash(C.green))),
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: LineChart(win, p.on(C.green),
+                      t: animate(c, 1),
+                      axis: axis,
+                      selectedX: pick == null ? null : pick / (win.length - 1)),
+                ),
+              ),
+            ])),
           ),
           if (have.length >= 2) ...[const SizedBox(height: S.x3), panel],
         ],
@@ -2076,5 +2138,87 @@ bool _cycleTrackingOn(BuildContext c) {
     return c.select<AppState, bool>((a) => a.cycleTrackingEnabled);
   } on ProviderNotFoundException {
     return false;
+  }
+}
+
+/// The strap's heart rate now, while it is sending one. Nothing otherwise: a
+/// strap that is away already says so on Today.
+class _LiveNow extends StatelessWidget {
+  const _LiveNow();
+
+  @override
+  Widget build(BuildContext c) {
+    try {
+      if (c.select<AppState, int?>((a) => a.liveHr) == null) {
+        return const SizedBox.shrink();
+      }
+    } catch (_) {
+      return const SizedBox.shrink();
+    }
+    return const Padding(
+      padding: EdgeInsets.only(bottom: S.x3),
+      child: LiveHrCard(),
+    );
+  }
+}
+
+/// Last night's beats, each against the one after it. The beats behind it are
+/// kept for a few nights, so an older night draws nothing here.
+class _NightBeats extends StatefulWidget {
+  const _NightBeats();
+
+  @override
+  State<_NightBeats> createState() => _NightBeatsState();
+}
+
+class _NightBeatsState extends State<_NightBeats> with RevisionReload {
+  List<double> _nn = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    reload();
+  }
+
+  @override
+  void reload() {
+    final repo = repoOf(context);
+    if (repo == null) return;
+    () async {
+      try {
+        final beats = await repo.getNightBeats(todayLabel());
+        if (mounted) setState(() => _nn = beats.nn);
+      } catch (_) {
+        // The picture is an extra: the night's own numbers are above.
+      }
+    }();
+  }
+
+  @override
+  Widget build(BuildContext c) {
+    final axis = _nn.length < 100 ? null : AxisSpec.of(_nn, ticks: 4);
+    if (axis == null) return const SizedBox.shrink();
+    final p = P.of(c);
+    final l = AppLocalizations.of(c);
+    return Padding(
+      padding: const EdgeInsets.only(top: S.x3),
+      child: Surface(
+        onTap: () => go(c, const Beats()),
+        child: ChartFrame(
+          title: l?.healthBeatsTitle ?? 'Your heartbeats last night',
+          unit: 'ms',
+          height: 260,
+          yAxis: axis,
+          footnote: '${l?.healthBeatsBody ?? 'Each dot is one beat against the '
+              'next. A wider cloud means more variation.'} '
+              '${l?.healthBeatsNote ?? 'Kept for the last few nights only. '
+              'This picture can’t diagnose anything.'}',
+          child: CustomPaint(
+            size: Size.infinite,
+            painter: Poincare(_nn, p.on(C.green), axis: axis, grid: p.line),
+          ),
+        ),
+      ),
+    );
   }
 }

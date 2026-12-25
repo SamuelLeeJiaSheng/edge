@@ -4817,5 +4817,18 @@
   "streakTierPhoenix": "凤凰",
   "streakDaysUnit": "{n, plural, other{天}}",
   "streakDaysCount": "{n, plural, other{{n} 天}}",
-  "streakTopTier": "最高等级"
+  "streakTopTier": "最高等级",
+  "sleepBedtimeTitle": "最近 {n} 晚",
+  "sleepBedtimeSummary": "{n} 晚中有 {hits} 晚在 {time} 前后 30 分钟内入睡。",
+  "sleepHeartRateDip": "心率下降",
+  "healthBeatsTitle": "昨晚的每次心跳",
+  "healthBeatsBody": "每个点是一次心跳与下一次的对比。点云越宽，变化越大。",
+  "healthBeatsNote": "仅保留最近几晚。此图不能用于诊断。",
+  "healthLiveNow": "实时",
+  "activityLiveDoubleTapFinish": "或双击手环结束",
+  "gesturesStrapAndGlasses": "手环与眼镜",
+  "gesturesYourStrap": "你的手环",
+  "gesturesGlassesLater": "暂时无法连接，计划在后续版本支持。",
+  "workoutWeekAverage": "平均 {value}",
+  "workoutStrengthTitle": "力量"
 }

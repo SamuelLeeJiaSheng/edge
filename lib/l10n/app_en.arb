@@ -20900,5 +20900,78 @@
   "streakDaysCount": "{n, plural, one{{n} day} other{{n} days}}",
   "@streakDaysCount": {"description": "A number of days with its unit, for example 1 day or 12 days. Used for the best streak.", "placeholders": {"n": {"type": "int"}}},
   "streakTopTier": "Top tier",
-  "@streakTopTier": {"description": "Share card line when the top tier is held."}
+  "@streakTopTier": {"description": "Share card line when the top tier is held."},
+  "sleepBedtimeTitle": "Your last {n} nights",
+  "@sleepBedtimeTitle": {
+    "description": "Redesigned screens: Your last {n} nights",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepBedtimeSummary": "You fell asleep within 30 minutes of {time} on {hits} of {n} nights.",
+  "@sleepBedtimeSummary": {
+    "description": "Redesigned screens: You fell asleep within 30 minutes of {time} on {hits} of {n} nights.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "hits": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepHeartRateDip": "Heart rate dip",
+  "@sleepHeartRateDip": {
+    "description": "Redesigned screens: Heart rate dip"
+  },
+  "healthBeatsTitle": "Your heartbeats last night",
+  "@healthBeatsTitle": {
+    "description": "Redesigned screens: Your heartbeats last night"
+  },
+  "healthBeatsBody": "Each dot is one beat against the next. A wider cloud means more variation.",
+  "@healthBeatsBody": {
+    "description": "Redesigned screens: Each dot is one beat against the next. A wider cloud means more variation."
+  },
+  "healthBeatsNote": "Kept for the last few nights only. This picture can’t diagnose anything.",
+  "@healthBeatsNote": {
+    "description": "Redesigned screens: Kept for the last few nights only. This picture can’t diagnose anything."
+  },
+  "healthLiveNow": "Live",
+  "@healthLiveNow": {
+    "description": "Redesigned screens: Live"
+  },
+  "activityLiveDoubleTapFinish": "Or double-tap your band to finish",
+  "@activityLiveDoubleTapFinish": {
+    "description": "Redesigned screens: Or double-tap your band to finish"
+  },
+  "gesturesStrapAndGlasses": "Strap and glasses",
+  "@gesturesStrapAndGlasses": {
+    "description": "Redesigned screens: Strap and glasses"
+  },
+  "gesturesYourStrap": "Your strap",
+  "@gesturesYourStrap": {
+    "description": "Redesigned screens: Your strap"
+  },
+  "gesturesGlassesLater": "Can’t connect yet. Planned for a later version.",
+  "@gesturesGlassesLater": {
+    "description": "Redesigned screens: Can’t connect yet. Planned for a later version."
+  },
+  "workoutWeekAverage": "Average {value}",
+  "@workoutWeekAverage": {
+    "description": "Redesigned screens: Average {value}",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutStrengthTitle": "Strength",
+  "@workoutStrengthTitle": {
+    "description": "Redesigned screens: Strength"
+  }
 }

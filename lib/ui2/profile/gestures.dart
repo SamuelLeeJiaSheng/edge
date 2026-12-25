@@ -40,6 +40,7 @@ class BandGestures extends StatelessWidget {
         chosen: g.doubleTap,
         supported: g.supported,
         onPick: g.setDoubleTap,
+        strap: const _StrapCard(),
       ),
     );
   }
@@ -53,11 +54,15 @@ class BandGesturesView extends StatelessWidget {
 
   final ValueChanged<DeviceAction>? onPick;
 
+  /// The paired strap, above the choices. Null where there is no app state.
+  final Widget? strap;
+
   const BandGesturesView({
     super.key,
     required this.chosen,
     required this.supported,
     this.onPick,
+    this.strap,
   });
 
   @override
@@ -79,12 +84,15 @@ class BandGesturesView extends StatelessWidget {
         child: Column(children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: S.x4),
-            child: NavBar(l?.gesturesNavTitle ?? 'Double-tap'),
+            child: NavBar(strap == null
+                ? (l?.gesturesNavTitle ?? 'Double-tap')
+                : (l?.gesturesStrapAndGlasses ?? 'Strap and glasses')),
           ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(S.x4, 0, S.x4, S.x10),
               children: [
+                ?strap,
                 Section(
                   l?.gesturesSectionTitle ?? 'Tap the band twice',
                   Surface(
@@ -115,6 +123,17 @@ class BandGesturesView extends StatelessWidget {
                         style: F.body.copyWith(color: p.ink2, height: 1.4),
                       ),
                     ),
+                  ),
+                ],
+                if (strap != null) ...[
+                  const SizedBox(height: S.x5),
+                  Surface(
+                    child: _Thing(
+                        icon: LucideIcons.glasses,
+                        // A product name, the same in every language.
+                        title: 'HY16',
+                        sub: l?.gesturesGlassesLater ??
+                            'Can’t connect yet. Planned for a later version.'),
                   ),
                 ],
                 HelpReportFooter(onHelp: () => openHelp(c)),
@@ -154,17 +173,77 @@ class _ActionRow extends StatelessWidget {
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(action.localizedLabel(c),
                   style: F.body.copyWith(
-                      color: selected ? p.on(C.indigo) : p.ink,
+                      color: p.ink,
                       fontWeight: selected ? FontWeight.w600 : null)),
               Text(action.localizedBlurb(c),
                   style: F.over.copyWith(color: p.ink3)),
             ]),
           ),
           const SizedBox(width: S.x2),
-          Icon(selected ? LucideIcons.check : LucideIcons.circle,
-              size: 17, color: selected ? p.on(C.indigo) : p.line),
+          Icon(selected ? LucideIcons.circleDot : LucideIcons.circle,
+              size: 22, color: selected ? p.on(C.green) : p.ink3),
         ]),
       ),
     );
+  }
+}
+
+/// Whether the strap is there, and how much charge it last reported.
+class _StrapCard extends StatelessWidget {
+  const _StrapCard();
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    final l = AppLocalizations.of(c);
+    final on = c.select<AppState, bool>((a) => a.isConnected);
+    final pct = c.select<AppState, double?>((a) => a.device.batteryPct);
+    return Surface(
+      child: _Thing(
+        icon: LucideIcons.watch,
+        title: l?.gesturesYourStrap ?? 'Your strap',
+        sub: on
+            ? (l?.devicesConnected ?? 'Connected')
+            : (l?.devicesNotConnected ?? 'Not connected'),
+        subInk: on ? p.on(C.green) : p.ink2,
+        trailing: pct == null
+            ? null
+            : Text('${pct.round()}%', style: F.n24.copyWith(color: p.ink)),
+      ),
+    );
+  }
+}
+
+class _Thing extends StatelessWidget {
+  final IconData icon;
+  final String title, sub;
+  final Color? subInk;
+  final Widget? trailing;
+  const _Thing(
+      {required this.icon,
+      required this.title,
+      required this.sub,
+      this.subInk,
+      this.trailing});
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    return Row(children: [
+      Container(
+        width: 52,
+        height: 52,
+        decoration: BoxDecoration(color: p.card2, borderRadius: R.rMd),
+        child: Icon(icon, size: 26, color: p.ink),
+      ),
+      const SizedBox(width: S.x3),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: F.head.copyWith(color: p.ink)),
+          Text(sub, style: F.cap.copyWith(color: subInk ?? p.ink2)),
+        ]),
+      ),
+      ?trailing,
+    ]);
   }
 }

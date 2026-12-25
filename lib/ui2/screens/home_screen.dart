@@ -1542,7 +1542,6 @@ class _HomeInsetRow extends StatelessWidget {
 String _fixed1OrEmpty(Object? v) => v is num ? displayFixed(v, 1) : '';
 
 /// "Strain target met", with the range it was when the plan has one.
-@visibleForTesting
 String strainMetTitle(AppLocalizations? l, Map<String, dynamic> target) {
   final low = _fixed1OrEmpty(target['low']), high = _fixed1OrEmpty(target['high']);
   return low.isEmpty || high.isEmpty

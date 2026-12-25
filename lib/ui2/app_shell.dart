@@ -22,8 +22,8 @@ import 'theme.dart';
 enum ShellDomain {
   today('Today', LucideIcons.house, C.domHome),
   sleep('Sleep', LucideIcons.moon, C.domSleep),
-  activity('Activity', LucideIcons.dumbbell, C.domMove),
-  health('Health', LucideIcons.heartPulse, C.domHealth);
+  activity('Activity', LucideIcons.circleDot, C.domMove),
+  health('Health', LucideIcons.heart, C.domHealth);
 
   const ShellDomain(this.label, this.icon, this.accent);
 
@@ -262,6 +262,25 @@ class _TabBar extends StatelessWidget {
   }
 }
 
+class _Rings extends CustomPainter {
+  final Color ink;
+  const _Rings(this.ink);
+
+  @override
+  void paint(Canvas cv, Size s) {
+    final paint = Paint()
+      ..color = ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    final c = s.center(Offset.zero);
+    cv.drawCircle(c, s.width * 9 / 24, paint);
+    cv.drawCircle(c, s.width * 4.5 / 24, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _Rings o) => o.ink != ink;
+}
+
 class _Tab extends StatelessWidget {
   final ShellDomain domain;
   final bool on;
@@ -284,25 +303,19 @@ class _Tab extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-            AnimatedContainer(
-              duration: motion(c, Motion.base),
-              padding: EdgeInsets.symmetric(
-                horizontal: on ? S.x3 : 0,
-                vertical: S.x1,
-              ),
-              decoration: BoxDecoration(
-                color: on ? p.wash(domain.accent) : const Color(0x00000000),
-                borderRadius: R.rPill,
-              ),
-              child: Icon(domain.icon, size: 20, color: ink),
-            ),
+            // Activity wears the strain ring, which the icon font has no
+            // glyph for: its own is one circle round a dot.
+            if (domain == ShellDomain.activity)
+              CustomPaint(size: const Size.square(24), painter: _Rings(ink))
+            else
+              Icon(domain.icon, size: 24, color: ink),
               const SizedBox(height: 3),
               Text(
                 label,
                 textAlign: TextAlign.center,
               style: F.over.copyWith(
                 color: ink,
-                fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+                fontWeight: on ? FontWeight.w700 : FontWeight.w500,
               ),
               ),
             ],

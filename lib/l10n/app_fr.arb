@@ -4817,5 +4817,18 @@
   "streakTierPhoenix": "Phénix",
   "streakDaysUnit": "{n, plural, one{jour} other{jours}}",
   "streakDaysCount": "{n, plural, one{{n} jour} other{{n} jours}}",
-  "streakTopTier": "Niveau maximal"
+  "streakTopTier": "Niveau maximal",
+  "sleepBedtimeTitle": "Vos {n} dernières nuits",
+  "sleepBedtimeSummary": "Vous vous êtes endormi à moins de 30 minutes de {time} lors de {hits} nuits sur {n}.",
+  "sleepHeartRateDip": "Baisse du pouls",
+  "healthBeatsTitle": "Vos battements de la nuit dernière",
+  "healthBeatsBody": "Chaque point compare un battement au suivant. Un nuage plus large indique plus de variation.",
+  "healthBeatsNote": "Conservé pour les dernières nuits seulement. Cette image ne permet aucun diagnostic.",
+  "healthLiveNow": "En direct",
+  "activityLiveDoubleTapFinish": "Ou touchez deux fois votre bracelet pour terminer",
+  "gesturesStrapAndGlasses": "Bracelet et lunettes",
+  "gesturesYourStrap": "Votre bracelet",
+  "gesturesGlassesLater": "Connexion pas encore possible. Prévue dans une version ultérieure.",
+  "workoutWeekAverage": "Moyenne {value}",
+  "workoutStrengthTitle": "Force"
 }

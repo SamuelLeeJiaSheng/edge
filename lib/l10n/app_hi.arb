@@ -4817,5 +4817,18 @@
   "streakTierPhoenix": "फ़ीनिक्स",
   "streakDaysUnit": "{n, plural, other{दिन}}",
   "streakDaysCount": "{n, plural, one{{n} दिन} other{{n} दिन}}",
-  "streakTopTier": "सर्वोच्च स्तर"
+  "streakTopTier": "सर्वोच्च स्तर",
+  "sleepBedtimeTitle": "आपकी पिछली {n} रातें",
+  "sleepBedtimeSummary": "{n} में से {hits} रातों में आप {time} के 30 मिनट के भीतर सो गए।",
+  "sleepHeartRateDip": "हृदय गति में कमी",
+  "healthBeatsTitle": "पिछली रात आपकी धड़कनें",
+  "healthBeatsBody": "हर बिंदु एक धड़कन की तुलना अगली से करता है। चौड़ा बादल मतलब ज़्यादा बदलाव।",
+  "healthBeatsNote": "केवल पिछली कुछ रातों का रखा जाता है। यह चित्र कोई निदान नहीं कर सकता।",
+  "healthLiveNow": "लाइव",
+  "activityLiveDoubleTapFinish": "या समाप्त करने के लिए बैंड पर दो बार टैप करें",
+  "gesturesStrapAndGlasses": "बैंड और चश्मा",
+  "gesturesYourStrap": "आपका बैंड",
+  "gesturesGlassesLater": "अभी कनेक्ट नहीं हो सकता। आगे के संस्करण में आएगा।",
+  "workoutWeekAverage": "औसत {value}",
+  "workoutStrengthTitle": "ताकत"
 }

@@ -131,8 +131,13 @@ class LiveFeed {
   /// minutes. The live screen shows a collapsible note while it is true.
   final bool warmupNudge;
 
+  /// Whether a double tap on the band ends this session: the wearer chose that
+  /// action, and the band is connected.
+  final bool tapFinishes;
+
   const LiveFeed({
     this.hr,
+    this.tapFinishes = false,
     this.maxHr,
     this.zone,
     this.calories,
@@ -609,6 +614,9 @@ class LiveShell extends StatefulWidget {
   final Widget? Function(ActivityResult saved, List<(int, int)> pausedMs)?
       summaryExtra;
 
+  /// See [LiveFeed.tapFinishes].
+  final bool tapFinishes;
+
   const LiveShell(
     this.a, {
     super.key,
@@ -621,6 +629,7 @@ class LiveShell extends StatefulWidget {
     this.footer,
     this.onFinish,
     this.summaryExtra,
+    this.tapFinishes = false,
   });
 
   @override
@@ -863,11 +872,6 @@ class LiveShellState extends State<LiveShell> {
           Padding(
             padding: const EdgeInsets.fromLTRB(S.x5, S.x4, S.x5, S.x5),
             child: Row(children: [
-              // A control with no callback is announced as content and does
-              // nothing when activated. Locking the screen is not implemented,
-              // so the affordance is not drawn.
-              const SizedBox(width: 54),
-              const SizedBox(width: S.x4),
               Expanded(
                 child: Pressable(
                   semanticLabel: paused
@@ -880,40 +884,50 @@ class LiveShellState extends State<LiveShell> {
                     if (paused) VoiceCues.cancelPending();
                   }),
                   child: Container(
-                    height: 60,
+                    constraints: const BoxConstraints(minHeight: 56),
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                        color: p.fill(a.color), borderRadius: R.rLg),
-                    child: Icon(
-                        paused ? LucideIcons.play : LucideIcons.pause,
-                        size: 25,
-                        color: p.inkOnFill),
+                    decoration:
+                        BoxDecoration(color: p.card2, borderRadius: R.rPill),
+                    child: Text(
+                        paused
+                            ? (l?.activityLiveResumeLabel ?? 'Resume')
+                            : (l?.activityLivePauseLabel ?? 'Pause'),
+                        style: F.head.copyWith(color: p.ink)),
                   ),
                 ),
               ),
-              const SizedBox(width: S.x4),
-              _round(p, LucideIcons.square, p.card2, p.on(C.red),
-                  l?.activityLiveFinishSessionLabel ?? 'Finish session',
-                  finish),
+              const SizedBox(width: S.x3),
+              Expanded(
+                child: Pressable(
+                  semanticLabel:
+                      l?.activityLiveFinishSessionLabel ?? 'Finish session',
+                  onTap: finish,
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 56),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                        color: p.fill(C.domMove), borderRadius: R.rPill),
+                    child: Text(l?.activitySummaryFinish ?? 'Finish',
+                        style: F.head.copyWith(color: p.inkOnFill)),
+                  ),
+                ),
+              ),
             ]),
           ),
+          if (widget.tapFinishes)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(S.x5, 0, S.x5, S.x4),
+              child: Text(
+                  l?.activityLiveDoubleTapFinish ??
+                      'Or double-tap your band to finish',
+                  textAlign: TextAlign.center,
+                  style: F.cap.copyWith(color: p.ink2)),
+            ),
         ]),
       ),
     );
   }
 
-  Widget _round(P p, IconData i, Color bg, Color fg, String label,
-          VoidCallback? onTap) =>
-      Pressable(
-        semanticLabel: label,
-        onTap: onTap,
-        child: Container(
-          width: 54,
-          height: 54,
-          decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-          child: Icon(i, size: 20, color: fg),
-        ),
-      );
 }
 
 /// The shell's clock, offered to the body without subscribing anyone to it.
@@ -1056,7 +1070,6 @@ class LiveHeart extends StatelessWidget {
 
   @override
   Widget build(BuildContext c) {
-    final p = P.of(c);
     final l = AppLocalizations.of(c);
     if (feed.hr == null) {
       // One card used to cover both, and it told a user whose band had
@@ -1092,40 +1105,67 @@ class LiveHeart extends StatelessWidget {
         const _WarmupNote(),
         const SizedBox(height: S.x3),
       ],
-      // A Wrap, not a Row: the beat, its unit and the zone pill fit one line
-      // at a normal text size and overflowed the live screen by 64 px at an
-      // accessibility one. Two lines is the honest answer; a clipped heart
-      // rate on a screen the user is exercising in front of is not.
-      Wrap(
-        alignment: WrapAlignment.center,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: S.x2,
-        runSpacing: S.x1,
-        children: [
-          Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(LucideIcons.heart, size: 18, color: p.on(C.red)),
-            const SizedBox(width: S.x2),
-            Text('${feed.hr}', style: F.n24.copyWith(color: p.ink)),
-            const SizedBox(width: S.x1),
-            Text(l?.activityLiveBpmUnit ?? 'bpm',
-                style: F.cap.copyWith(color: p.ink3)),
-          ]),
-          if (z != null)
-            // The zone's OWN colour, the one the bar underneath paints it in. A
-            // fixed green said "zone 5" and "zone 1" in the same breath.
-            Pill(l?.activityLiveZoneLabel(z) ?? 'Zone $z',
-                ZoneRows.pigment[(z - 1).clamp(0, 4)]),
-        ],
-      ),
+      _HrDial(hr: feed.hr!, zone: z, top: feed.zoneMaxHr ?? 200),
       if (feed.zoneMinutes.length == 5) ...[
-        const SizedBox(height: S.x4),
-        ZoneRows(feed.zoneMinutes,
-            lowerBpm: feed.zoneLowerBpm,
-            title: l?.activityLiveTimeInZonesTitle ?? 'Time in zones'),
+        const SizedBox(height: S.x5),
+        Surface(
+          child: ZoneRows(feed.zoneMinutes,
+              lowerBpm: feed.zoneLowerBpm,
+              tint: C.domMove,
+              title: l?.activityLiveTimeInZonesTitle ?? 'Time in zones'),
+        ),
       ],
     ]);
   }
+}
 
+/// The beat inside the design's dial: the arc is how far it is up to the
+/// maximum the zones were cut from, and the zone is named under the number.
+class _HrDial extends StatelessWidget {
+  final int hr;
+  final int? zone;
+  final num top;
+  const _HrDial({required this.hr, required this.zone, required this.top});
+
+  @override
+  Widget build(BuildContext c) {
+    final p = P.of(c);
+    final l = AppLocalizations.of(c);
+    final z = zone;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 280),
+        child: AspectRatio(
+          aspectRatio: 1 / .78,
+          child: CustomPaint(
+            painter: TickGauge(hr / top, p.on(C.domMove), p.track),
+            child: Align(
+              alignment: const Alignment(0, .4),
+              child: FractionallySizedBox(
+                widthFactor: .62,
+                heightFactor: .62,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Text('$hr', style: F.n64.copyWith(color: p.ink)),
+                    Text(l?.activityLiveBpmUnit ?? 'bpm',
+                        style: F.cap.copyWith(color: p.ink3)),
+                    if (z != null) ...[
+                      const SizedBox(height: S.x1),
+                      Text(l?.activityLiveZoneLabel(z) ?? 'Zone $z',
+                          style: F.body.copyWith(
+                              color: p.on(C.domMove),
+                              fontWeight: FontWeight.w600)),
+                    ],
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// "You went straight to a hard effort." Open when it appears, folds itself
@@ -1502,6 +1542,7 @@ class LiveMeasured extends StatelessWidget {
       private: private,
       weightKg: weightKg,
       onFinish: onFinish,
+      tapFinishes: (feed?.call() ?? LiveFeed.none).tapFinishes,
       summaryExtra: ghostId == null
           ? null
           : (saved, pausedMs) => saved.sessionId == null
@@ -1577,12 +1618,12 @@ class LiveMeasured extends StatelessWidget {
                         () => (feed?.call() ?? LiveFeed.none).position,
                         paused: () => LiveDraft.current?.pausedAt != null)),
           ],
-          const SizedBox(height: S.x8),
+          const SizedBox(height: S.x6),
+          LiveHeart(f),
+          const SizedBox(height: S.x5),
           // The user's own unit system, not km hardcoded. `unitsOf` is null in
           // a golden, and the metric fallback there is what the store holds.
           ..._distanceStats(ctx, p, f, a, weightKg, elapsed),
-          const SizedBox(height: S.x8),
-          LiveHeart(f),
           ..._liveTiles(ctx, p, f, sp),
           if (f.route.length > 1) ...[
             const SizedBox(height: S.x5),
