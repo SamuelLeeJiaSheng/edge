@@ -20994,15 +20994,15 @@
   "@askTitle": {
     "description": "Strap double-tap Ask: askTitle"
   },
-  "askLead": "Double tap, talk, listen. Your phone stays in your pocket.",
+  "askLead": "Double tap, talk, listen.",
   "@askLead": {
     "description": "Strap double-tap Ask: askLead"
   },
-  "askStrapJob": "Starts it, then buzzes to say go",
+  "askStrapJob": "Buzzes when ready",
   "@askStrapJob": {
     "description": "Strap double-tap Ask: askStrapJob"
   },
-  "askAppJob": "Checks your earphones are in",
+  "askAppJob": "Checks your earphones",
   "@askAppJob": {
     "description": "Strap double-tap Ask: askAppJob"
   },
@@ -21010,7 +21010,7 @@
   "@askYourAiApp": {
     "description": "Strap double-tap Ask: askYourAiApp"
   },
-  "askAiJob": "Talks with you, and keeps the chat",
+  "askAiJob": "Answers, keeps the chat",
   "@askAiJob": {
     "description": "Strap double-tap Ask: askAiJob"
   },
@@ -21018,7 +21018,7 @@
   "@askEarphones": {
     "description": "Strap double-tap Ask: askEarphones"
   },
-  "askEarphonesJob": "Play it, only to you",
+  "askEarphonesJob": "Only you hear it",
   "@askEarphonesJob": {
     "description": "Strap double-tap Ask: askEarphonesJob"
   },
@@ -21026,25 +21026,17 @@
   "@askSetUp": {
     "description": "Strap double-tap Ask: askSetUp"
   },
-  "askSetUpNote": "Once only, a few minutes, in Apple’s Shortcuts app",
+  "askSetUpNote": "A few minutes, in Shortcuts",
   "@askSetUpNote": {
     "description": "Strap double-tap Ask: askSetUpNote"
   },
-  "askChooseTitle": "Which AI do you use?",
+  "askChooseTitle": "Which AI answers?",
   "@askChooseTitle": {
     "description": "Strap double-tap Ask: askChooseTitle"
   },
-  "askChooseBody": "Double tap your strap to talk to it.",
-  "@askChooseBody": {
-    "description": "Strap double-tap Ask: askChooseBody"
-  },
-  "askWorksLocked": "Starts while your phone is locked",
+  "askWorksLocked": "Real conversation",
   "@askWorksLocked": {
     "description": "Strap double-tap Ask: askWorksLocked"
-  },
-  "askNotListed": "Gemini, DeepSeek and Qwen aren’t listed because they can’t start while your phone is locked.",
-  "@askNotListed": {
-    "description": "Strap double-tap Ask: askNotListed"
   },
   "askUse": "Use {ai}",
   "@askUse": {
@@ -21055,10 +21047,6 @@
       }
     }
   },
-  "askChangeLater": "You can change this any time",
-  "@askChangeLater": {
-    "description": "Strap double-tap Ask: askChangeLater"
-  },
   "askStepsTitle": "Set up {ai}",
   "@askStepsTitle": {
     "description": "Strap double-tap Ask: askStepsTitle",
@@ -21068,7 +21056,7 @@
       }
     }
   },
-  "askStepMake": "In Shortcuts, make a new shortcut. Add Buzz Band from {app}, then {action} from {ai}.",
+  "askStepMake": "In Shortcuts, make a shortcut: Buzz Band from {app}, then {action} from {ai}.",
   "@askStepMake": {
     "description": "Strap double-tap Ask: askStepMake",
     "placeholders": {
@@ -21083,7 +21071,7 @@
       }
     }
   },
-  "askStepWhen": "Set it to run when you receive a notification from {app}. Turn Automation on and Notify off.",
+  "askStepWhen": "Run it when {app} sends a notification. Automation on, Notify off.",
   "@askStepWhen": {
     "description": "Strap double-tap Ask: askStepWhen",
     "placeholders": {
@@ -21092,7 +21080,7 @@
       }
     }
   },
-  "askStepFilter": "Tap Add Filter and match the title {title}. Without it, every alert from {app} starts a chat.",
+  "askStepFilter": "Add Filter: title contains {title}. Without it, every {app} alert starts a chat.",
   "@askStepFilter": {
     "description": "Strap double-tap Ask: askStepFilter",
     "placeholders": {
@@ -21104,15 +21092,15 @@
       }
     }
   },
-  "askStepLocked": "Tap ⓘ, then Privacy, and turn on Allow Running When Locked.",
+  "askStepLocked": "Tap ⓘ, then Privacy. Allow Running When Locked on, Confirm Before Run off.",
   "@askStepLocked": {
     "description": "Strap double-tap Ask: askStepLocked"
   },
-  "askStepChatgpt": "In ChatGPT, open Settings, then Voice, and turn on Background Conversations.",
+  "askStepChatgpt": "In ChatGPT, Settings, Voice: Background Conversations on.",
   "@askStepChatgpt": {
     "description": "Strap double-tap Ask: askStepChatgpt"
   },
-  "askStepTry": "Put your earphones in, lock your phone and double tap your strap. When it buzzes, talk.",
+  "askStepTry": "Lock your phone, double tap, talk after the buzz.",
   "@askStepTry": {
     "description": "Strap double-tap Ask: askStepTry"
   },
@@ -21137,7 +21125,7 @@
   "@askNeverUsed": {
     "description": "Strap double-tap Ask: askNeverUsed"
   },
-  "askLastSent": "Last signal sent {time}",
+  "askLastSent": "Last used {time}",
   "@askLastSent": {
     "description": "Strap double-tap Ask: askLastSent",
     "placeholders": {
@@ -21146,7 +21134,7 @@
       }
     }
   },
-  "askLastNoEarphones": "{time}: no earphones found, so nothing started",
+  "askLastNoEarphones": "{time}: no earphones, not started",
   "@askLastNoEarphones": {
     "description": "Strap double-tap Ask: askLastNoEarphones",
     "placeholders": {
@@ -21155,7 +21143,7 @@
       }
     }
   },
-  "askLastNoNotifications": "{time}: notifications are off, so nothing started",
+  "askLastNoNotifications": "{time}: notifications off, not started",
   "@askLastNoNotifications": {
     "description": "Strap double-tap Ask: askLastNoNotifications",
     "placeholders": {
@@ -21167,14 +21155,6 @@
   "askChange": "Change",
   "@askChange": {
     "description": "Strap double-tap Ask: askChange"
-  },
-  "askStepsAgain": "Setup steps",
-  "@askStepsAgain": {
-    "description": "Strap double-tap Ask: askStepsAgain"
-  },
-  "askStepsAgainSub": "In Apple’s Shortcuts app",
-  "@askStepsAgainSub": {
-    "description": "Strap double-tap Ask: askStepsAgainSub"
   },
   "askOnlyEarphones": "Only with earphones",
   "@askOnlyEarphones": {
@@ -21192,27 +21172,9 @@
   "@askFinish": {
     "description": "Strap double-tap Ask: askFinish"
   },
-  "askFinishSub": "End it in {ai}",
+  "askFinishSub": "In {ai}",
   "@askFinishSub": {
     "description": "Strap double-tap Ask: askFinishSub",
-    "placeholders": {
-      "ai": {
-        "type": "String"
-      }
-    }
-  },
-  "askPrivacyTitle": "{app} sends nothing",
-  "@askPrivacyTitle": {
-    "description": "Strap double-tap Ask: askPrivacyTitle",
-    "placeholders": {
-      "app": {
-        "type": "String"
-      }
-    }
-  },
-  "askPrivacy": "{ai} hears only what you say.",
-  "@askPrivacy": {
-    "description": "Strap double-tap Ask: askPrivacy",
     "placeholders": {
       "ai": {
         "type": "String"
@@ -21223,10 +21185,6 @@
   "@askCopyNumbers": {
     "description": "Strap double-tap Ask: askCopyNumbers"
   },
-  "askCopyNumbersSub": "A voice chat doesn’t include them",
-  "@askCopyNumbersSub": {
-    "description": "Strap double-tap Ask: askCopyNumbersSub"
-  },
   "askNoNumbers": "No numbers for today yet",
   "@askNoNumbers": {
     "description": "Strap double-tap Ask: askNoNumbers"
@@ -21234,5 +21192,212 @@
   "askCopied": "Copied",
   "@askCopied": {
     "description": "Strap double-tap Ask: askCopied"
+  },
+  "askNextOpens": "Next double tap opens {ai}",
+  "@askNextOpens": {
+    "description": "Strap double-tap Ask: askNextOpens",
+    "placeholders": {
+      "ai": {
+        "type": "String"
+      }
+    }
+  },
+  "askStepPreviews": "In iPhone Settings, Notifications, {app}: Show Previews, Always.",
+  "@askStepPreviews": {
+    "description": "Strap double-tap Ask: askStepPreviews",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "askStrapRow": "Strap and earphones",
+  "@askStrapRow": {
+    "description": "Strap double-tap Ask: askStrapRow"
+  },
+  "askHears": "Your AI hears what you say",
+  "@askHears": {
+    "description": "Strap double-tap Ask: askHears"
+  },
+  "numTitle": "Your numbers",
+  "@numTitle": {
+    "description": "Daily calendar note: numTitle"
+  },
+  "numLead": "Ask any AI how you slept.",
+  "@numLead": {
+    "description": "Daily calendar note: numLead"
+  },
+  "numAsk1": "How did I sleep?",
+  "@numAsk1": {
+    "description": "Daily calendar note: numAsk1"
+  },
+  "numAsk2": "Should I train hard today?",
+  "@numAsk2": {
+    "description": "Daily calendar note: numAsk2"
+  },
+  "numAppJob": "Writes one daily note",
+  "@numAppJob": {
+    "description": "Daily calendar note: numAppJob"
+  },
+  "numCalendar": "Your calendar",
+  "@numCalendar": {
+    "description": "Daily calendar note: numCalendar"
+  },
+  "numCalendarJob": "One line a day",
+  "@numCalendarJob": {
+    "description": "Daily calendar note: numCalendarJob"
+  },
+  "numBoth": "Claude or ChatGPT",
+  "@numBoth": {
+    "description": "Daily calendar note: numBoth"
+  },
+  "numAiJob": "Reads it when asked",
+  "@numAiJob": {
+    "description": "Daily calendar note: numAiJob"
+  },
+  "numSteps": "Three steps, just once.",
+  "@numSteps": {
+    "description": "Daily calendar note: numSteps"
+  },
+  "numStep1": "1. Pick a calendar",
+  "@numStep1": {
+    "description": "Daily calendar note: numStep1"
+  },
+  "numAllow": "Allow calendars",
+  "@numAllow": {
+    "description": "Daily calendar note: numAllow"
+  },
+  "numDenied": "Calendar access is off.",
+  "@numDenied": {
+    "description": "Daily calendar note: numDenied"
+  },
+  "numOpenSettings": "Open Settings",
+  "@numOpenSettings": {
+    "description": "Daily calendar note: numOpenSettings"
+  },
+  "numNoGoogle": "Google missing? iPhone Settings, Apps, Calendar, Calendar Accounts, Add Account.",
+  "@numNoGoogle": {
+    "description": "Daily calendar note: numNoGoogle"
+  },
+  "numStep2": "2. Connect your AI",
+  "@numStep2": {
+    "description": "Daily calendar note: numStep2"
+  },
+  "numSeesAll": "It can see all your calendars.",
+  "@numSeesAll": {
+    "description": "Daily calendar note: numSeesAll"
+  },
+  "numOpen": "Open",
+  "@numOpen": {
+    "description": "Daily calendar note: numOpen"
+  },
+  "numStep3": "3. Tell your AI",
+  "@numStep3": {
+    "description": "Daily calendar note: numStep3"
+  },
+  "numPaste": "Paste this in its saved instructions.",
+  "@numPaste": {
+    "description": "Daily calendar note: numPaste"
+  },
+  "numCopy": "Copy",
+  "@numCopy": {
+    "description": "Daily calendar note: numCopy"
+  },
+  "numDone": "Done",
+  "@numDone": {
+    "description": "Daily calendar note: numDone"
+  },
+  "numSharedTitle": "What is shared",
+  "@numSharedTitle": {
+    "description": "Daily calendar note: numSharedTitle"
+  },
+  "numUpdated": "Updated {time}",
+  "@numUpdated": {
+    "description": "Daily calendar note: numUpdated",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "numOff": "Off",
+  "@numOff": {
+    "description": "Daily calendar note: numOff"
+  },
+  "numFailed": "Couldn’t write. Check calendar access.",
+  "@numFailed": {
+    "description": "Daily calendar note: numFailed"
+  },
+  "numYouShare": "You share",
+  "@numYouShare": {
+    "description": "Daily calendar note: numYouShare"
+  },
+  "numSleep": "Sleep",
+  "@numSleep": {
+    "description": "Daily calendar note: numSleep"
+  },
+  "numSleepSub": "Length, stages, bed and wake",
+  "@numSleepSub": {
+    "description": "Daily calendar note: numSleepSub"
+  },
+  "numRecovery": "Recovery",
+  "@numRecovery": {
+    "description": "Daily calendar note: numRecovery"
+  },
+  "numRecoverySub": "Score, HRV, resting heart rate",
+  "@numRecoverySub": {
+    "description": "Daily calendar note: numRecoverySub"
+  },
+  "numActivity": "Activity",
+  "@numActivity": {
+    "description": "Daily calendar note: numActivity"
+  },
+  "numActivitySub": "Strain, steps, workouts with heart rate",
+  "@numActivitySub": {
+    "description": "Daily calendar note: numActivitySub"
+  },
+  "numNever": "Never written",
+  "@numNever": {
+    "description": "Daily calendar note: numNever"
+  },
+  "numNoPlace": "Location and routes",
+  "@numNoPlace": {
+    "description": "Daily calendar note: numNoPlace"
+  },
+  "numNoStream": "Second-by-second heart rate",
+  "@numNoStream": {
+    "description": "Daily calendar note: numNoStream"
+  },
+  "numNoJournal": "Journal, notes, photos",
+  "@numNoJournal": {
+    "description": "Daily calendar note: numNoJournal"
+  },
+  "numStored": "Your calendar account stores this. A connected AI can read all your calendars, not just this note. Deleted after 30 days.",
+  "@numStored": {
+    "description": "Daily calendar note: numStored"
+  },
+  "numStop": "Stop and delete notes",
+  "@numStop": {
+    "description": "Daily calendar note: numStop"
+  },
+  "numStopLeft": "Some notes are left. Delete them in your calendar.",
+  "@numStopLeft": {
+    "description": "Daily calendar note: numStopLeft"
+  },
+  "numPastChats": "Past chats stay in your AI app.",
+  "@numPastChats": {
+    "description": "Daily calendar note: numPastChats"
+  },
+  "numNoteTitle": "Today’s note",
+  "@numNoteTitle": {
+    "description": "Daily calendar note: numNoteTitle"
+  },
+  "numNoteLead": "One note a day.",
+  "@numNoteLead": {
+    "description": "Daily calendar note: numNoteLead"
+  },
+  "numLeftOut": "Anything not measured is left out.",
+  "@numLeftOut": {
+    "description": "Daily calendar note: numLeftOut"
   }
 }

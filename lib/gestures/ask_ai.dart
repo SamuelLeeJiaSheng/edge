@@ -19,11 +19,16 @@ import '../state/prefs.dart';
 /// Shortcuts action that starts it (its name in the English app). Add one here
 /// only after testing it on a locked phone.
 enum AskApp {
-  claude('Claude', 'Start Voice Conversation'),
-  chatgpt('ChatGPT', 'Speak to ChatGPT Voice');
+  claude('Claude', 'Start Voice Conversation', 'Strap Ask'),
+  chatgpt('ChatGPT', 'Speak to ChatGPT Voice', 'Strap ChatGPT');
 
-  const AskApp(this.label, this.action);
+  const AskApp(this.label, this.action, this.signal);
   final String label, action;
+
+  /// The notification's title, and what this app's shortcut filters on. One
+  /// each, so switching apps here is the whole switch. Fixed in every language,
+  /// and none contains another: the filter is "contains".
+  final String signal;
 }
 
 enum AskOutcome { sent, noEarphones, notificationsOff }
@@ -31,12 +36,9 @@ enum AskOutcome { sent, noEarphones, notificationsOff }
 class AskAi {
   AskAi._();
 
-  /// The notification's title, and what the shortcut's filter matches. Fixed in
-  /// every language, so changing the app's language can't break the shortcut.
-  static const title = 'Strap Ask';
-
   static const _kApp = 'ask.app';
   static const _kEarphonesOnly = 'ask.earphones_only';
+  static const _kSetUp = 'ask.set_up';
   static const _kLastMs = 'ask.last_ms';
   static const _kLastOutcome = 'ask.last_outcome';
 
@@ -48,6 +50,15 @@ class AskAi {
   static set app(AskApp? a) {
     Prefs.setString(_kApp, a?.name ?? '');
     revision.value++;
+  }
+
+  /// Whether [a]'s setup steps were opened here. The app cannot see whether the
+  /// shortcut was really made.
+  static bool isSetUp(AskApp a) =>
+      Prefs.getString(_kSetUp, '').split(',').contains(a.name);
+  static void markSetUp(AskApp a) {
+    if (isSetUp(a)) return;
+    Prefs.setString(_kSetUp, '${Prefs.getString(_kSetUp, '')},${a.name}');
   }
 
   static bool get earphonesOnly => Prefs.getBool(_kEarphonesOnly, true);
@@ -94,7 +105,7 @@ class AskAi {
         dedupeKey: 'ask',
         osId: NotificationService.idAsk,
         category: NotifCategory.device,
-        title: title,
+        title: (app ?? AskApp.values.first).signal,
         body: '',
         date: todayLabel(),
       ),

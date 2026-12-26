@@ -12,10 +12,12 @@ import 'package:openstrap_edge/ble/ble_engine.dart';
 import 'package:openstrap_edge/gestures/ask_ai.dart';
 import 'package:openstrap_edge/gestures/device_action.dart';
 import 'package:openstrap_edge/gestures/gesture_settings.dart';
+import 'package:openstrap_edge/integrations/strap_note.dart';
 import 'package:openstrap_edge/l10n/app_localizations.dart';
 import 'package:openstrap_edge/state/prefs.dart';
 import 'package:openstrap_edge/ui2/profile/ask.dart';
 import 'package:openstrap_edge/ui2/profile/gestures.dart';
+import 'package:openstrap_edge/ui2/profile/numbers.dart';
 import 'package:openstrap_edge/ui2/ui2.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -79,6 +81,14 @@ void main() {
     });
   });
 
+  test('each AI app has its own signal, and none contains another', () {
+    for (final a in AskApp.values) {
+      for (final b in AskApp.values) {
+        if (a != b) expect(a.signal, isNot(contains(b.signal)));
+      }
+    }
+  });
+
   test('offered only where native lists it', () async {
     final s = GestureSettings();
     await s.bootstrap();
@@ -118,6 +128,16 @@ void main() {
     final pages = <String, Widget Function()>{
       'intro': () => AskIntro(me: 'Strap New', onSetUp: () {}),
       'steps': () => const AskSteps(app: AskApp.chatgpt, me: 'Strap New'),
+      'numbers': () => const NumbersIntro(me: 'Strap New'),
+      'numbers_setup': () => const NumbersSetup(),
+      'numbers_shared': () => NumbersShared(
+          calendar: 'you@gmail.com', share: NoteShare.values.toSet()),
+      'numbers_note': () => NumbersNote(
+          lines: strapNoteLines(const {
+            'tst_min': 460, 'deep_min': 80, 'rem_min': 95, 'light_min': 285,
+            'rmssd': 62, 'rhr': 54, 'readiness': 68, 'strain': 11.4,
+            'steps': 6140,
+          }, share: NoteShare.values.toSet(), today: true)),
       'settings': () => AskSettings(
           app: AskApp.claude,
           me: 'Strap New',

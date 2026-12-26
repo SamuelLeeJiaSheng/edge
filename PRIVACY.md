@@ -279,6 +279,17 @@ configure:
   against your recovery, and add an event you approve. Those details reach your
   AI Coach provider like any other coach input. The App asks for calendar
   access when you turn it on.
+- **Your numbers in a calendar** — off until you pick a calendar. The App then
+  writes one all-day event a day, "Strap numbers", with the parts you leave
+  on: sleep, recovery (HRV, resting heart rate, breathing rate) and activity
+  (strain, steps, each workout's type, length and average heart rate). Your
+  phone hands it to that calendar's own account, so Google, Apple or whoever
+  runs the account stores it, and anyone or any AI app you let into that
+  account can read it, with the rest of your calendars. Never written: your
+  location and routes, second-by-second heart rate, your journal, notes and
+  photos, and workouts you marked private. The App keeps the last 30 days and
+  deletes older ones. "Stop and delete notes" removes them all; what an AI app
+  already read stays in that app.
 - **Strava** — there is no Strava connection. Sharing a workout to Strava saves
   a GPX file and opens Strava's own upload page in your browser, where you pick
   the file. The App sends nothing to Strava.

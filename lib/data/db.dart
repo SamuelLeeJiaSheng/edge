@@ -11640,6 +11640,25 @@ class LocalDb {
     );
   }
 
+  /// When the served night of [dayId] began and ended, or null. json_extract, so
+  /// the bundle is never decoded here.
+  static Future<({int onsetMs, int offsetMs})?> storedNight(String dayId) async {
+    final db = await instance;
+    if (!await hasJson1(db)) return null;
+    final rows = await db.rawQuery(
+      'SELECT '
+      "CASE WHEN json_valid(payload_json) THEN "
+      "json_extract(payload_json, '\$.sleep.window.value.onset_ms') END AS a, "
+      "CASE WHEN json_valid(payload_json) THEN "
+      "json_extract(payload_json, '\$.sleep.window.value.offset_ms') END AS b "
+      'FROM day_result WHERE day_id = ? AND algo_version <= ? AND skipped = 0 '
+      'ORDER BY algo_version DESC LIMIT 1',
+      [dayId, _servedAlgoCeiling],
+    );
+    final a = rows.firstOrNull?['a'], b = rows.firstOrNull?['b'];
+    return a is num && b is num ? (onsetMs: a.toInt(), offsetMs: b.toInt()) : null;
+  }
+
   /// The `readiness_absent_diag` diagnostic off [day]'s stored bundle — per
   /// input `{value, baseline_n}` plus the composite's own `note`. Produced on
   /// every day readiness comes back absent; null when [day] is null, has no

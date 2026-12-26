@@ -319,6 +319,8 @@ const _notComponents = {
   'BandGestures', 'BandGesturesView',
   // Whole pages and one sheet, rendered by ask_ai_test.dart in every language.
   'AskScreen', 'AskIntro', 'AskAppSheet', 'AskSteps', 'AskSettings',
+  'AskRow', 'AskMark',
+  'NumbersScreen', 'NumbersIntro', 'NumbersSetup', 'NumbersShared', 'NumbersNote',
   // FULL-BLEED, so it is a screen element rather than a component: it takes
   // the whole window width back off its parent's padding via OverflowBox. The
   // gallery lays every case out in a ~179 logical-px cell, which is narrower

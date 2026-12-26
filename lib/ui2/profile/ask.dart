@@ -12,12 +12,14 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../gestures/ask_ai.dart';
+import '../../integrations/strap_note.dart';
 import '../../l10n/app_localizations.dart';
 import '../../notify/notification_service.dart';
 import '../../platform/device_actions.dart';
 import '../../state/clock_format.dart' show formatClockOf;
 import '../pairing/pair_widgets.dart';
 import '../ui2.dart';
+import 'numbers.dart';
 import 'profile.dart' show OnOffSwitch, goto;
 
 /// The introduction until an AI app was picked, the settings after.
@@ -69,7 +71,11 @@ class _AskScreenState extends State<AskScreen> {
     AskAi.app = a;
     // Without this the strap has no way to signal the shortcut.
     await NotificationService.instance.ensurePermission();
-    if (mounted) await goto(context, AskSteps(app: a, me: _me));
+    if (!mounted) return;
+    if (!AskAi.isSetUp(a)) {
+      AskAi.markSetUp(a);
+      await goto(context, AskSteps(app: a, me: _me));
+    }
   }
 
   @override
@@ -95,13 +101,13 @@ class AskIntro extends StatelessWidget {
     final l = AppLocalizations.of(c);
     final parts = [
       (LucideIcons.watch, C.green, l?.gesturesYourStrap ?? 'Your strap',
-          l?.askStrapJob ?? 'Starts it, then buzzes to say go'),
+          l?.askStrapJob ?? 'Buzzes when ready'),
       (LucideIcons.heart, C.red, me,
-          l?.askAppJob ?? 'Checks your earphones are in'),
+          l?.askAppJob ?? 'Checks your earphones'),
       (LucideIcons.messageCircle, C.amber, l?.askYourAiApp ?? 'Your AI app',
-          l?.askAiJob ?? 'Talks with you, and keeps the chat'),
+          l?.askAiJob ?? 'Answers, keeps the chat'),
       (LucideIcons.headphones, null, l?.askEarphones ?? 'Your earphones',
-          l?.askEarphonesJob ?? 'Play it, only to you'),
+          l?.askEarphonesJob ?? 'Only you hear it'),
     ];
     return SetupPage(
       title: l?.askTitle ?? 'Ask from your strap',
@@ -111,16 +117,13 @@ class AskIntro extends StatelessWidget {
             color: C.amber, onTap: onSetUp),
         const SizedBox(height: S.x3),
         Text(
-          l?.askSetUpNote ??
-              'Once only, a few minutes, in Apple’s Shortcuts app',
+          l?.askSetUpNote ?? 'A few minutes, in Shortcuts',
           textAlign: TextAlign.center,
           style: F.cap.copyWith(color: p.ink2),
         ),
       ]),
       children: [
-        Text(
-            l?.askLead ??
-                'Double tap, talk, listen. Your phone stays in your pocket.',
+        Text(l?.askLead ?? 'Double tap, talk, listen.',
             style: setupTitle(c, F.t1)),
         const SizedBox(height: S.x5),
         Surface(
@@ -166,11 +169,8 @@ class _AskAppSheetState extends State<AskAppSheet> {
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(S.x5, S.x6, S.x5, S.x4),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(l?.askChooseTitle ?? 'Which AI do you use?',
+          Text(l?.askChooseTitle ?? 'Which AI answers?',
               style: setupTitle(c, F.t1)),
-          const SizedBox(height: S.x1),
-          Text(l?.askChooseBody ?? 'Double tap your strap to talk to it.',
-              style: F.body.copyWith(color: p.ink2)),
           const SizedBox(height: S.x5),
           for (final a in AskApp.values)
             Padding(
@@ -188,16 +188,14 @@ class _AskAppSheetState extends State<AskAppSheet> {
                         width: 1.5, color: a == _on ? p.on(C.amber) : p.card2),
                   ),
                   child: Row(children: [
-                  _Mark(a),
+                  AskMark(a),
                   const SizedBox(width: S.x3),
                   Expanded(
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(a.label, style: F.head.copyWith(color: p.ink)),
-                          Text(
-                              l?.askWorksLocked ??
-                                  'Starts while your phone is locked',
+                          Text(l?.askWorksLocked ?? 'Real conversation',
                               style: F.cap.copyWith(color: p.on(C.green))),
                         ]),
                   ),
@@ -208,18 +206,15 @@ class _AskAppSheetState extends State<AskAppSheet> {
                 ),
               ),
             ),
-          const SizedBox(height: S.x2),
-          Text(
-            l?.askNotListed ??
-                'Gemini, DeepSeek and Qwen aren’t listed because they can’t start while your phone is locked.',
-            style: F.cap.copyWith(color: p.ink2),
-          ),
-          const SizedBox(height: S.x5),
+          const SizedBox(height: S.x3),
           SetupButton(l?.askUse(_on.label) ?? 'Use ${_on.label}',
               color: C.amber, onTap: () => Navigator.of(c).pop(_on)),
           const SizedBox(height: S.x3),
           Center(
-            child: Text(l?.askChangeLater ?? 'You can change this any time',
+            child: Text(
+                l?.askNextOpens(_on.label) ??
+                    'Next double tap opens ${_on.label}',
+                textAlign: TextAlign.center,
                 style: F.cap.copyWith(color: p.ink2)),
           ),
         ]),
@@ -240,18 +235,20 @@ class AskSteps extends StatelessWidget {
     final ai = app.label;
     final steps = [
       l?.askStepMake(me, app.action, ai) ??
-          'In Shortcuts, make a new shortcut. Add Buzz Band from $me, then ${app.action} from $ai.',
+          'In Shortcuts, make a shortcut: Buzz Band from $me, then ${app.action} from $ai.',
       l?.askStepWhen(me) ??
-          'Set it to run when you receive a notification from $me. Turn Automation on and Notify off.',
-      l?.askStepFilter(AskAi.title, me) ??
-          'Tap Add Filter and match the title ${AskAi.title}. Without it, every alert from $me starts a chat.',
+          'Run it when $me sends a notification. Automation on, Notify off.',
+      l?.askStepFilter(app.signal, me) ??
+          'Add Filter: title contains ${app.signal}. Without it, every $me alert starts a chat.',
       l?.askStepLocked ??
-          'Tap ⓘ, then Privacy, and turn on Allow Running When Locked.',
+          'Tap ⓘ, then Privacy. Allow Running When Locked on, Confirm Before Run off.',
+      // A locked phone hides the title the filter looks at.
+      l?.askStepPreviews(me) ??
+          'In iPhone Settings, Notifications, $me: Show Previews, Always.',
       if (app == AskApp.chatgpt)
         l?.askStepChatgpt ??
-            'In ChatGPT, open Settings, then Voice, and turn on Background Conversations.',
-      l?.askStepTry ??
-          'Put your earphones in, lock your phone and double tap your strap. When it buzzes, talk.',
+            'In ChatGPT, Settings, Voice: Background Conversations on.',
+      l?.askStepTry ?? 'Lock your phone, double tap, talk after the buzz.',
     ];
     return SetupPage(
       title: l?.askStepsTitle(ai) ?? 'Set up $ai',
@@ -260,10 +257,10 @@ class AskSteps extends StatelessWidget {
         SetupButton(l?.askOpenShortcuts ?? 'Open Shortcuts',
             color: C.amber, onTap: () => launchUrl(Uri.parse('shortcuts://'))),
         const SizedBox(height: S.x2),
-        SetupButton(l?.askCopyFilter(AskAi.title) ?? 'Copy “${AskAi.title}”',
+        SetupButton(l?.askCopyFilter(app.signal) ?? 'Copy “${app.signal}”',
             icon: LucideIcons.copy,
             soft: true,
-            onTap: () => _copy(c, AskAi.title)),
+            onTap: () => askCopy(c, app.signal)),
       ]),
       children: [
         Surface(
@@ -298,11 +295,11 @@ class AskSettings extends StatelessWidget {
         ? formatClockOf(at)
         : MaterialLocalizations.of(c).formatShortMonthDay(at);
     return switch (how) {
-      AskOutcome.sent => l?.askLastSent(time) ?? 'Last signal sent $time',
+      AskOutcome.sent => l?.askLastSent(time) ?? 'Last used $time',
       AskOutcome.noEarphones => l?.askLastNoEarphones(time) ??
-          '$time: no earphones found, so nothing started',
+          '$time: no earphones, not started',
       AskOutcome.notificationsOff => l?.askLastNoNotifications(time) ??
-          '$time: notifications are off, so nothing started',
+          '$time: notifications off, not started',
     };
   }
 
@@ -321,7 +318,7 @@ class AskSettings extends StatelessWidget {
           semanticLabel:
               '${l?.askYourAiApp ?? 'Your AI app'}: ${app.label}. ${l?.askChange ?? 'Change'}',
           child: Row(children: [
-            _Mark(app),
+            AskMark(app),
             const SizedBox(width: S.x3),
             Expanded(
               child: Column(
@@ -346,18 +343,25 @@ class AskSettings extends StatelessWidget {
         Surface(
           pad: pad,
           child: Column(children: [
-            _Row(
+            AskRow(
               icon: LucideIcons.watch,
-              title: l?.gesturesNavTitle ?? 'Double-tap',
+              title: l?.askStrapRow ?? 'Strap and earphones',
               sub: _last(c, l),
-            ),
-            line,
-            _Row(
-              icon: LucideIcons.listChecks,
-              title: l?.askStepsAgain ?? 'Setup steps',
-              sub: l?.askStepsAgainSub ?? 'In Apple’s Shortcuts app',
               trailing: Icon(LucideIcons.chevronRight, size: 18, color: p.ink3),
               onTap: () => goto(c, AskSteps(app: app, me: me)),
+            ),
+            line,
+            ValueListenableBuilder(
+              valueListenable: StrapNote.revision,
+              builder: (c, _, _) => AskRow(
+                icon: LucideIcons.heart,
+                color: C.red,
+                title: l?.numTitle ?? 'Your numbers',
+                sub: noteStatus(c),
+                trailing:
+                    Icon(LucideIcons.chevronRight, size: 18, color: p.ink3),
+                onTap: () => goto(c, NumbersScreen(me: me)),
+              ),
             ),
           ]),
         ),
@@ -365,7 +369,7 @@ class AskSettings extends StatelessWidget {
         Surface(
           pad: pad,
           child: Column(children: [
-            _Row(
+            AskRow(
               icon: LucideIcons.headphones,
               title: l?.askOnlyEarphones ?? 'Only with earphones',
               sub: earphones
@@ -375,31 +379,28 @@ class AskSettings extends StatelessWidget {
               onTap: () => AskAi.earphonesOnly = !AskAi.earphonesOnly,
             ),
             line,
-            _Row(
+            AskRow(
               icon: LucideIcons.circleStop,
               title: l?.askFinish ?? 'To finish',
-              sub: l?.askFinishSub(app.label) ?? 'End it in ${app.label}',
+              sub: l?.askFinishSub(app.label) ?? 'In ${app.label}',
             ),
             line,
-            _Row(
+            AskRow(
               icon: LucideIcons.lock,
               color: C.green,
-              title: l?.askPrivacyTitle(me) ?? '$me sends nothing',
-              sub: l?.askPrivacy(app.label) ??
-                  '${app.label} hears only what you say.',
+              title: l?.askHears ?? 'Your AI hears what you say',
             ),
           ]),
         ),
         const SizedBox(height: S.x3),
         Surface(
           pad: pad,
-          child: _Row(
+          child: AskRow(
             icon: LucideIcons.copy,
             title: l?.askCopyNumbers ?? 'Copy today’s numbers',
-            sub: l?.askCopyNumbersSub ?? 'A voice chat doesn’t include them',
             onTap: () async {
               final n = await DeviceActions.todaysNumbers();
-              if (c.mounted) await _copy(c, n);
+              if (c.mounted) await askCopy(c, n);
             },
           ),
         ),
@@ -409,7 +410,7 @@ class AskSettings extends StatelessWidget {
 }
 
 /// Puts [text] on the clipboard and says so; null says there was nothing.
-Future<void> _copy(BuildContext c, String? text) async {
+Future<void> askCopy(BuildContext c, String? text) async {
   if (text != null) await Clipboard.setData(ClipboardData(text: text));
   if (!c.mounted) return;
   final l = AppLocalizations.of(c);
@@ -421,10 +422,24 @@ Future<void> _copy(BuildContext c, String? text) async {
             : (l?.askCopied ?? 'Copied'))));
 }
 
+/// The short word under "Your numbers": when, off, or what went wrong.
+String noteStatus(BuildContext c) {
+  final l = AppLocalizations.of(c);
+  if (!StrapNote.on) return l?.numOff ?? 'Off';
+  final at = StrapNote.last;
+  if (StrapNote.failed || at == null) {
+    return l?.numFailed ?? 'Couldn’t write. Check calendar access.';
+  }
+  final time = DateUtils.isSameDay(at, DateTime.now())
+      ? formatClockOf(at)
+      : MaterialLocalizations.of(c).formatShortMonthDay(at);
+  return l?.numUpdated(time) ?? 'Updated $time';
+}
+
 /// An app's initials: its real icon is not ours to draw.
-class _Mark extends StatelessWidget {
+class AskMark extends StatelessWidget {
   final AskApp app;
-  const _Mark(this.app);
+  const AskMark(this.app, {super.key});
 
   @override
   Widget build(BuildContext c) {
@@ -441,16 +456,18 @@ class _Mark extends StatelessWidget {
   }
 }
 
-class _Row extends StatelessWidget {
+class AskRow extends StatelessWidget {
   final IconData icon;
   final Color color;
-  final String title, sub;
+  final String title;
+  final String? sub;
   final Widget? trailing;
   final VoidCallback? onTap;
-  const _Row(
-      {required this.icon,
+  const AskRow(
+      {super.key,
+      required this.icon,
       required this.title,
-      required this.sub,
+      this.sub,
       this.color = C.amber,
       this.trailing,
       this.onTap});
@@ -469,7 +486,8 @@ class _Row extends StatelessWidget {
             Text(title,
                 style: F.body
                     .copyWith(color: p.ink, fontWeight: FontWeight.w600)),
-            Text(sub, style: F.cap.copyWith(color: p.ink2)),
+            if (sub != null)
+              Text(sub!, style: F.cap.copyWith(color: p.ink2)),
           ]),
         ),
         if (trailing != null) ...[const SizedBox(width: S.x2), trailing!],
@@ -477,6 +495,6 @@ class _Row extends StatelessWidget {
     );
     return onTap == null
         ? row
-        : Pressable(onTap: onTap, semanticLabel: '$title. $sub', child: row);
+        : Pressable(onTap: onTap, semanticLabel: [title, ?sub].join('. '), child: row);
   }
 }

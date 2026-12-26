@@ -134,6 +134,7 @@ import '../notify/habit_reminders.dart';
 import '../notify/med_buzzer.dart';
 import '../integrations/hue.dart' show HueBridge, hueSunriseFor;
 import '../integrations/intervals_icu.dart' show IntervalsIcu;
+import '../integrations/strap_note.dart';
 import '../notify/notification_center.dart';
 import '../notify/notification_event.dart';
 import '../notify/notification_prefs.dart';
@@ -2052,6 +2053,8 @@ class AppState extends ChangeNotifier {
       }
       // Cleanup waits for in-flight folder saves, including on failure.
       final folderToRelease = backupFolder;
+      // The daily notes too, while the preference still says which calendar.
+      if (!await StrapNote.stop()) _log('[reset] calendar notes not all deleted');
 
       // The secondary sensors next. signOut's unpair reaches only the primary
       // band, so an armed chest strap or an Oura offload kept writing across

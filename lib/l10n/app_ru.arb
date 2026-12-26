@@ -10609,19 +10609,17 @@
   "deviceActionAskBlurb": "Говорите с приложением ИИ через наушники. Во время тренировки вместо этого завершает её.",
   "askNotSetUp": "Ещё не настроено",
   "askTitle": "Спросить с браслета",
-  "askLead": "Коснитесь дважды, говорите, слушайте. Телефон остаётся в кармане.",
-  "askStrapJob": "Запускает и вибрирует, когда можно говорить",
-  "askAppJob": "Проверяет, что наушники подключены",
+  "askLead": "Коснитесь дважды, говорите, слушайте.",
+  "askStrapJob": "Вибрирует, когда готово",
+  "askAppJob": "Проверяет наушники",
   "askYourAiApp": "Ваше приложение ИИ",
-  "askAiJob": "Говорит с вами и хранит чат",
+  "askAiJob": "Отвечает, хранит чат",
   "askEarphones": "Ваши наушники",
   "askEarphonesJob": "Слышите только вы",
   "askSetUp": "Настроить",
-  "askSetUpNote": "Один раз, несколько минут, в приложении «Команды» от Apple",
-  "askChooseTitle": "Каким ИИ вы пользуетесь?",
-  "askChooseBody": "Коснитесь браслета дважды, чтобы поговорить с ним.",
-  "askWorksLocked": "Запускается на заблокированном телефоне",
-  "askNotListed": "Gemini, DeepSeek и Qwen здесь нет: они не могут запуститься на заблокированном телефоне.",
+  "askSetUpNote": "Несколько минут в «Командах»",
+  "askChooseTitle": "Какой ИИ отвечает?",
+  "askWorksLocked": "Живой разговор",
   "askUse": "Выбрать {ai}",
   "@askUse": {
     "description": "Strap double-tap Ask: askUse",
@@ -10631,7 +10629,6 @@
       }
     }
   },
-  "askChangeLater": "Это можно изменить в любой момент",
   "askStepsTitle": "Настройка {ai}",
   "@askStepsTitle": {
     "description": "Strap double-tap Ask: askStepsTitle",
@@ -10641,9 +10638,8 @@
       }
     }
   },
-  "askStepMake": "В «Командах» создайте новую команду. Добавьте Buzz Band от {app}, затем {action} от {ai}.",
+  "askStepMake": "В «Командах» создайте: Buzz Band из {app}, затем {action} из {ai}.",
   "@askStepMake": {
-    "description": "Strap double-tap Ask: askStepMake",
     "placeholders": {
       "app": {
         "type": "String"
@@ -10656,18 +10652,16 @@
       }
     }
   },
-  "askStepWhen": "Пусть она запускается при уведомлении от {app}. Включите автоматизацию и отключите оповещение.",
+  "askStepWhen": "Запускать, когда {app} присылает уведомление. Автоматизация вкл., уведомлять выкл.",
   "@askStepWhen": {
-    "description": "Strap double-tap Ask: askStepWhen",
     "placeholders": {
       "app": {
         "type": "String"
       }
     }
   },
-  "askStepFilter": "Нажмите «Добавить фильтр» и укажите заголовок {title}. Без него чат начнёт любое уведомление от {app}.",
+  "askStepFilter": "Добавьте фильтр: заголовок содержит {title}. Иначе чат начнёт любое уведомление {app}.",
   "@askStepFilter": {
-    "description": "Strap double-tap Ask: askStepFilter",
     "placeholders": {
       "title": {
         "type": "String"
@@ -10677,9 +10671,9 @@
       }
     }
   },
-  "askStepLocked": "Нажмите ⓘ, затем «Конфиденциальность» и разрешите запуск на заблокированном телефоне.",
-  "askStepChatgpt": "В ChatGPT откройте настройки, затем раздел голоса и включите фоновые разговоры.",
-  "askStepTry": "Наденьте наушники, заблокируйте телефон и дважды коснитесь браслета. Когда он завибрирует, говорите.",
+  "askStepLocked": "Нажмите ⓘ, затем «Конфиденциальность». Запуск на заблокированном экране — вкл., подтверждение — выкл.",
+  "askStepChatgpt": "В ChatGPT: Настройки, Голос, включите фоновые разговоры.",
+  "askStepTry": "Заблокируйте телефон, коснитесь дважды и говорите после вибрации.",
   "askOpenShortcuts": "Открыть «Команды»",
   "askCopyFilter": "Скопировать «{title}»",
   "@askCopyFilter": {
@@ -10692,27 +10686,24 @@
   },
   "askSettingsTitle": "Вопросы ИИ",
   "askNeverUsed": "Ещё не использовалось",
-  "askLastSent": "Последний сигнал отправлен: {time}",
+  "askLastSent": "Последний раз {time}",
   "@askLastSent": {
-    "description": "Strap double-tap Ask: askLastSent",
     "placeholders": {
       "time": {
         "type": "String"
       }
     }
   },
-  "askLastNoEarphones": "{time}: наушники не найдены, ничего не запущено",
+  "askLastNoEarphones": "{time}: нет наушников, не запущено",
   "@askLastNoEarphones": {
-    "description": "Strap double-tap Ask: askLastNoEarphones",
     "placeholders": {
       "time": {
         "type": "String"
       }
     }
   },
-  "askLastNoNotifications": "{time}: уведомления отключены, ничего не запущено",
+  "askLastNoNotifications": "{time}: уведомления выключены, не запущено",
   "@askLastNoNotifications": {
-    "description": "Strap double-tap Ask: askLastNoNotifications",
     "placeholders": {
       "time": {
         "type": "String"
@@ -10720,33 +10711,12 @@
     }
   },
   "askChange": "Изменить",
-  "askStepsAgain": "Шаги настройки",
-  "askStepsAgainSub": "В приложении «Команды» от Apple",
   "askOnlyEarphones": "Только с наушниками",
   "askEarphonesOn": "Сейчас подключены",
   "askEarphonesOff": "Сейчас не подключены",
   "askFinish": "Чтобы закончить",
-  "askFinishSub": "Завершите в {ai}",
+  "askFinishSub": "В {ai}",
   "@askFinishSub": {
-    "description": "Strap double-tap Ask: askFinishSub",
-    "placeholders": {
-      "ai": {
-        "type": "String"
-      }
-    }
-  },
-  "askPrivacyTitle": "{app} ничего не отправляет",
-  "@askPrivacyTitle": {
-    "description": "Strap double-tap Ask: askPrivacyTitle",
-    "placeholders": {
-      "app": {
-        "type": "String"
-      }
-    }
-  },
-  "askPrivacy": "{ai} слышит только то, что вы говорите.",
-  "@askPrivacy": {
-    "description": "Strap double-tap Ask: askPrivacy",
     "placeholders": {
       "ai": {
         "type": "String"
@@ -10754,7 +10724,75 @@
     }
   },
   "askCopyNumbers": "Скопировать показатели за сегодня",
-  "askCopyNumbersSub": "В голосовой чат они не попадают",
   "askNoNumbers": "Показателей за сегодня пока нет",
-  "askCopied": "Скопировано"
+  "askCopied": "Скопировано",
+  "askNextOpens": "Следующее касание откроет {ai}",
+  "@askNextOpens": {
+    "placeholders": {
+      "ai": {
+        "type": "String"
+      }
+    }
+  },
+  "askStepPreviews": "Настройки iPhone, Уведомления, {app}: Показ миниатюр, Всегда.",
+  "@askStepPreviews": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "askStrapRow": "Браслет и наушники",
+  "askHears": "ИИ слышит то, что вы говорите",
+  "numTitle": "Ваши показатели",
+  "numLead": "Спросите любой ИИ, как вы спали.",
+  "numAsk1": "Как я спал?",
+  "numAsk2": "Тренироваться сегодня в полную силу?",
+  "numAppJob": "Пишет одну заметку в день",
+  "numCalendar": "Ваш календарь",
+  "numCalendarJob": "Одна строка в день",
+  "numBoth": "Claude или ChatGPT",
+  "numAiJob": "Читает, когда спросите",
+  "numSteps": "Три шага, один раз.",
+  "numStep1": "1. Выберите календарь",
+  "numAllow": "Разрешить календари",
+  "numDenied": "Доступ к календарям выключен.",
+  "numOpenSettings": "Открыть Настройки",
+  "numNoGoogle": "Нет Google? Настройки iPhone, Приложения, Календарь, Учётные записи, Добавить.",
+  "numStep2": "2. Подключите ИИ",
+  "numSeesAll": "Он видит все ваши календари.",
+  "numOpen": "Открыть",
+  "numStep3": "3. Сообщите ИИ",
+  "numPaste": "Вставьте это в его сохранённые инструкции.",
+  "numCopy": "Копировать",
+  "numDone": "Готово",
+  "numSharedTitle": "Что передаётся",
+  "numUpdated": "Обновлено {time}",
+  "@numUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "numOff": "Выкл.",
+  "numFailed": "Не записано. Проверьте доступ.",
+  "numYouShare": "Вы делитесь",
+  "numSleep": "Сон",
+  "numSleepSub": "Длительность, фазы, время",
+  "numRecovery": "Восстановление",
+  "numRecoverySub": "Оценка, ВСР, пульс в покое",
+  "numActivity": "Активность",
+  "numActivitySub": "Нагрузка, шаги, тренировки с пульсом",
+  "numNever": "Никогда не пишется",
+  "numNoPlace": "Место и маршруты",
+  "numNoStream": "Посекундный пульс",
+  "numNoJournal": "Дневник, заметки, фото",
+  "numStored": "Это хранит ваш аккаунт календаря. Подключённый ИИ может читать все календари, не только эту заметку. Удаляется через 30 дней.",
+  "numStop": "Остановить и удалить заметки",
+  "numStopLeft": "Часть заметок осталась. Удалите их в календаре.",
+  "numPastChats": "Прошлые чаты остаются в приложении ИИ.",
+  "numNoteTitle": "Заметка за сегодня",
+  "numNoteLead": "Одна заметка в день.",
+  "numLeftOut": "Неизмеренное не пишется."
 }

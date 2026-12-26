@@ -16,6 +16,8 @@ const _mustTravel = {
   'local_profile_json', 'onboarding_choice',
   // The strap's Ask: which AI app, and whether it needs earphones.
   'ask.app', 'ask.earphones_only',
+  // What the daily calendar note may say.
+  'note.share_sleep', 'note.share_recovery', 'note.share_activity',
   'backup.cadence', 'gesture_double_tap', 'band.strap_name',
   'health_sync', 'phone_steps', 'cycle_tracking_enabled', 'update_checks_enabled',
   'nutrition.barcode_lookup', 'share.map_tiles.carto', 'dev.mode',
@@ -111,7 +113,9 @@ const _mustStay = {
   'app_lock',
   // Voice packs are installed per phone; the catalog is a cache.
   // The strap's last Ask, a status of this phone.
-  'ask.last_ms', 'ask.last_outcome',
+  'ask.last_ms', 'ask.last_outcome', 'ask.set_up',
+  // The calendar note: a calendar and a status of this phone.
+  'note.calendar_id', 'note.calendar_name', 'note.last_ms', 'note.failed',
   'voice_enabled', 'voice_active', 'voice_catalog_body', 'voice_catalog_at_ms',
 };
 
