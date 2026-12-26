@@ -316,8 +316,7 @@ class _WellnessScreenState extends State<WellnessScreen> with RevisionReload {
   Widget _loadFailed(AppLocalizations? l) => StatusCard(
         l?.wellnessLoadFailedTitle ?? 'This could not be read',
         l?.wellnessLoadFailedBody ??
-            'Reading your stored data failed. Nothing was deleted — this is '
-                'a read that went wrong, not missing data.',
+            'Loading failed. Nothing was deleted.',
         fix: l?.homeTryAgain ?? 'Try again',
         icon: LucideIcons.databaseZap,
         onFix: () => _load(LoadCause.retry),
@@ -2371,8 +2370,7 @@ class _JournalFindingsState extends DetailState<JournalFindings, _Findings> {
         StatusCard(
           l?.wellnessLoadFailedTitle ?? 'This could not be read',
           l?.wellnessLoadFailedBody ??
-              'Reading your stored data failed. Nothing was deleted, this is '
-                  'a read that went wrong, not missing data.',
+              'Loading failed. Nothing was deleted.',
           fix: l?.homeTryAgain ?? 'Try again',
           icon: LucideIcons.databaseZap,
           onFix: () => load(LoadCause.retry),

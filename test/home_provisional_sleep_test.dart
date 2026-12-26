@@ -801,7 +801,7 @@ void main() {
       await _pump(t, vitals(provisional: true), noScores: true);
       // Sleep note + the resting HR and HRV rings: one night, one word.
       expect(find.text('Finishing up'), findsNWidgets(3));
-      expect(find.text('Normal for you'), findsNothing,
+      expect(find.text('Usual'), findsNothing,
           reason: 'a number that can still move is not judged yet');
 
       await _pump(t, vitals(provisional: true, state: 'night_in_progress'),
@@ -813,7 +813,7 @@ void main() {
 
       await _pump(t, vitals(provisional: false), noScores: true);
       expect(find.text('Finishing up'), findsNothing);
-      expect(find.text('Normal for you'), findsOneWidget,
+      expect(find.text('Usual'), findsOneWidget,
           reason: 'settled, resting HR 52 is judged against its usual again');
     });
 

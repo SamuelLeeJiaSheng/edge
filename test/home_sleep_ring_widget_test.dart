@@ -382,7 +382,7 @@ void main() {
           find.descendant(
               of: gap,
               matching: find.textContaining(
-                  'No night long enough to score was recorded.')),
+                  'No night long enough to score.')),
           findsOneWidget);
       final ring = _sleepPainter(t) as Ring;
       expect(ring.v, 0);

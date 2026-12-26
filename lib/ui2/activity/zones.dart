@@ -338,8 +338,7 @@ class _ZonesDetailState extends DetailState<ZonesDetail, ZonesData> {
           // stored day, so "the stored day failed to load" would name the wrong
           // thing. The generic body says what actually failed.
           l?.wellnessLoadFailedBody ??
-              'Reading your stored data failed. Nothing was deleted — this is a '
-                  'read that went wrong, not missing data.',
+              'Loading failed. Nothing was deleted.',
           fix: l?.homeTryAgain ?? 'Try again',
           icon: LucideIcons.databaseZap,
           onFix: () => load(LoadCause.retry),

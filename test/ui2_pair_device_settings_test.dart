@@ -107,8 +107,8 @@ void main() {
       expect(
           inCard('pair-band-card', find.byKey(const ValueKey('no-band-consequence'))),
           findsOneWidget);
-      expect(find.textContaining('every metric in the app will abstain'), findsOneWidget);
-      expect(find.textContaining('The phone counts steps and nothing else'), findsNothing);
+      expect(find.textContaining('nothing is measured'), findsOneWidget);
+      expect(find.textContaining('The phone counts steps only'), findsNothing);
     });
 
     testWidgets('no band, phone steps arriving: says only the phone counts steps', (t) async {
@@ -121,8 +121,8 @@ void main() {
       );
       await pumpPair(t, view(const [phone], onPair: () {}, onAdd: () {}),
           size: const Size(412, 1400));
-      expect(find.textContaining('The phone counts steps and nothing else'), findsOneWidget);
-      expect(find.textContaining('every metric in the app will abstain'), findsNothing);
+      expect(find.textContaining('The phone counts steps only'), findsOneWidget);
+      expect(find.textContaining('nothing is measured'), findsNothing);
     });
 
     testWidgets('no band, a connected ring: does not say every metric abstains', (t) async {
@@ -140,8 +140,8 @@ void main() {
       await pumpPair(t, view(const [ring], onPair: () {}, onAdd: () {}),
           size: const Size(412, 1400));
       expect(find.byKey(const ValueKey('no-band-consequence')), findsNothing);
-      expect(find.textContaining('every metric in the app will abstain'), findsNothing);
-      expect(find.textContaining('The phone counts steps and nothing else'), findsNothing);
+      expect(find.textContaining('nothing is measured'), findsNothing);
+      expect(find.textContaining('The phone counts steps only'), findsNothing);
     });
 
     testWidgets('no band, a ring with its switch off: still says every metric abstains', (t) async {
@@ -157,7 +157,7 @@ void main() {
       );
       await pumpPair(t, view(const [ring], onPair: () {}, onAdd: () {}),
           size: const Size(412, 1400));
-      expect(find.textContaining('every metric in the app will abstain'), findsOneWidget);
+      expect(find.textContaining('nothing is measured'), findsOneWidget);
     });
 
     testWidgets('no band, a connected chest strap: is not mistaken for phone steps', (t) async {
@@ -173,8 +173,8 @@ void main() {
       );
       await pumpPair(t, view(const [strap], onPair: () {}, onAdd: () {}),
           size: const Size(412, 1400));
-      expect(find.textContaining('The phone counts steps and nothing else'), findsNothing);
-      expect(find.textContaining('every metric in the app will abstain'), findsOneWidget);
+      expect(find.textContaining('The phone counts steps only'), findsNothing);
+      expect(find.textContaining('nothing is measured'), findsOneWidget);
     });
 
     testWidgets('a paired band: no consequence line', (t) async {

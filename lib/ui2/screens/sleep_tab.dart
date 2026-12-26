@@ -37,7 +37,7 @@ class SleepTab extends StatelessWidget {
       todayFooter: [
         if (!VitalsOnlyMode.instance.on)
         Section(
-          l?.sleepTabPlanTitle ?? 'Your sleep plan',
+          l?.sleepTabPlanTitle ?? 'Sleep plan',
           const WellnessScreen(sleepPlanOnly: true),
         ),
       ],
@@ -52,7 +52,7 @@ class SleepTab extends StatelessWidget {
                 LucideIcons.alarmClock,
                 l?.settingsAlarmRowTitle ?? 'Alarm',
                 l?.settingsAlarmRowSub ??
-                    'Buzzes on your wrist, on the band’s own clock',
+                    'Buzzes on your wrist',
                 () => Navigator.of(c).push(MaterialPageRoute<void>(
                     builder: (_) => const AlarmScreen()))),
             const SizedBox(height: S.x3),
@@ -62,7 +62,7 @@ class SleepTab extends StatelessWidget {
                 LucideIcons.sunMoon,
                 l?.healthBodyClockTitle ?? 'Body clock',
                 l?.healthChronotypeJetlagRegularity ??
-                    'Natural bedtime, weekend shift and schedule consistency',
+                    'Natural bedtime and weekend shift',
                 () => Navigator.of(c).push(MaterialPageRoute<void>(
                     builder: (_) => const CircadianDetail()))),
           ]),

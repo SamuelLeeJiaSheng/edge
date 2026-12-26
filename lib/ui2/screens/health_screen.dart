@@ -357,9 +357,9 @@ int? _behind(String? dayId, [DateTime? now]) {
     sub: [
       if (block?['provisional'] == true) l?.wearableProvisional ?? 'Provisional',
       night == null
-          ? (l?.healthVsOwnNights ?? 'vs your own nights')
+          ? (l?.healthVsOwnNights ?? 'vs your usual')
           : (l?.healthVsOwnNightsOn(prettyDay(night, l)) ??
-              'vs your own nights · ${prettyDay(night, l)}'),
+              'vs your usual · ${prettyDay(night, l)}'),
     ].join(' · '),
   );
 }
@@ -452,10 +452,10 @@ class _Cat {
 const _catalogue = <_Cat>[
   _Cat('Heart & rhythm', [
     _CatRow('resting_hr', 'rhr', 'The lowest sustained rate of the night'),
-    _CatRow('hrv', 'rmssd', 'RMSSD of beat-to-beat intervals during sleep'),
+    _CatRow('hrv', 'rmssd', 'Beat-to-beat variation while you sleep'),
     _CatRow('hrv_cv', 'hrv_cv',
         'SDNN as a share of the average beat interval, within one night'),
-    _CatRow('lf_hf', 'lf_hf', 'Where beat-timing power sits across frequencies'),
+    _CatRow('lf_hf', 'lf_hf', 'Beat timing split by frequency'),
     _CatRow('dip', 'dip_pct', 'How far your heart rate falls while you sleep'),
     _CatRow('hrr', 'hrr_bpm', 'How fast it falls in the minute after a bout'),
   ]),
@@ -475,9 +475,9 @@ const _catalogue = <_Cat>[
   _Cat('Movement & load', [
     _CatRow('steps', 'steps', 'Counted by a pedometer, never modelled'),
     _CatRow('active_min', 'active_min', 'Minutes of movement volume, not locomotion'),
-    _CatRow('calories', 'calories', 'Active energy from heart rate and your profile'),
+    _CatRow('calories', 'calories', 'Estimated from heart rate and your profile'),
     _CatRow('strain', 'strain', 'Cardiovascular load over the day, on 0–21'),
-    _CatRow('trimp', 'trimp', 'Heart points with no cap; Strain is the 0–21 view'),
+    _CatRow('trimp', 'trimp', 'Heart points with no cap'),
   ]),
   _Cat('Body & wear', [
     _CatRow('skin_temp', 'skin_temp_z', 'Distance from your own recent nights'),
@@ -680,8 +680,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
     return StatusCard(
       l?.healthCouldNotRead(what) ?? 'Could not read your $what',
       l?.healthReadFailedBody ??
-          'The stored rows failed to load. Nothing was deleted — this is a '
-              'read that went wrong.',
+          'Loading failed. Nothing was deleted.',
       fix: l?.healthTryAgain ?? 'Try again',
       icon: LucideIcons.databaseZap,
       onFix: retry,
@@ -846,6 +845,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
           series: series,
           rising: rising,
           plain: true,
+          quietVerdict: side == Side.inside,
           verdict: side == null
               ? null
               : (usualWord(l, side),
@@ -911,7 +911,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
       // exists to say you are short of it, never over it.
       rising: Rising.good,
         whyAbsent: l?.healthWhySleepNotLongEnough ??
-            'No sleep period long enough to score was recorded.',
+            'No sleep long enough to score.',
     );
 
     final vo2 = d.vo2max;
@@ -1026,12 +1026,12 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
         : Observation(
             state == 'red'
                 ? (l?.healthIllnessRedTitle ??
-                    'Recent nights add up to a raised resting heart rate')
+                    'Your resting heart rate looks raised')
                 : (illnessBehind == null || illnessBehind <= 0
                     ? (l?.healthIllnessLastNightTitle ??
-                        'Last night sat outside your normal range')
+                        'Last night was outside your usual range')
                       : (l?.healthIllnessDayTitle(prettyDay(illnessDay, l)) ??
-                            '${prettyDay(illnessDay, l)} sat outside your normal range')),
+                            '${prettyDay(illnessDay, l)} was outside your usual range')),
             // The RUN is what is above baseline — the accumulator only clears
             // after two nights back under. The stored z is the LATEST night's
             // own deviation and can be negative while the run is still up,
@@ -1039,17 +1039,13 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
             // below it".
             illnessZ == null
                 ? (l?.healthIllnessBodyNoZ ??
-                    'Your resting heart rate has run above your usual over recent nights. This tracks one signal, so it shows a pattern, not a cause.')
+                    'Resting heart rate above your usual over recent nights. A pattern, not a cause.')
                 : (l?.healthIllnessBodyWithZ(
                         illnessZ.abs().toStringAsFixed(1),
                         illnessZ >= 0
                             ? (l.healthDirectionAbove)
                             : (l.healthDirectionBelow)) ??
-                    'Recent nights together put your resting heart rate above '
-                        'your usual. On its own, that night was '
-                        '${illnessZ.abs().toStringAsFixed(1)}× your normal '
-                        'night-to-night swing ${illnessZ >= 0 ? 'above' : 'below'} '
-                        'it. A pattern, not a cause.'),
+                    'Resting heart rate above your usual over recent nights. That night alone was ${illnessZ.abs().toStringAsFixed(1)}× your normal night-to-night swing ${illnessZ >= 0 ? 'above' : 'below'} it. A pattern, not a cause.'),
             advice: l?.healthIllnessAdvice ??
                 'Worth noting if it continues past a couple of days.',
           );
@@ -1133,7 +1129,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
       // medication and cycle were each used by a handful of people, so they
       // share a row and the screen behind it keeps its own tabs.
       Section(
-        l?.healthWellbeingTitle ?? 'Mind, habits and medication',
+        l?.healthWellbeingTitle ?? 'Mind and habits',
         detailLinkRow(
             c,
             LucideIcons.wind,
@@ -1141,9 +1137,9 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
             // Cycle is a tab there only while cycle tracking is on.
             _cycleTrackingOn(c)
                 ? (l?.healthWellbeingAllSubCycle ??
-                    'Breathing, mood, the journal, habits, medication and cycle')
+                    'Mood, journal, medication and cycle')
                 : (l?.healthWellbeingAllSub ??
-                    'Breathing, mood, the journal, habits and medication'),
+                    'Mood, journal and medication'),
             () => go(c, const WellnessScreen(initialTab: 0))),
       ),
 
@@ -1488,7 +1484,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
           LucideIcons.flaskConical,
           l?.healthAdvancedLinkTitle ?? 'Advanced charts',
           l?.healthAdvancedLinkSub ??
-              'Beat-to-beat detail and sleep timing, for the curious',
+              'Beat-to-beat detail and sleep timing',
           () => go(c, const AdvancedScreen())),
     ]);
   }
@@ -1591,19 +1587,11 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
       Surface(
         child: Consistency(have, total,
             l?.healthMeasuresWithHistory ??
-                'Measures with stored history on this device',
+                'Measures with history',
             C.domHealth,
             unit: 'measures',
           ),
         ),
-        const SizedBox(height: S.x3),
-        // Not a promise of insight — a statement of what a tap gets you. Every
-        // row below opens the same drill-down: the chart, your own range, the
-        // method in full, and the paper it came from.
-      Text(
-          l?.healthEachOneOpens ??
-              'Each one opens its chart, your own range, and how it is worked out.',
-          style: F.over.copyWith(color: p.ink3, height: 1.6)),
       for (final f in _catalogue) _family(c, p, f, e.counts),
     ]);
   }
@@ -1675,9 +1663,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
               // a row count, and a count of zero says the day never produced one
               // — never why. No `fix:` either; there is no button that makes a
               // derive happen for a night that has already been scored.
-              '${none.map((r) => uiText(c, specOf(r.key).title)).join(' · ')}. '
-                '${l?.healthNoDayProduced ?? 'No day on this device has '
-                    'produced one yet.'}',
+              none.map((r) => uiText(c, specOf(r.key).title)).join(' · '),
               icon: LucideIcons.chartLine,
             ),
           ],
@@ -1730,8 +1716,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
         StatusCard(
           loc?.healthNoLabResults ?? 'No lab results',
           loc?.healthNoLabResultsBody ??
-              'Nothing logged. Anything you add here stays on this device, '
-                  'and anything you remove is gone from it.',
+              'Nothing logged. Results stay on this device only, and removing one can’t be undone.',
           icon: LucideIcons.testTube,
         )
       else ...[
@@ -1901,8 +1886,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
       title: loc?.healthRemoveLabelFrom(label, takenOn) ??
           'Remove $label from $takenOn?',
       body: (loc?.healthRemoveLabBody(_valueOf(m, r, v), unit) ??
-              'The ${_valueOf(m, r, v)} $unit you logged for that draw. '
-                  'It leaves this device and there is no undo.') +
+              '${_valueOf(m, r, v)} $unit. This can’t be undone.') +
           (older == null
               ? ''
               : (loc?.healthRemoveLabOlderNote(older) ??
@@ -1986,8 +1970,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(l?.healthStillHoldsResults(results, m.label) ??
             '${m.label} still holds $results '
-                '${results == 1 ? 'result' : 'results'}. Remove those first — '
-                'the marker is what labels them.'),
+                '${results == 1 ? 'result. Remove it' : 'results. Remove those'} first.'),
       ));
       return;
     }
@@ -1995,8 +1978,7 @@ class _HealthScreenState extends State<HealthScreen> with RevisionReload {
       context,
       title: l?.healthRemoveMarkerQ(m.label) ?? 'Remove ${m.label}?',
       body: l?.healthRemoveMarkerBody ??
-          'It leaves the marker list, so you can no longer log it. Nothing '
-              'measured goes with it — you have no results under it.',
+          'You can no longer log it. It has no results, so none are lost.',
     );
     if (!ok || !mounted) return;
     await LocalDb.deleteLabMarkerDef(m.key);
@@ -2206,14 +2188,12 @@ class _NightBeatsState extends State<_NightBeats> with RevisionReload {
       child: Surface(
         onTap: () => go(c, const Beats()),
         child: Fast(child: ChartFrame(
-          title: l?.healthBeatsTitle ?? 'Your heartbeats last night',
+          title: l?.healthBeatsTitle ?? 'Last night’s heartbeats',
           unit: 'ms',
           height: 260,
           yAxis: axis,
-          footnote: '${l?.healthBeatsBody ?? 'Each dot is one beat against the '
-              'next. A wider cloud means more variation.'} '
-              '${l?.healthBeatsNote ?? 'Kept for the last few nights only. '
-              'This picture can’t diagnose anything.'}',
+          footnote: '${l?.healthBeatsBody ?? 'Wider cloud, more variation.'} '
+              '${l?.healthBeatsNote ?? 'Kept a few nights. Not a diagnosis.'}',
           child: CustomPaint(
             size: Size.infinite,
             painter: Poincare(_nn, p.on(C.green), axis: axis, grid: p.line),

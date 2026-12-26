@@ -55,8 +55,8 @@ void main() {
   test('counts agree with their noun', () {
     expect(fr.stepCalBandSeen(1), 'pas vu par le bracelet');
     expect(fr.stepCalBandSeen(5), 'pas vus par le bracelet');
-    expect(fr.homeFirstWeekSoFar(1), '1 jour enregistré jusqu’ici');
-    expect(fr.homeFirstWeekSoFar(3), '3 jours enregistrés jusqu’ici');
+    expect(fr.homeFirstWeekSoFar(1), '1 jour jusqu’ici');
+    expect(fr.homeFirstWeekSoFar(3), '3 jours jusqu’ici');
     expect(fr.welcomeLabResultsWritten(1), '1 résultat d’analyse enregistré');
     expect(fr.devicesSensorLimit(2), contains('2 capteurs'));
   });

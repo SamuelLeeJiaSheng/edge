@@ -119,8 +119,8 @@ enum SourceTier {
   wristOptical(
     2,
     'Wrist optical pulse',
-    'Continuous 24/7 pulse, sleep and temperature. Beat timing is inferred '
-        'from a pulse wave, so HRV here is PRV.',
+    'Pulse, sleep and temperature, 24/7. HRV is read at the wrist, '
+        'not by a chest strap.',
     C.blue,
   ),
 
@@ -128,7 +128,7 @@ enum SourceTier {
   phone(
     3,
     'Steps only',
-    'The phone’s own motion coprocessor. Steps and nothing else.',
+    'Steps only.',
     C.orange,
   );
 
@@ -402,7 +402,7 @@ class _SignalPriorityScreenState extends State<SignalPriorityScreen> {
                   if (Shown.failed(c, _model.key))
                     StatusCard(
                       l?.wellnessLoadFailedTitle ?? 'This could not be read',
-                      l?.wellnessLoadFailedBody ?? 'Reading your stored data failed.',
+                      l?.wellnessLoadFailedBody ?? 'Loading failed. Nothing was deleted.',
                       fix: l?.homeTryAgain ?? 'Try again',
                       onFix: () => _load(LoadCause.retry),
                     )
@@ -524,8 +524,7 @@ class _SignalPriorityScreenState extends State<SignalPriorityScreen> {
         Text(
           data.signals.isEmpty
               ? (l?.devicesPriorityNone ??
-                  'Nothing to order. Priority applies only when two '
-                      'of your devices measure the same thing.')
+                  'Nothing to order: no two of your devices measure the same thing.')
               : (l?.metricDetailHistoryKeepsSource ??
                   'Days already finished keep the source they were '
                       'calculated with.'),
@@ -1005,8 +1004,7 @@ class HealthSource {
     return (
       label,
       l?.devicesCalibrationSub ??
-      'Metrics that depend on the sensor use this band’s own constants, so two '
-          'different bands can land on different tiers for the same physiology.'
+      'Each band uses its own constants, so two bands can read differently.'
     );
   }
   // Null is the honest majority case, not an error: every row banked before
@@ -1017,9 +1015,7 @@ class HealthSource {
   return (
     l?.devicesCalibrationNotStated ?? 'Not stated yet',
     l?.devicesCalibrationNotStatedSub ??
-    'This band has not said which generation it is, and imported or older '
-        'days never will. Metrics that depend on the sensor abstain rather '
-        'than borrow another band’s numbers.'
+    'This band’s generation is unknown, so metrics that depend on the sensor stay empty.'
   );
 }
 
@@ -1812,17 +1808,11 @@ extension _PairSection on MyDevicesView {
               : phoneCounting
                   ? VitalsOnlyMode.instance.on
                       ? (al?.devicesPhoneCountingBodyVitals ??
-                          'The phone counts steps and nothing else. Heart '
-                              'rate, sleep and temperature all abstain until '
-                              'a band is paired.')
+                          'The phone counts steps only. Heart rate, sleep and temperature need a band.')
                       : (al?.devicesPhoneCountingBody ??
-                          'The phone counts steps and nothing else. Heart '
-                              'rate, sleep, recovery and temperature all '
-                              'abstain until a band is paired.')
+                          'The phone counts steps only. Heart rate, sleep, recovery and temperature need a band.')
                   : (al?.devicesNothingMeasuringBody ??
-                      'No band is paired and no phone steps are arriving, '
-                          'so every metric in the app will abstain rather '
-                          'than estimate.'),
+                      'No band is paired and no phone steps are arriving, so nothing is measured.'),
         ),
       if (onAddSensor != null)
         Surface(
@@ -2780,8 +2770,7 @@ class DeviceDetailView extends StatelessWidget {
                             l?.devicesSupport ?? 'Support',
                             value: l?.devicesExperimental ?? 'Experimental',
                             sub: l?.devicesSensorExperimentalSub ??
-                                'Decoded from the protocol, never checked '
-                                    'against the hardware — nobody here owns one.',
+                                'Experimental: never checked against the hardware.',
                             chevron: false),
                         Divider(color: p.line, height: 1),
                       ],
@@ -2791,9 +2780,9 @@ class DeviceDetailView extends StatelessWidget {
                             l?.devicesWhatItDoes ?? 'What it does',
                             sub: s.tier == null
                                 ? (l?.devicesWhatItDoesStored ??
-                                    'Everything it sends is saved under its name. Scores from it are experimental and off until it’s been checked against the hardware.')
+                                    'Everything it sends is saved. Its scores are experimental and off until checked against the hardware.')
                                 : (l?.devicesWhatItDoesBeats ??
-                                    'Heartbeat timing is saved under its name, during workouts and a few minutes after. Scoring workouts from it is experimental and off for now.'),
+                                    'Saves heartbeat timing during workouts and a few minutes after. Scoring from it is experimental and off for now.'),
                             chevron: false),
                         Divider(color: p.line, height: 1),
                       ],
@@ -2896,8 +2885,7 @@ class DeviceDetailView extends StatelessWidget {
                                 ? (l?.devicesWornUnknown ?? 'Unknown')
                                 : wornName(c, wornOn ?? Wearing.wrist),
                             sub: l?.devicesWornOnSub ??
-                                'Where the band sits. Used to calibrate '
-                                'steps.',
+                                'Used to calibrate steps',
                             onTap: onWearing),
                         Divider(color: p.line, height: 1),
                       ],
@@ -2981,9 +2969,7 @@ class DeviceDetailView extends StatelessWidget {
                             l?.devicesSupport ?? 'Support',
                             value: l?.devicesExperimental ?? 'Experimental',
                             sub: l?.devicesBandExperimentalSub ??
-                                'This band is decoded but nobody here has worn '
-                                    'one. Its numbers have not been checked against '
-                                    'the hardware, only against the protocol.',
+                                'Experimental: never checked against the hardware.',
                             chevron: false),
                       ],
                       if (onFind != null) ...[
@@ -3091,19 +3077,19 @@ Future<int?> _pickWearing(BuildContext c) async {
               Wearing.wrist,
               l?.devicesWornWrist ?? 'Wrist',
               l?.devicesWornWristSub ??
-                  'The default. Best step accuracy the band can give.'
+                  'Default. Best step accuracy.'
             ),
             (
               Wearing.bicep,
               l?.devicesWornBicep ?? 'Upper arm',
               l?.devicesWornBicepSub ??
-                  'Under-counts steps — the arm swings less than the wrist.'
+                  'Under-counts steps.'
             ),
             (
               Wearing.other,
               l?.devicesWornOther ?? 'Somewhere else',
               l?.devicesWornOtherSub ??
-                  'A pocket or bag. The band cannot see gait well there.'
+                  'A pocket or bag. Steps are less accurate.'
             ),
           ])
             Padding(

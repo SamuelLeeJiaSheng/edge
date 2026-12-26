@@ -102,11 +102,18 @@ class BandGesturesView extends StatelessWidget {
               children: [
                 ?strap,
                 Section(
-                  l?.gesturesSectionTitle ?? 'Tap the band twice',
+                  l?.gesturesSectionTitle ?? 'Double tap',
                   Surface(
                     child: Text(
-                      l?.gesturesSectionBody ??
-                          'Works only while the app is connected. A tap the band saved while your phone was away is ignored, so it never fires hours late.',
+                      [
+                        // Those two end a running workout instead.
+                        if (chosen == DeviceAction.ask ||
+                            chosen == DeviceAction.workoutToggle)
+                          l?.gesturesFinishesWorkout ??
+                              'During workouts, finishes the workout.',
+                        l?.gesturesSectionBody ??
+                            'Works only while the app is connected.',
+                      ].join(' '),
                       style: F.body.copyWith(color: p.ink2, height: 1.4),
                     ),
                   ),
@@ -131,7 +138,7 @@ class BandGesturesView extends StatelessWidget {
                     Surface(
                       child: Text(
                         l?.gesturesPhoneActionsUnavailableBody ??
-                            'Actions that run on this phone are not available right now. Close and reopen the app to try again.',
+                            'Close and reopen the app to try again.',
                         style: F.body.copyWith(color: p.ink2, height: 1.4),
                       ),
                     ),
@@ -145,7 +152,7 @@ class BandGesturesView extends StatelessWidget {
                         // A product name, the same in every language.
                         title: 'HY16',
                         sub: l?.gesturesGlassesLater ??
-                            'Can’t connect yet. Planned for a later version.'),
+                            'Can’t connect yet'),
                   ),
                 ],
                 HelpReportFooter(onHelp: () => openHelp(c)),
@@ -190,9 +197,11 @@ class _ActionRow extends StatelessWidget {
   Widget build(BuildContext c) {
     final p = P.of(c);
     final l = AppLocalizations.of(c);
+    final blurb = action.localizedBlurb(c);
     return Pressable(
       onTap: onTap,
-      semanticLabel: '${action.localizedLabel(c)}. ${action.localizedBlurb(c)}'
+      semanticLabel: '${action.localizedLabel(c)}.'
+          '${blurb.isEmpty ? '' : ' $blurb'}'
           '${selected ? (l?.settingsSelectedSuffix ?? ' Selected.') : ''}',
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: S.x3),
@@ -207,8 +216,8 @@ class _ActionRow extends StatelessWidget {
                   style: F.body.copyWith(
                       color: p.ink,
                       fontWeight: selected ? FontWeight.w600 : null)),
-              Text(action.localizedBlurb(c),
-                  style: F.over.copyWith(color: p.ink3)),
+              if (blurb.isNotEmpty)
+                Text(blurb, style: F.over.copyWith(color: p.ink3)),
             ]),
           ),
           const SizedBox(width: S.x2),
@@ -233,7 +242,7 @@ class _StrapCard extends StatelessWidget {
     return Surface(
       child: _Thing(
         icon: LucideIcons.watch,
-        title: l?.gesturesYourStrap ?? 'Your strap',
+        title: l?.gesturesYourStrap ?? 'Strap',
         sub: on
             ? (l?.devicesConnected ?? 'Connected')
             : (l?.devicesNotConnected ?? 'Not connected'),

@@ -77,7 +77,7 @@ void main() {
           });
         await loadingFrames(t);
         final labels = switch (source) {
-          'auto_fallback' => ['These times are right', 'Set the times myself', 'Not sleep',
+          'auto_fallback' => ['Looks right', 'Set the times myself', 'Not sleep',
             ],
           'manual' => ['Change the times', 'Back to automatic', 'Not sleep'],
           _ => ['Undo — go back to automatic'],

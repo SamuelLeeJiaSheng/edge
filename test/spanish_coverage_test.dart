@@ -58,8 +58,8 @@ void main() {
   test('counts agree with their noun', () {
     expect(es.stepCalBandSeen(1), 'paso visto por la banda');
     expect(es.stepCalBandSeen(5), 'pasos vistos por la banda');
-    expect(es.homeFirstWeekSoFar(1), '1 día registrado hasta ahora');
-    expect(es.homeFirstWeekSoFar(3), '3 días registrados hasta ahora');
+    expect(es.homeFirstWeekSoFar(1), '1 día hasta ahora');
+    expect(es.homeFirstWeekSoFar(3), '3 días hasta ahora');
     expect(es.welcomeLabResultsWritten(1), '1 resultado de laboratorio escrito');
     expect(es.devicesSensorLimit(2), contains('2 sensores'));
   });

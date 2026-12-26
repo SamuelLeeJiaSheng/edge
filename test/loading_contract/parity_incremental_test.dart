@@ -127,7 +127,7 @@ void main() {
     final pendingHistory = find.byWidgetPredicate(
       (w) => w is PendingContent && w.memoryId == 'sleep-history',
     );
-    await t.scrollUntilVisible(find.text('Against your usual'), 250);
+    await t.scrollUntilVisible(find.text('Vs your usual'), 250);
     expect(t.widget<PendingContent>(pendingHistory).pending, true);
     await t.scrollUntilVisible(find.text('Through the night'), 250);
     await loadingFrames(t);

@@ -145,7 +145,7 @@ class UsualRange {
 
 /// "Normal for you" / "Above usual" / "Below usual".
 String usualWord(AppLocalizations? l, Side s) => switch (s) {
-      Side.inside => l?.trendNormalForYou ?? 'Normal for you',
+      Side.inside => l?.trendNormalForYou ?? 'Usual',
       Side.above => l?.trendAboveUsual ?? 'Above usual',
       Side.below => l?.trendBelowUsual ?? 'Below usual',
     };
@@ -153,7 +153,7 @@ String usualWord(AppLocalizations? l, Side s) => switch (s) {
 /// "Usual range 52–60 bpm" — the band in words, for footnotes and speech.
 String usualRangeText(AppLocalizations? l, String lo, String hi, String unit) {
   final u = unit.isEmpty ? '' : ' $unit';
-  return l?.trendUsualRange(lo, hi, u) ?? 'Usual range $lo–$hi$u';
+  return l?.trendUsualRange(lo, hi, u) ?? 'Usual $lo–$hi$u';
 }
 
 /// The short abstain note: no band yet, and when there will be one.

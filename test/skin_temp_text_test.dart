@@ -7,11 +7,11 @@ import 'package:openstrap_edge/state/units_controller.dart';
 import 'package:openstrap_edge/ui2/screens/health_screen.dart';
 
 void main() {
-  test('a z reads in SD, signed, vs your own nights', () {
+  test('a z reads in SD, signed, vs your usual', () {
     final t = skinTempText({'value': 0.42})!;
     expect(t.value, '+0.42');
     expect(t.unit, 'SD');
-    expect(t.sub, contains('vs your own nights'));
+    expect(t.sub, contains('vs your usual'));
   });
 
   test('degrees in metric', () {

@@ -53,15 +53,15 @@ class _SleepLiveTapState extends State<SleepLiveTap> {
         case LiveSleepVerdict.ok:
           note = r.reanalysisFailed
               ? l?.sleepDetailReanalyseFailed ??
-                  'The night wasn’t re-analysed; another run was busy or it failed. Your times are saved: open Your data and tap Re-analyze everything.'
+                  'Your times are saved, but the night wasn’t re-analysed. Open Analytics and tap Re-analyze everything.'
               : r.scored
                   ? l?.sleepLiveSavedScored ?? 'Saved. This night is already scored.'
                   : l?.sleepLiveSaved ??
-                      'Saved. If your band has this night stored, it scores after the next sync.';
+                      'Saved. Scores after the next sync, if your band stored this night.';
           widget.onSaved();
         case LiveSleepVerdict.tooShort:
           note = l?.sleepLiveTooShort ??
-              'That was under 10 minutes, so nothing was saved. Cancel it, or keep going.';
+              'Under 10 minutes, so nothing was saved. Cancel, or keep going.';
         case LiveSleepVerdict.tooLong:
           note = l?.sleepLiveTooLong ??
               'That was longer than a night. Set the times you were actually in bed.';

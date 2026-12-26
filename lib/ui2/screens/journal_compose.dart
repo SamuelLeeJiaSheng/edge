@@ -1173,7 +1173,7 @@ class _WeightTrendState extends State<_WeightTrend> {
         StatusCard(
           l?.wellnessLoadFailedTitle ?? 'This could not be read',
           l?.homeLoadFailedBody ??
-              'The stored day failed to load. Nothing was deleted.',
+              'Loading failed. Nothing was deleted.',
           fix: l?.homeTryAgain ?? 'Try again',
           icon: LucideIcons.databaseZap,
           onFix: () => _load(LoadCause.retry),

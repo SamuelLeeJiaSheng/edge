@@ -440,7 +440,7 @@ class WidgetService {
         ],
         sleep.isEmpty
             ? _gapRing('sleep', sleep, 'No sleep', l,
-                fallbackWhy: 'No night long enough to score was recorded.')
+                fallbackWhy: 'No night long enough to score.')
             // Vitals only: the Sleep and main widgets read the night against
             // your average, as Home does, never a need.
             : vitalsOnly
@@ -868,7 +868,7 @@ class WidgetService {
     if (s == null || !s.showingPriorOvernight) return null;
     return s.overnightBuilding
         ? 'Last night is still being worked out.'
-        : 'Nothing from last night has reached the app yet.';
+        : 'No data from last night yet.';
   }
 
   /// The absent half of a ring: CALIBRATING when the note says the gate is a

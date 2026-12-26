@@ -89,7 +89,7 @@ void main() {
         effHistory: _flat(20, 91),
       ),
     );
-    expect(find.text('Did you get your usual sleep duration?'), findsOneWidget);
+    expect(find.text('Time asleep'), findsOneWidget);
     expect(find.text('Did you sleep enough?'), findsNothing);
   });
 
@@ -105,8 +105,8 @@ void main() {
         effHistory: _flat(20, 91),
       ),
     );
-    expect(find.text('Did you sleep enough?'), findsOneWidget);
-    expect(find.textContaining('Typical for you'), findsWidgets);
+    expect(find.text('Time asleep'), findsOneWidget);
+    expect(find.textContaining('Typical'), findsWidgets);
   });
 
   testWidgets('a short night is measured against the median, not the band edge',
@@ -120,7 +120,7 @@ void main() {
         tstHistory: _flat(20, 400),
       ),
     );
-    expect(find.textContaining('1h 00m shorter than usual'), findsOneWidget);
+    expect(find.textContaining('1h 00m shorter ·'), findsOneWidget);
   });
 
   testWidgets('an extreme night and an elevated sleeping heart rate are called '
@@ -144,7 +144,7 @@ void main() {
     expect(find.text('Sleeping heart rate ran high'), findsOneWidget);
     // Detection against the user's own baseline is never a diagnosis, and the
     // card has to say so on the card.
-    expect(find.textContaining('not a diagnosis'), findsOneWidget);
+    expect(find.textContaining('Not a diagnosis'), findsOneWidget);
     expect(find.textContaining('Nothing stood out'), findsNothing);
   });
 
@@ -242,8 +242,8 @@ void main() {
           deepHistory: _flat(20, 70),
         ),
       );
-      expect(find.textContaining('more than usual'), findsNothing);
-      expect(find.textContaining('Not far enough from usual to call'),
+      expect(find.textContaining(RegExp('[Mm]ore ·')), findsNothing);
+      expect(find.textContaining('Too close to usual to call'),
           findsOneWidget);
     });
   });
@@ -277,7 +277,7 @@ void main() {
     // COUNT — absent-but-expected says when it arrives — but it must not claim
     // a comparison it cannot make.
     expect(find.textContaining('3 of 7 nights so far'), findsOneWidget);
-    expect(find.textContaining('Typical for you'), findsNothing);
+    expect(find.textContaining('Typical'), findsNothing);
     // The extremes need history; the nocturnal detection carries its own
     // baseline, so the section is present for that alone.
     expect(find.text('Your shortest night lately'), findsNothing);
@@ -381,13 +381,13 @@ void main() {
     );
     expect(find.text('WATCHED'), findsOneWidget);
     expect(find.text('6h 20m'), findsOneWidget);
-    expect(find.textContaining('is not a measurement'), findsOneWidget);
+    expect(find.textContaining('count only the time watched'), findsOneWidget);
   });
 
   testWidgets('a fully observed night says nothing about watching', (t) async {
     await _pump(t, SleepData(day: '2026-05-20', night: _night()));
     expect(find.text('WATCHED'), findsNothing);
-    expect(find.text('ASLEEP OF THAT'), findsOneWidget);
+    expect(find.text('ASLEEP'), findsOneWidget);
   });
 
   Map<String, dynamic> withPeriods(int mainMin, List<int> others, int total) =>
@@ -481,11 +481,11 @@ void main() {
         longestSleepMin: 162,
       ),
     );
-    expect(find.textContaining('At least 3 wake-ups of 5 minutes or more'),
+    expect(find.textContaining('At least 3 wake-ups of 5+ minutes'),
         findsOneWidget);
-    expect(find.textContaining('invisible to a wrist'), findsOneWidget);
+    expect(find.textContaining('Shorter ones go unseen'), findsOneWidget);
     expect(
-        find.textContaining('Longest unbroken stretch 2h 42m'), findsOneWidget);
+        find.textContaining('Longest stretch 2h 42m'), findsOneWidget);
   });
 
   SleepData planned(String day, {String? latest}) => SleepData(

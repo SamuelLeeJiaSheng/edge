@@ -293,7 +293,7 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
         if (Shown.failed(c, model.key))
           StatusCard(
             l?.wellnessLoadFailedTitle ?? 'This could not be read',
-            l?.homeLoadFailedBody ?? 'The stored day failed to load.',
+            l?.homeLoadFailedBody ?? 'Loading failed. Nothing was deleted.',
             fix: l?.homeTryAgain ?? 'Try again',
             onFix: () => load(LoadCause.retry),
           )
@@ -341,8 +341,7 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
                   (l?.dayStrainNoReasonBody ??
                       'Nothing recorded says why this day produced no strain.')
               : (l?.dayStrainScoredNoTraceBody(displayFixed(s, 1)) ??
-                  'The day strain is ${displayFixed(s, 1)}. The waking minutes '
-                      'it was built from are not stored for this day.'),
+                  'Strain ${displayFixed(s, 1)}. Its minutes are not stored for this day.'),
           fix: (s == null && !saw)
               ? (l?.dayStrainWearBandFix ?? 'Wear your device through the day')
               : '',
@@ -365,7 +364,7 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
             xLabels: const ['00:00', '12:00', '24:00'],
             series: d.curve,
             footnote: l?.dayStrainChartFootnote(drawn) ??
-                'Effort above your usual waking pace. It can ease later if you slow back toward that pace. From $drawn recorded waking minutes.',
+                'Effort above your usual waking pace, from $drawn recorded waking minutes. It can ease later.',
             child: CustomPaint(
               size: Size.infinite,
               painter: LineChart(d.curve, p.on(C.domMove),
@@ -403,9 +402,7 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
             l?.dayStrainLowCoverageTitle(d.coveragePct!) ??
                 'The band saw ${d.coveragePct}% of this day',
             l?.dayStrainLowCoverageBody ??
-                'Strain is a total over the minutes that were recorded, so a '
-                    'partly-worn day reads lower than a full one and the two are '
-                    'not comparable.',
+                'Strain adds up recorded minutes, so a partly worn day reads lower than a full one.',
             icon: LucideIcons.watch,
           ),
         ),
@@ -457,9 +454,7 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
               'How hard your heart worked while awake, by minutes in each heart-rate zone, on a 0–21 scale.',
           if (max != null)
             l?.dayStrainInputsMaxHr(max.round()) ??
-                'It was integrated against an assumed maximum of '
-                    '${max.round()} bpm — estimated from your age and your strap, '
-                    'not measured.',
+                'Assumed maximum ${max.round()} bpm, estimated from your age and strap, not measured.',
           // Said out loud because the zone bar above can now be banded on a
           // MEASURED ceiling while this number is still the age estimate, and
           // two different ceilings on one screen with nothing saying so is
@@ -467,10 +462,9 @@ class _DayStrainDetailState extends DetailState<DayStrainDetail, DayStrainData> 
           if (max != null &&
               (d.zoneSource == 'karvonen' || d.zoneSource == 'observed'))
             l?.dayStrainInputsMeasuredCeilingNote ??
-                'The zone bar uses your measured maximum. Strain does not, so the strain scores you have already seen stay the same.',
+                'The zone bar uses your measured maximum. Strain does not.',
           l?.dayStrainInputsRhrAnchor ??
-              'The other anchor is your resting heart rate from the night before, '
-                  'so a night the band missed moves the whole day.',
+              'It also uses the night before’s resting heart rate, so a missed night moves the whole day.',
         ].join(' '),
         style: F.cap.copyWith(color: p.ink3, height: 1.5),
       ),

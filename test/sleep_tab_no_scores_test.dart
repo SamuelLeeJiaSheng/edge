@@ -1,4 +1,4 @@
-// No-scores mode on the Sleep tab: no "Your sleep plan" section at all. Its
+// No-scores mode on the Sleep tab: no "Sleep plan" section at all. Its
 // three parts (a turn-in-by target, the recovery drivers, tonight's need) are
 // all targets or a score's breakdown. Off, the plan is there as before.
 
@@ -40,15 +40,15 @@ void main() {
     await Prefs.reload();
   });
 
-  testWidgets('no-scores drops Your sleep plan, and it comes back live',
+  testWidgets('no-scores drops Sleep plan, and it comes back live',
       (t) async {
     VitalsOnlyMode.instance.set(true);
     addTearDown(() => VitalsOnlyMode.instance.set(false));
     await _pump(t);
-    expect(find.text('Your sleep plan'), findsNothing);
+    expect(find.text('Sleep plan'), findsNothing);
 
     VitalsOnlyMode.instance.set(false);
     await t.pump();
-    expect(find.text('Your sleep plan'), findsOneWidget);
+    expect(find.text('Sleep plan'), findsOneWidget);
   });
 }

@@ -112,20 +112,20 @@ void main() {
     await loadingFrames(t);
     expect(find.text('No night to show'), findsOneWidget);
     expect(find.text('Saved'), findsNothing);
-    expect(find.text('If your band has this night stored, it scores after the next sync.'), findsNothing);
+    expect(find.text('Scores after the next sync, if your band stored this night.'), findsNothing);
   });
 
   // why: publishing an already-scored fallback is not an acknowledgement of
   // the edited night; a failed timeline is still an incomplete reload.
   // catches: dismissing the saved waiting notice as soon as any night publishes.
   testWidgets('partial fallback reload keeps the saved waiting notice', (t) async {
-    const waiting = 'If your band has this night stored, it scores after the next sync.';
+    const waiting = 'Scores after the next sync, if your band stored this night.';
     final repo = _NightRepo()..source = 'auto_fallback';
     final app = _ClearingApp(repo);
     await mountLoadingTab(t, repo, SleepDetail(embedded: true, day: loadingYesterday),
         providedApp: app);
-    await t.ensureVisible(find.text('These times are right'));
-    await t.tap(find.text('These times are right'));
+    await t.ensureVisible(find.text('Looks right'));
+    await t.tap(find.text('Looks right'));
     await loadingFrames(t);
     expect(find.text(waiting), findsOneWidget);
 
@@ -234,11 +234,11 @@ void main() {
     gates[0].complete(repo.stored(loadingYesterday));
     gates[1].complete(repo.stored(loadingYesterday));
     await loadingFrames(t);
-    expect(find.textContaining('another run was busy'), findsNothing);
+    expect(find.textContaining('the night wasn’t re-analysed'), findsNothing);
     expect(find.textContaining('scores after the next sync'), findsNothing);
     gates[2].complete(repo.stored(loadingYesterday));
     await loadingFrames(t);
-    expect(find.textContaining('another run was busy'), findsNothing);
+    expect(find.textContaining('the night wasn’t re-analysed'), findsNothing);
     expect(find.text('Back to automatic'), findsNothing);
   });
 
@@ -266,7 +266,7 @@ void main() {
     await loadingFrames(t);
     gates[2].complete(repo.stored(loadingYesterday));
     await loadingFrames(t);
-    expect(find.textContaining('another run was busy'), findsOneWidget);
+    expect(find.textContaining('the night wasn’t re-analysed'), findsOneWidget);
   });
 
   // why: the edit pins its night only until the reload lands; on the tab the
@@ -281,21 +281,21 @@ void main() {
     await t.ensureVisible(find.text('Back to automatic'));
     await t.tap(find.text('Back to automatic'));
     await loadingFrames(t);
-    expect(find.textContaining('another run was busy'), findsOneWidget);
+    expect(find.textContaining('the night wasn’t re-analysed'), findsOneWidget);
 
     repo.days = [loadingToday, loadingYesterday, loadingOlder];
     app.bumpInsights();
     await loadingFrames(t);
     expect(repo.reads, contains('sleep:$loadingToday'), reason: 'the tab follows the newer night');
     expect(find.text('That correction has not been applied'), findsNothing);
-    expect(find.textContaining('another run was busy'), findsNothing);
+    expect(find.textContaining('the night wasn’t re-analysed'), findsNothing);
   });
 
   // why: CodeRabbit on #1212: a saved correction whose night then fails to
   // load cannot be called waiting for sync; the night offers its own retry.
   // catches: reading a failed reload as a night with nothing recorded yet.
   testWidgets('a correction whose night fails to load is not reported', (t) async {
-    const waiting = 'If your band has this night stored, it scores after the next sync.';
+    const waiting = 'Scores after the next sync, if your band stored this night.';
     final repo = _NightRepo();
     final app = _ClearingApp(repo)..clearGate = Completer<void>();
     await mountLoadingTab(t, repo, SleepDetail(embedded: true, day: loadingYesterday),
@@ -309,6 +309,6 @@ void main() {
     await loadingFrames(t);
     expect(find.text('Try again'), findsWidgets);
     expect(find.text(waiting), findsNothing);
-    expect(find.textContaining('another run was busy'), findsNothing);
+    expect(find.textContaining('the night wasn’t re-analysed'), findsNothing);
   });
 }

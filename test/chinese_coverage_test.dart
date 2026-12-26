@@ -47,8 +47,8 @@ void main() {
   });
 
   test('counts carry their number', () {
-    expect(zh.homeFirstWeekSoFar(1), '目前已记录 1 天');
-    expect(zh.homeFirstWeekSoFar(3), '目前已记录 3 天');
+    expect(zh.homeFirstWeekSoFar(1), '目前 1 天');
+    expect(zh.homeFirstWeekSoFar(3), '目前 3 天');
     expect(zh.homeRecoveryStartsIn(2), '恢复将在 2 晚后开始');
     expect(zh.devicesSensorLimit(2), contains('2 个传感器'));
   });
