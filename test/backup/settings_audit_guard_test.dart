@@ -142,6 +142,9 @@ const _dynamicExamples = {
 // Empty lists are delegating writers, audited at their owning call sites.
 const _indirectKeys = <String, List<String>>{
   'lib/ai/briefing.dart:_slotKey(b.period)': ['ai.briefing.morning'],
+  'lib/integrations/strap_note.dart:_kShare(s)': [
+    'note.share_sleep', 'note.share_recovery', 'note.share_activity',
+  ],
   'lib/ecg/ecg_guard_store.dart:guardKey(serial)': ['ecg.guard.MG123'],
   'lib/ecg/ecg_guard_store.dart:wristKey(serial)': ['ecg.wrist.MG123'],
   'lib/ecg/ecg_guard_store.dart:maverickKey(serial)': ['ecg.maverick.MG123'],
