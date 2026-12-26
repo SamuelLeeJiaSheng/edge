@@ -14,6 +14,8 @@ import 'backup_support.dart';
 const _mustTravel = {
   'theme_choice', 'locale_override', 'units_system', 'clock_format',
   'local_profile_json', 'onboarding_choice',
+  // The strap's Ask: which AI app, and whether it needs earphones.
+  'ask.app', 'ask.earphones_only',
   'backup.cadence', 'gesture_double_tap', 'band.strap_name',
   'health_sync', 'phone_steps', 'cycle_tracking_enabled', 'update_checks_enabled',
   'nutrition.barcode_lookup', 'share.map_tiles.carto', 'dev.mode',
@@ -108,6 +110,8 @@ const _mustStay = {
   // Tied to this phone's biometric or passcode enrolment.
   'app_lock',
   // Voice packs are installed per phone; the catalog is a cache.
+  // The strap's last Ask, a status of this phone.
+  'ask.last_ms', 'ask.last_outcome',
   'voice_enabled', 'voice_active', 'voice_catalog_body', 'voice_catalog_at_ms',
 };
 

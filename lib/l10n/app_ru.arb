@@ -10623,21 +10623,102 @@
   "askWorksLocked": "Запускается на заблокированном телефоне",
   "askNotListed": "Gemini, DeepSeek и Qwen здесь нет: они не могут запуститься на заблокированном телефоне.",
   "askUse": "Выбрать {ai}",
+  "@askUse": {
+    "description": "Strap double-tap Ask: askUse",
+    "placeholders": {
+      "ai": {
+        "type": "String"
+      }
+    }
+  },
   "askChangeLater": "Это можно изменить в любой момент",
   "askStepsTitle": "Настройка {ai}",
+  "@askStepsTitle": {
+    "description": "Strap double-tap Ask: askStepsTitle",
+    "placeholders": {
+      "ai": {
+        "type": "String"
+      }
+    }
+  },
   "askStepMake": "В «Командах» создайте новую команду. Добавьте Buzz Band от {app}, затем {action} от {ai}.",
+  "@askStepMake": {
+    "description": "Strap double-tap Ask: askStepMake",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "action": {
+        "type": "String"
+      },
+      "ai": {
+        "type": "String"
+      }
+    }
+  },
   "askStepWhen": "Пусть она запускается при уведомлении от {app}. Включите автоматизацию и отключите оповещение.",
+  "@askStepWhen": {
+    "description": "Strap double-tap Ask: askStepWhen",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
   "askStepFilter": "Нажмите «Добавить фильтр» и укажите заголовок {title}. Без него чат начнёт любое уведомление от {app}.",
+  "@askStepFilter": {
+    "description": "Strap double-tap Ask: askStepFilter",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "app": {
+        "type": "String"
+      }
+    }
+  },
   "askStepLocked": "Нажмите ⓘ, затем «Конфиденциальность» и разрешите запуск на заблокированном телефоне.",
   "askStepChatgpt": "В ChatGPT откройте настройки, затем раздел голоса и включите фоновые разговоры.",
   "askStepTry": "Наденьте наушники, заблокируйте телефон и дважды коснитесь браслета. Когда он завибрирует, говорите.",
   "askOpenShortcuts": "Открыть «Команды»",
   "askCopyFilter": "Скопировать «{title}»",
+  "@askCopyFilter": {
+    "description": "Strap double-tap Ask: askCopyFilter",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "askSettingsTitle": "Вопросы ИИ",
   "askNeverUsed": "Ещё не использовалось",
   "askLastSent": "Последний сигнал отправлен: {time}",
+  "@askLastSent": {
+    "description": "Strap double-tap Ask: askLastSent",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "askLastNoEarphones": "{time}: наушники не найдены, ничего не запущено",
+  "@askLastNoEarphones": {
+    "description": "Strap double-tap Ask: askLastNoEarphones",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "askLastNoNotifications": "{time}: уведомления отключены, ничего не запущено",
+  "@askLastNoNotifications": {
+    "description": "Strap double-tap Ask: askLastNoNotifications",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "askChange": "Изменить",
   "askStepsAgain": "Шаги настройки",
   "askStepsAgainSub": "В приложении «Команды» от Apple",
@@ -10646,8 +10727,32 @@
   "askEarphonesOff": "Сейчас не подключены",
   "askFinish": "Чтобы закончить",
   "askFinishSub": "Завершите в {ai}",
+  "@askFinishSub": {
+    "description": "Strap double-tap Ask: askFinishSub",
+    "placeholders": {
+      "ai": {
+        "type": "String"
+      }
+    }
+  },
   "askPrivacyTitle": "{app} ничего не отправляет",
+  "@askPrivacyTitle": {
+    "description": "Strap double-tap Ask: askPrivacyTitle",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
   "askPrivacy": "{ai} слышит только то, что вы говорите.",
+  "@askPrivacy": {
+    "description": "Strap double-tap Ask: askPrivacy",
+    "placeholders": {
+      "ai": {
+        "type": "String"
+      }
+    }
+  },
   "askCopyNumbers": "Скопировать показатели за сегодня",
   "askCopyNumbersSub": "В голосовой чат они не попадают",
   "askNoNumbers": "Показателей за сегодня пока нет",

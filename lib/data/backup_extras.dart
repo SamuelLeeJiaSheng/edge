@@ -89,6 +89,8 @@ const Map<String, String> kPrefsNotBackedUp = {
   'voice_catalog_body': 'cached copy of the public voice list; refetched on '
       'the new phone',
   'voice_catalog_at_ms': 'when the cached voice list was fetched on this phone',
+  'ask.last_ms': 'when the strap last signalled this phone\'s shortcut',
+  'ask.last_outcome': 'what that signal did on this phone',
 };
 
 const Map<String, String> kSecretsNotBackedUp = {
@@ -167,6 +169,8 @@ const Map<String, String> kPrefTypes = {
   'ai_journal_min': 'int',
   'ai_morning_enabled': 'bool',
   'ai_morning_min': 'int',
+  'ask.app': 'string',
+  'ask.earphones_only': 'bool',
   'backup.cadence': 'string',
   'band.strap_name': 'string',
   'clock_format': 'string',
