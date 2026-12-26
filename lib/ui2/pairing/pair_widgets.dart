@@ -369,8 +369,7 @@ class SetupSkip extends StatelessWidget {
       const SizedBox(height: S.x3),
       Text(
         l?.pairingSkipNote ??
-            'The app opens without a band. Nothing is measured until one is '
-                'paired.',
+            'Nothing is measured until a band is paired.',
         textAlign: TextAlign.center,
         style: F.cap.copyWith(color: P.of(c).ink2),
       ),

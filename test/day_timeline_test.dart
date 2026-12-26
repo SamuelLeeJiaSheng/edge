@@ -373,7 +373,7 @@ void main() {
             label: 'Soup', atTs: _at(9, 2))],
         doses: [(label: 'Dose', at: _at(9, 2))],
       );
-      final taps = moments.where((m) => m.title == 'You double-tapped the band');
+      final taps = moments.where((m) => m.title == 'Double tap');
       expect(taps, hasLength(1));
       expect(taps.single.members, [_at(9), _at(9, 5)]);
       expect(moments, hasLength(5));

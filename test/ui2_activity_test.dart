@@ -2524,8 +2524,8 @@ void main() {
           of: find.ancestor(of: find.text(label), matching: find.byType(Column))
               .first,
           matching: find.text(value));
-      expect(tile('avg bpm since start', '110'), findsOneWidget);
-      expect(tile('avg bpm since start', '150'), findsNothing);
+      expect(tile('avg bpm', '110'), findsOneWidget);
+      expect(tile('avg bpm', '150'), findsNothing);
       // Current-split pace, not the whole workout's.
       expect(find.text('6:40'), findsOneWidget);
       expect(find.text('4:08'), findsNothing);

@@ -1999,6 +1999,10 @@ class MetricRow extends StatelessWidget {
   /// colour. Printed under the value, in the arrow's place.
   final (String, Color)? verdict;
 
+  /// Say [verdict] to a screen reader but print nothing: the reading is where
+  /// it usually is.
+  final bool quietVerdict;
+
   /// No icon, and the taller line a short list of readings is given.
   final bool plain;
   final VoidCallback? onTap;
@@ -2015,6 +2019,7 @@ class MetricRow extends StatelessWidget {
     this.rising = Rising.neither,
     this.status,
     this.verdict,
+    this.quietVerdict = false,
     this.plain = false,
     this.onTap,
   });
@@ -2071,7 +2076,9 @@ class MetricRow extends StatelessWidget {
     // has nothing to say here, and a horizontal arrow would say "no change",
     // which is a measurement it has not made. The reason goes to the screen
     // reader and the row stays quiet — see [_trendWord].
-    final trailing = verdict != null
+    final trailing = verdict != null && quietVerdict
+        ? const SizedBox.shrink()
+        : verdict != null
         ? Text(verdict!.$1,
             style: F.over.copyWith(
                 color: verdict!.$2, fontWeight: FontWeight.w600))

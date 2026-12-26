@@ -369,7 +369,7 @@ void main() {
     await t.tap(find.bySemanticsLabel('Previous day'));
     await _settle(t);
 
-    final row = find.text('Breakdown of your day');
+    final row = find.text('Your day');
     await t.scrollUntilVisible(row, 300,
         scrollable: find.byType(Scrollable).first);
     await t.tap(row);

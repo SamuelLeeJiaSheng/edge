@@ -9,10 +9,10 @@ void main() {
       () async {
     final l = await AppLocalizations.delegate.load(const Locale('en'));
     expect(strainMetTitle(l, {'value': 11.4, 'low': 10.2, 'high': 12.6}),
-        'Strain target met (10.2–12.6)');
-    expect(strainMetTitle(l, {'value': 11.4}), 'Strain target met');
+        'Target met, 10.2–12.6');
+    expect(strainMetTitle(l, {'value': 11.4}), 'Target met');
     expect(strainMetTitle(null, {'value': 11.4, 'low': 10.2}),
-        'Strain target met');
+        'Target met');
   });
 
   test('every locale carries the range key with both placeholders', () async {

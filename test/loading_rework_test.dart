@@ -239,7 +239,7 @@ void main() {
   });
 
   // why: both fixed labels are known before the measurements arrive.
-  // catches: omit IN BED and ASLEEP OF THAT while values are unavailable.
+  // catches: omit IN BED and ASLEEP while values are unavailable.
   testWidgets('structural row count is two before the slow sleep read', (
     t,
   ) async {
@@ -252,7 +252,7 @@ void main() {
     );
     expect(gate.isCompleted, isFalse);
     gate.complete(repo.night());
-    for (final label in ['IN BED', 'ASLEEP OF THAT']) {
+    for (final label in ['IN BED', 'ASLEEP']) {
       expect(
         find.text(label),
         findsOneWidget,

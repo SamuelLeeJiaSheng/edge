@@ -67,7 +67,7 @@ void main() {
     expect(find.text('SLEEP'), findsOneWidget);
     expect(find.text('RECOVERY'), findsNothing);
     expect(find.text('STRAIN'), findsNothing);
-    expect(find.text('Normal for you'), findsNWidgets(2));
+    expect(find.text('Usual'), findsNWidgets(2));
     expect(_gauges, findsNWidgets(2));
   });
 

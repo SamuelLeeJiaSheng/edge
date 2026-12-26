@@ -105,7 +105,7 @@ class DayNote {
 Map<int, (String, IconData)> _events(AppLocalizations? l) => {
   7: (l?.dayTimelineChargerOn ?? 'On the charger', LucideIcons.batteryCharging),
   8: (l?.dayTimelineChargerOff ?? 'Off the charger', LucideIcons.batteryFull),
-  kTriathlonDoubleTapEventId: (l?.dayTimelineDoubleTap ?? 'You double-tapped the band', LucideIcons.hand),
+  kTriathlonDoubleTapEventId: (l?.dayTimelineDoubleTap ?? 'Double tap', LucideIcons.hand),
   15: (l?.dayTimelineRestarted ?? 'The band restarted', LucideIcons.rotateCw),
   21: (l?.dayTimelineBatteryPackAttached ?? 'Battery pack attached',
       LucideIcons.batteryCharging),
@@ -878,7 +878,7 @@ class _DayTimelineScreenState extends DetailState<DayTimelineScreen, TimelineDat
         ? _anyHrCandidates(c, c.read<AppState>())
         : const <DeviceOption>[];
     final l = AppLocalizations.of(c);
-    return detailScaffold(c, l?.dayTimelineTitle ?? 'Breakdown of your day',
+    return detailScaffold(c, l?.dayTimelineTitle ?? 'Your day',
         sub: l?.dayTimelineSub ?? 'MIDNIGHT TO MIDNIGHT', [
       ...dayNavRow(requestedDay, model.last?.days ?? const [], showDay),
       if (Shown.failed(c, model.key)) ...[
@@ -889,8 +889,7 @@ class _DayTimelineScreenState extends DetailState<DayTimelineScreen, TimelineDat
               : (l?.homeDayLoadFailedTitle(prettyDay(requestedDay, l)) ??
                   '${prettyDay(requestedDay, l)} could not be read'),
           l?.homeLoadFailedBody ??
-              'The stored day failed to load. Nothing was deleted — this is a '
-                  'read that went wrong, not missing data.',
+              'Loading failed. Nothing was deleted.',
           fix: l?.homeTryAgain ?? 'Try again',
           icon: LucideIcons.databaseZap,
           onFix: () => load(LoadCause.retry),

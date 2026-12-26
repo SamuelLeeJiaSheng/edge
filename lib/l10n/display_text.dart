@@ -356,7 +356,7 @@ String localizedText(AppLocalizations? l, String text) {
     "Energy" => l.logFoodEnergyLabel,
     "Sleep quality" => l.presentationSleepQuality,
     "Mood" => l.presentationMood,
-    "MET value × your weight, refined by heart rate — or heart rate alone, for an activity that carries no MET." =>
+    "From your weight and heart rate." =>
       l.presentationMETValueYourWeightRefinedByHeartRateOr,
     "no readiness inputs present — \"—\" (never imputed)." =>
       l.presentationNoReadinessInputsPresentNeverImputed,
@@ -522,8 +522,8 @@ String localizedText(AppLocalizations? l, String text) {
     "No alarm set for tonight" => l.supplementNoAlarmSetForTonight1dd33d,
     "No motion was recorded alongside the heart rate." =>
       l.supplementNoMotionWasRecordedAlongside2b680c,
-    "No night long enough to score was recorded." =>
-      l.supplementNoNightLongEnoughTo022959,
+    "No night long enough to score." =>
+      l.homeSleepGapFallback,
     "No readiness" => l.supplementNoReadiness723eb1,
     "No sleep" => l.homeRingNoSleep,
     "No strain" => l.homeRingNoStrain,
@@ -540,8 +540,8 @@ String localizedText(AppLocalizations? l, String text) {
     "Not enough nights of resting heart rate behind the reserve yet." =>
       l.supplementNotEnoughNightsOfRestingce7af6,
     "Not scored" => l.homeReadinessNotScored,
-    "Nothing from last night has reached the app yet." =>
-      l.supplementNothingFromLastNightHas71866a,
+    "No data from last night yet." =>
+      l.homeOvernightNothingYet,
     "Nothing recorded says why this is missing." =>
       l.supplementNothingRecordedSaysWhyThis97026a,
     "Nothing stood out tonight." => l.supplementNothingStoodOutTonight468e67,

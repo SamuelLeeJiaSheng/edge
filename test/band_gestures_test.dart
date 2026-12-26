@@ -65,7 +65,7 @@ void main() {
       expect(find.text('Ring my phone'), findsOneWidget);
       expect(find.text('Flashlight'), findsOneWidget);
       expect(find.text('Log water'), findsOneWidget);
-      expect(find.text('Do nothing'), findsOneWidget);
+      expect(find.text('Nothing'), findsOneWidget);
       // Not offerable on iOS, so not drawn.
       expect(find.text('Volume up'), findsNothing);
       expect(find.text('Broadcast to Tasker'), findsNothing);
@@ -96,7 +96,7 @@ void main() {
         expect(find.text(label), findsOneWidget, reason: label);
       }
       // No "why is this missing" note when nothing is missing.
-      expect(find.textContaining('not available right now'), findsNothing);
+      expect(find.text('Phone actions unavailable'), findsNothing);
     });
 
     testWidgets('native unreachable: the in-app actions stand, and the '
@@ -110,7 +110,7 @@ void main() {
       // In-app actions act on our own data, so they are unaffected.
       expect(find.text('Log water'), findsOneWidget);
       expect(find.text('Mark a moment'), findsOneWidget);
-      expect(find.textContaining('not available right now'), findsOneWidget);
+      expect(find.text('Phone actions unavailable'), findsOneWidget);
       // Absence explains itself; it is never a bare dash.
       expect(find.text('—'), findsNothing);
     });

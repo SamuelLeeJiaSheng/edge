@@ -170,7 +170,7 @@ void main() {
       expect(l.homeWorkoutHoldBody, 'Today fills in when you finish the workout.');
       expect(l.homeNothingTodayBody('Saturday'), 'Last scored night: Saturday.');
       expect(l.homeIllnessBodyNoZ,
-          'Your resting heart rate has been above your usual over recent nights. A pattern, not a cause.');
+          'Resting heart rate above your usual over recent nights. A pattern, not a cause.');
     });
 
     test(
@@ -183,8 +183,8 @@ void main() {
       expect(above, isA<String>(),
           reason: 'still a method that wants {z}: the placeholder must go');
       expect(below, isA<String>());
-      expect(above, 'Recent nights put your resting heart rate above your usual. '
-          'That night was above it too. A pattern, not a cause.');
+      expect(above, 'Resting heart rate above your usual over recent nights, '
+          'and on that night too. A pattern, not a cause.');
     });
 
     for (final f in files) {

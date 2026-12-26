@@ -371,7 +371,7 @@ void main() {
       expect(_whyOrder(t), ['strain']);
       expect(find.text('Strain is above target'), findsOneWidget);
       expect(_txt(t, _body('strain')),
-          'Strain 15.2, above today’s target of 8–12.');
+          'Strain 15.2, target 8–12.');
     });
 
     testWidgets("WHY: the icon is the ring's own in a circle, never an (i)",

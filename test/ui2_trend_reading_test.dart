@@ -103,7 +103,7 @@ void main() {
     );
     expect(find.byType(BandLayer), findsOneWidget);
     expect(t.getSemantics(find.byType(ChartFrame)).label,
-        contains('Usual range 52–58'));
+        contains('Usual 52–58'));
     handle.dispose();
   });
 
@@ -132,7 +132,7 @@ void main() {
       // Steady is green too, so the green key names it; the band has a
       // visible key of its own, not only a spoken one.
       expect(find.text('Good to go / Steady'), findsOneWidget);
-      expect(find.text('Usual range 37–61'), findsOneWidget);
+      expect(find.text('Usual 37–61'), findsOneWidget);
 
       final strip = find.byWidgetPredicate(
           (w) => w is Scrubber && w.label == 'Recovery');

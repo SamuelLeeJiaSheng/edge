@@ -214,9 +214,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
                       loc?.workoutLoadFailedTitle ??
                           'Activity could not be read',
                       loc?.workoutLoadFailedBody ??
-                          'Your sessions failed to load. Nothing was deleted '
-                              '— this is a read that went wrong, not missing '
-                              'data.',
+                          'Loading failed. Nothing was deleted.',
                       icon: LucideIcons.triangleAlert,
                       fix: loc?.homeTryAgain ?? 'Try again',
                       onFix: () => _load(LoadCause.retry),
@@ -342,7 +340,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
               c,
               LucideIcons.footprints,
               loc?.homeSteps ?? 'Steps',
-              loc?.activityStepsSub ?? 'Today and every day before it',
+              '',
               () => Navigator.of(c).push(MaterialPageRoute<void>(
                   builder: (_) => const MetricDetail('steps')))),
           const SizedBox(height: S.x3),
@@ -350,7 +348,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
               c,
               LucideIcons.utensils,
               loc?.nutritionTitle ?? 'Nutrition',
-              loc?.activityNutritionSub ?? 'Log food and see today\'s protein',
+              '',
               () => Navigator.of(c).push(MaterialPageRoute<void>(
                   builder: (_) => const NutritionScreen(page: true)))),
           const SizedBox(height: S.x3),
@@ -360,14 +358,14 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
               c,
               LucideIcons.timer,
               loc?.stopwatchTitle ?? 'Stopwatch',
-              loc?.stopwatchSub ?? 'Time laps, planks and rests',
+              '',
               () => Navigator.of(c).push(MaterialPageRoute<void>(
                   builder: (_) => const StopwatchScreen()))),
         ]),
       ),
       if (VitalsOnlyMode.instance.on)
         Section(
-          loc?.workoutTimeInZonesTitle ?? 'Time in zones',
+          loc?.workoutTimeInZonesTitle ?? 'Zones',
           Column(children: [
             _zonesCard(c, p, d),
             if (d.tonnage7.any((v) => v != null)) ...[
@@ -526,17 +524,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
       onTap: () => _openPicker(c, d),
       child: Row(children: [
         Expanded(
-          child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(loc?.workoutStartSessionLabel ?? 'START A SESSION',
-                    style: F.over.copyWith(color: p.ink3)),
-                const SizedBox(height: 2),
-                Text(
-                    '${allActivities.length} '
-                    '${loc?.workoutActivitiesNoun ?? 'activities'}',
-                    style: F.head.copyWith(color: p.ink)),
-              ]),
+          child: Text(loc?.workoutStartSessionLabel ?? 'Workout',
+              style: F.head.copyWith(color: p.ink)),
         ),
         const SizedBox(width: S.x3),
         Container(
@@ -585,7 +574,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
         (loc?.ecgAvgHr ?? 'Average heart rate', '${r.avgHr}', 'bpm',
             p.on(C.domMove)),
       if (r.hrr60 != null)
-        (loc?.wearableRowHrr ?? 'Heart-rate recovery', '${r.hrr60}', 'bpm',
+        (loc?.workoutOneMinuteDrop ?? '1-minute drop', '${r.hrr60}', 'bpm',
             p.on(C.green)),
     ];
     return [
@@ -644,7 +633,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
           child: ZoneRows(r.zoneMinutes,
               lowerBpm: r.zoneLowerBpm,
               tint: C.domMove,
-              title: loc?.workoutTimeInZonesTitle ?? 'Time in zones'),
+              title: loc?.workoutTimeInZonesTitle ?? 'Zones'),
         ),
       ],
     ];
@@ -789,19 +778,16 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
                   _weekdayLetter(c, DateTime(end.year, end.month, end.day - i)),
               ],
               footnote: (loc?.workoutTonnageFootnoteIntro ??
-                      'Reps × load over the sets you logged with a weight. ') +
+                      'Reps × weight. ') +
                   (d.tonnagePartial
                       ? (loc?.workoutTonnageFootnotePartial ??
-                          'Sets logged without one are not in it, so '
-                              'this is a floor rather than a total. ')
+                          'Sets without a weight are left out, so this is a minimum. ')
                       : '') +
                   (VitalsOnlyMode.instance.on
                       ? (loc?.workoutTonnageFootnoteOutroNoScores ??
-                          'Exact for what you typed and worthless across '
-                              'exercises.')
+                          'Not comparable across exercises.')
                       : (loc?.workoutTonnageFootnoteOutro ??
-                          'Exact for what you typed and worthless across exercises — '
-                              'kept out of strain and recovery for that reason.')),
+                          'Not comparable across exercises, and not part of strain or recovery.')),
               series: d.tonnage7,
               child: scrub(CustomPaint(
                 size: Size.infinite,
@@ -835,9 +821,9 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
     return InsightCard(
       loc?.workoutOverreachHeadline(
               ratio, o.nightsElevated, o.nightsConsidered) ??
-          'Your last 7 days of load are $ratio× your usual six weeks, and resting heart rate ran high on ${o.nightsElevated} of ${o.nightsConsidered} nights.',
+          '7-day load is $ratio× your usual six weeks. Resting heart rate ran high on ${o.nightsElevated} of ${o.nightsConsidered} nights.',
       loc?.workoutOverreachBody ??
-          'Two measurements pointing the same way. Illness, travel, altitude, alcohol or poor sleep can all cause this, and nothing here tells them apart.',
+          'Illness, travel, altitude, alcohol or poor sleep can cause this too. The band can’t tell which.',
       icon: LucideIcons.activity,
       color: C.orange,
     );
@@ -872,8 +858,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
           loc?.workoutZonesUnreadableTitle ??
               'Heart-rate zones could not be read',
           loc?.workoutZonesUnreadableBody ??
-              'Your heart-rate zone data failed to load. Nothing was deleted; this '
-                  'is a read that went wrong, not missing data.',
+              'Loading failed. Nothing was deleted.',
           icon: LucideIcons.triangleAlert,
           fix: loc?.homeTryAgain ?? 'Try again',
           onFix: () => _load(LoadCause.retry),
@@ -885,13 +870,9 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
         loc?.workoutNoZonesTitle ?? 'No zone minutes yet',
         noBounds
             ? (loc?.workoutNoZonesNeedAgeBody ??
-                'Heart-rate zones need your age, a maximum heart rate the band '
-                    'has measured, or zones you set yourself. Add your age in '
-                    'Profile, or set your own zones under "How these are set", to '
-                    'see minutes in each zone here.')
+                'Zones need your age, a measured maximum heart rate or your own zones. Add your age in Profile, or set zones under "How these are set".')
             : (loc?.workoutNoZonesBody ??
-                'Wear the band while you are awake and the minutes in each '
-                    'heart-rate zone show up here, one bar a day.'),
+                'Wear the band while you are awake.'),
         icon: LucideIcons.heartPulse,
       );
     }
@@ -948,13 +929,11 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
                         c, DateTime(end.year, end.month, end.day - i)),
                 ],
                 footnote: (loc?.workoutZonesByDayFootnote ??
-                        'Minutes awake in each heart-rate zone, zone 1 at the '
-                            'bottom of each bar. ') +
+                        'Minutes awake in each zone, zone 1 at the bottom. ') +
                     (recorded.length == 7
                         ? (loc?.workoutDailyLoadAllDays ?? 'Last seven days.')
                         : (loc?.workoutDailyLoadPartialDays(recorded.length) ??
-                            '${recorded.length} of the last seven days '
-                                'produced a figure.')),
+                            'Data on ${recorded.length} of the last seven days.')),
                 series: totals,
                 child: scrub(CustomPaint(
                   size: Size.infinite,
@@ -981,8 +960,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
       StatusCard(
         loc?.workoutZonesPartialTitle ?? 'Some days could not be read',
         loc?.workoutZonesPartialBody(failedDays) ??
-            'Zone data for $failedDays of the last seven days failed to load, '
-                'so the total leaves those days out. Nothing was deleted.',
+            '$failedDays of the last seven days failed to load and are not in the total. Nothing was deleted.',
         icon: LucideIcons.triangleAlert,
         fix: loc?.homeTryAgain ?? 'Try again',
         onFix: () => _load(LoadCause.retry),
@@ -1022,8 +1000,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
         loc?.workoutNoLoadTitle ?? 'No training load yet',
         d.loadNote ??
             (loc?.workoutNoLoadBody ??
-                'Fitness and fatigue are 42-day and 7-day averages. They need '
-                    'about two weeks of sessions.'),
+                'Needs about two weeks of sessions.'),
         icon: LucideIcons.trendingUp,
       );
     }
@@ -1084,13 +1061,12 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
                             c, DateTime(end.year, end.month, end.day - i)),
                     ],
                     footnote: (loc?.workoutDailyLoadFootnoteIntro ??
-                            'Heart points with no cap: minutes in each heart-rate zone, harder zones counting more. Strain reads the same heart rate on a 0–21 scale. ') +
+                            'Minutes in each zone, harder zones counting more. No cap, unlike strain’s 0–21. ') +
                         (days == 7
                             ? (loc?.workoutDailyLoadAllDays ??
                                 'Last seven days.')
                             : (loc?.workoutDailyLoadPartialDays(days) ??
-                                '$days of the last '
-                                    'seven days produced a figure.')),
+                                'Data on $days of the last seven days.')),
                     series: d.trimp7,
                     child: scrub(CustomPaint(
                       size: Size.infinite,
@@ -1278,12 +1254,9 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
     return [
       StatusCard(
         loc?.workoutSuggestionsTitle(n) ??
-            (n == 1
-                ? '$n effort we spotted but did not log'
-                : '$n efforts we spotted but did not log'),
+            '$n ${n == 1 ? 'effort' : 'efforts'} not logged',
         loc?.workoutSuggestionsBody ??
-            'The band saw sustained work and nothing was started for it. Nothing '
-                'is logged until you say so.',
+            'Nothing is logged until you say so.',
         fix: loc?.workoutReviewFix(n) ?? 'Review ${n == 1 ? 'it' : 'them'}',
         icon: LucideIcons.radar,
         onFix: () =>
@@ -1300,11 +1273,9 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
       loc?.workoutLogPastTitle ?? 'Did something the band missed?',
       VitalsOnlyMode.instance.on
           ? (loc?.workoutLogPastBodyNoScores ??
-              'Enter the times yourself and it is measured from the heart '
-                  'rate recorded across them, like any other session.')
+              'Enter the times. It is measured from the heart rate recorded then.')
           : (loc?.workoutLogPastBody ??
-              'Enter the times yourself and it is scored from the heart rate '
-                  'recorded across them, like any other session.'),
+              'Enter the times. It is scored from the heart rate recorded then.'),
       fix: loc?.workoutLogPastFix ?? 'Log a past workout',
       icon: LucideIcons.calendarPlus,
       onFix: () => _push(c, const LogWorkout()),
@@ -1323,7 +1294,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
           LucideIcons.dumbbell,
           loc?.strengthProgressTitle ?? 'Strength progress',
           loc?.strengthProgressSub ??
-              'History, volume and records for each exercise',
+              'History and records by exercise',
           () => _push(c, const StrengthProgressScreen())),
     ];
   }
@@ -1336,7 +1307,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
         ..._suggestionCards(c, d),
         StatusCard(
           loc?.workoutNoSessionsTitle ?? 'No sessions recorded yet',
-          loc?.workoutNoSessionsBody ?? 'Sessions appear here once you start one.',
+          '',
           fix: loc?.workoutStartWorkoutFix ?? 'Start a workout',
           onFix: () => _openPicker(c, d),
           icon: LucideIcons.dumbbell,
@@ -1386,9 +1357,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
         const SizedBox(height: S.x3),
         Text(
           loc?.workoutImportedThisWeekNote(importedThisWeek, storeName) ??
-              '$importedThisWeek of this week’s sessions came from $storeName. '
-                  'They count here, but not in weekly load: they arrived '
-                  'without heart rate.',
+              '$importedThisWeek of this week’s sessions came from $storeName without heart rate, so they are not in weekly load.',
           style: F.cap.copyWith(color: p.ink3, height: 1.5),
         ),
       ],
@@ -1673,9 +1642,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
             const SizedBox(height: S.x3),
             Text(
               loc?.workoutMorningAfterBody ??
-                  'Your own history, not a rule about the activity — these '
-                      'mornings also had whatever evening came with them. Nothing '
-                      'here is a reason to skip a session.',
+                  'Your own history, not a rule. The evening before matters too.',
               style: F.cap.copyWith(color: p.ink3, height: 1.5),
             ),
           ]),
@@ -1883,7 +1850,7 @@ class _HistoryRow extends StatelessWidget {
           const SizedBox(height: S.x4),
           ZoneRows(w.zoneMinutes,
               compact: true,
-              title: loc?.workoutTimeInZonesTitle ?? 'Time in zones'),
+              title: loc?.workoutTimeInZonesTitle ?? 'Zones'),
         ],
           const SizedBox(height: S.x4),
         for (var i = 0; i < stats.length; i++) ...[

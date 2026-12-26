@@ -310,7 +310,7 @@ void main() {
       await WidgetService.push(TodayData.fromJson(today), baselines: base(20));
       expect(written['ring_rhr_state'], 0);
       expect(written['ring_rhr_value'], '54 bpm');
-      expect(written['ring_rhr_sub'], 'Normal for you');
+      expect(written['ring_rhr_sub'], 'Usual');
       expect(written['ring_hrv_value'], '40 ms');
       expect(written['ring_hrv_sub'], 'Below usual');
       // Home's gauges: resting HR one-sided, HRV two-sided; z is today's
@@ -677,9 +677,9 @@ void main() {
       expect(written['rhr'], -1);
       expect(written['ring_recovery_value'], 'Not scored');
       expect(written['ring_recovery_why'],
-          'Nothing from last night has reached the app yet.');
+          'No data from last night yet.');
       expect(written['overnight_why'],
-          'Nothing from last night has reached the app yet.');
+          'No data from last night yet.');
     });
 
     test('a night still being worked out is a different sentence — it resolves '

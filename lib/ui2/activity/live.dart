@@ -923,7 +923,7 @@ class LiveShellState extends State<LiveShell> {
               padding: const EdgeInsets.fromLTRB(S.x5, 0, S.x5, S.x4),
               child: Text(
                   l?.activityLiveDoubleTapFinish ??
-                      'Or double-tap your band to finish',
+                      'Or double tap strap',
                   textAlign: TextAlign.center,
                   style: F.cap.copyWith(color: p.ink2)),
             ),
@@ -1082,15 +1082,13 @@ class LiveHeart extends StatelessWidget {
           ? StatusCard(
               l?.activityLiveNoHrYetTitle ?? 'No heart rate yet',
               l?.activityLiveNoHrYetBody ??
-                  'The band is connected but has not reported a beat, so it '
-                      'needs to be snug, a finger-width above the wrist bone.',
+                  'Wear the band snug, a finger-width above the wrist bone.',
               icon: LucideIcons.heartPulse,
             )
           : StatusCard(
               l?.activityLiveNoHrTitle ?? 'No heart rate',
               l?.activityLiveNoHrBody ??
-                  'The band is not connected, so nothing is arriving for '
-                      'this session.',
+                  'The band is not connected.',
               icon: LucideIcons.heartPulse,
             );
       // The latched note outlives a gap in the heart rate, in the same slot
@@ -1116,7 +1114,7 @@ class LiveHeart extends StatelessWidget {
           child: ZoneRows(feed.zoneMinutes,
               lowerBpm: feed.zoneLowerBpm,
               tint: C.domMove,
-              title: l?.activityLiveTimeInZonesTitle ?? 'Time in zones'),
+              title: l?.activityLiveTimeInZonesTitle ?? 'Zones'),
         ),
       ],
     ]);
@@ -1224,8 +1222,7 @@ class _WarmupNoteState extends State<_WarmupNote> {
           const SizedBox(height: S.x2),
           Text(
               l?.activityLiveWarmupBody ??
-                  'You went from rest to a hard zone within minutes. '
-                      'Ease off for a bit and let your heart rate settle.',
+                  'Ease off for a bit and let it settle.',
               style: F.cap.copyWith(color: p.ink3, height: 1.5)),
         ],
       ]),
@@ -1256,8 +1253,7 @@ Widget? _routeIssueCard(
     GpsPermissionStatus.serviceOff => StatusCard(
         l?.activityLiveNoRouteOffTitle ?? 'No route: location is off',
         l?.activityLiveNoRouteOffBody ??
-            'Location services are off on this phone, so no fixes are '
-                'arriving.',
+            'Location services are off on this phone.',
         fix: l?.activityLiveTurnOnLocation ?? 'Turn on location',
         onFix: onFix,
         icon: LucideIcons.mapPin,
@@ -1266,8 +1262,7 @@ Widget? _routeIssueCard(
         l?.activityLiveNoRouteNotAllowedTitle ??
             'No route: location not allowed',
         l?.activityLiveDeniedForeverBody ??
-            'Location is denied for this app, which only Settings can '
-                'change.',
+            'Only Settings can change this.',
         fix: l?.activityLiveOpenSettings ?? 'Open Settings',
         onFix: onFix,
         icon: LucideIcons.mapPin,
@@ -1334,7 +1329,7 @@ List<Widget> _liveTiles(BuildContext c, P p, LiveFeed f, LiveSplitView sp) {
       : UnitsController.formatPace(sp.paceSecPerUnit!);
   final items = [
     if (avg != null)
-      ('$avg', l?.activityLiveAvgHrLabel ?? 'avg bpm since start'),
+      ('$avg', l?.activityLiveAvgHrLabel ?? 'avg bpm'),
     if (pace != null)
       (
         pace,
@@ -1637,11 +1632,10 @@ class LiveMeasured extends StatelessWidget {
               height: showMap || (liveMapOn && f.gpsActive) ? 240 : 150,
               footnote: f.distanceKm == null
                   ? (l?.activityLiveRouteFootnoteNoDistance ??
-                      'Start pinned; distance appears once the fixes settle.')
+                      'Distance appears once GPS settles.')
                   : (l?.activityLiveRouteFootnoteWithDistance(
                           _distanceText(ctx, f.distanceKm!)) ??
-                      '${_distanceText(ctx, f.distanceKm!)} from the fixes '
-                          'recorded so far.'),
+                      '${_distanceText(ctx, f.distanceKm!)} so far.'),
               child: RepaintBoundary(child: ClipRRect(
                 borderRadius: R.rLg,
                 child: Container(
@@ -2869,8 +2863,7 @@ class _LiveSwimState extends State<LiveSwim> {
                 const SizedBox(height: S.x3),
                 Text(
                     l?.activityLiveLapsFootnote(clock(fastest)) ??
-                        'Fastest ${clock(fastest)} · bar length is speed '
-                            'against it.',
+                        'Fastest ${clock(fastest)}, in bold.',
                     style: F.cap.copyWith(color: p.ink3)),
               ],
             ]);

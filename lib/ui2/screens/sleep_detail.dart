@@ -859,14 +859,13 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
               : (l?.sleepDetailNoNightTitle ?? 'No night to show'),
           rejected
               ? (l?.sleepDetailRejectedBody ??
-                  'You told us this stretch was not sleep, so nothing is '
-                      'scored for it.')
+                  'Nothing is scored for it.')
               : (_userWindowEmpty(d.night, l) ??
                   _autoNightUnrecorded(d.night, l) ??
                   l?.sleepDetailNoNightBody ??
                   'No stretch of band recordings long enough to score.'),
           fix: rejected ? '' : (l?.sleepDetailNoNightFix ??
-              'Wear your device overnight and sync in the morning'),
+              'Wear your device overnight, then sync'),
           icon: rejected ? LucideIcons.undo2 : LucideIcons.moon,
         ),
         // Undo goes back to automatic, which needs the whole night window.
@@ -1005,14 +1004,14 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
         if (_bedtimes(c, p, history) case final nights?)
           Section(
               l?.sleepBedtimeTitle(history.windows.length) ??
-                  'Your last ${history.windows.length} nights',
+                  'Last ${history.windows.length} nights',
               nights),
 
       // ── 4 · AGAINST THE USER'S OWN NIGHTS ──
       if (history == null || usual != null)
-        Section(l?.sleepDetailVersusUsualSection ?? 'Against your usual',
+        Section(l?.sleepDetailVersusUsualSection ?? 'Vs your usual',
           Slow(section: SleepSection.history, memoryId: 'sleep-history',
-            label: l?.sleepDetailVersusUsualSection ?? 'Against your usual',
+            label: l?.sleepDetailVersusUsualSection ?? 'Vs your usual',
             // Pending: the card's own shape (nothing read), masked by the Slow,
             // not a blank box. A failed read keeps its dash.
             child: usual ?? (Shown.failed(c, SleepSection.history)
@@ -1154,9 +1153,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
             if (watched != null)
               (l?.sleepDetailWatched ?? 'WATCHED', hm(watched), C.sky),
             if (waiting || eff != null)
-              (watched == null
-                  ? (l?.sleepDetailAsleepOfThat ?? 'ASLEEP OF THAT')
-                  : (l?.sleepDetailAsleep ?? 'ASLEEP'),
+              (l?.sleepDetailAsleep ?? 'ASLEEP',
                   eff == null ? Figure.absent : _pct(eff * 100), C.green,
                   ),
             // Beside the watched figure there is no room for a fourth.
@@ -1169,9 +1166,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
           const SizedBox(height: S.x3),
           _values(Figure(
             l?.sleepDetailWatchedExplain(hm(watched), hm(inBed!)) ??
-                'We watched ${hm(watched)} of your ${hm(inBed!)} in bed; the rest '
-                    'is not a measurement. Asleep, and the stage shares below, are out '
-                    'of the time we watched.',
+                'Watched ${hm(watched)} of ${hm(inBed!)} in bed. Asleep and stage shares count only the time watched.',
             style: F.over.copyWith(color: p.ink3, height: 1.5),
           ),
             ),
@@ -1240,14 +1235,14 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
             Expanded(
               child: Text(
                 mine
-                    ? (l?.sleepDetailWindowMine ?? 'You set this window')
+                    ? (l?.sleepDetailWindowMine ?? 'You set these times')
                     : fallback
                         ? (l?.sleepDetailWindowFallback ??
-                            'This window was inferred from heart rate')
+                            'Times estimated from heart rate')
                         : vendor
                         ? (l?.sleepDetailStagedByRing ?? 'Staged by your device')
                         : (l?.sleepDetailWindowAuto ??
-                            'This window was staged from the signals'),
+                            'Times found automatically'),
                 style: F.body.copyWith(color: p.ink),
               ),
             ),
@@ -1257,8 +1252,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
             const SizedBox(height: S.x2),
             Text(
               l?.sleepDetailWindowFallbackBody ??
-                  'Staging could not find the edges, so the times are a best '
-                      'guess.',
+                  'A best guess: the start and end were not clear.',
               style: F.cap.copyWith(color: p.ink3),
             ),
           ],
@@ -1273,8 +1267,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
             const SizedBox(height: S.x2),
             Text(
               l?.sleepDetailWindowSol(_solBand(c, d.solMin!)) ??
-                  'From the start of your window to asleep: '
-                      '${_solBand(c, d.solMin!)}.',
+                  'Time to fall asleep: ${_solBand(c, d.solMin!)}.',
               style: F.cap.copyWith(color: p.ink3),
             ),
           ],
@@ -1292,7 +1285,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
             if (fallback && _model.confirmable)
               TextButton(
                 onPressed: locked ? null : () => _confirmWindow(day),
-                child: Text(l?.sleepDetailConfirmTimes ?? 'These times are right',
+                child: Text(l?.sleepDetailConfirmTimes ?? 'Looks right',
                       ),
               ),
             TextButton(
@@ -1358,24 +1351,21 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
   /// re-analysed, so it isn't offered a fix that can't land.
   Widget _uncorrectableNote(BuildContext c, AppLocalizations? l) => Text(
         l?.sleepDetailCorrectionUnavailable ??
-            'This night\u2019s detailed recordings are no longer on the phone, '
-                'so its sleep can\u2019t be corrected now.',
+            'Can’t be corrected: this night’s recordings are no longer on the phone.',
         style: F.cap.copyWith(color: P.of(c).ink3),
       );
 
   /// An uncorrectable night whose recordings were never here to prune.
   Widget _noRecordingsNote(BuildContext c, AppLocalizations? l) => Text(
         l?.sleepDetailCorrectionNoRecordings ??
-            'This night has no detailed recordings on the phone, so its sleep '
-                'can\u2019t be corrected.',
+            'Can’t be corrected: no recordings of this night on the phone.',
         style: F.cap.copyWith(color: P.of(c).ink3),
       );
 
   /// On the oldest kept night: says why only some corrections are offered.
   Widget _eveningPrunedNote(BuildContext c, AppLocalizations? l) => Text(
         l?.sleepDetailCorrectionEveningPruned ??
-            'The evening before this night is no longer on the phone, so only '
-                'a bedtime after midnight, or Not sleep, can be applied.',
+            'The evening before is no longer on the phone. Only a bedtime after midnight, or Not sleep, can be applied.',
         style: F.cap.copyWith(color: P.of(c).ink3),
       );
 
@@ -1537,12 +1527,9 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       // wrong.
       failed = e.eveningPruned
           ? (l?.sleepDetailCorrectionEveningPruned ??
-              'The evening before this night is no longer on the phone, so '
-                  'only a bedtime after midnight, or Not sleep, can be '
-                  'applied.')
+              'The evening before is no longer on the phone. Only a bedtime after midnight, or Not sleep, can be applied.')
           : (l?.sleepDetailCorrectionUnavailable ??
-              'This night\u2019s detailed recordings are no longer on the '
-                  'phone, so its sleep can\u2019t be corrected now.');
+              'Can’t be corrected: this night’s recordings are no longer on the phone.');
     } catch (e) {
       debugPrint('sleep detail: override failed: $e');
       failed = l?.sleepDetailCorrectionNotSaved ??
@@ -1594,10 +1581,10 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
             empty ??
             (waiting
                 ? l?.sleepDetailWindowWaitingSync ??
-                    'If your band has this night stored, it scores after the next sync.'
+                    'Scores after the next sync, if your band stored this night.'
                 : null) ??
             l?.sleepDetailReanalyseFailed ??
-            'The night wasn’t re-analysed; another run was busy or it failed. Your times are saved: open Analytics and tap Re-analyze everything.';
+            'Your times are saved, but the night wasn’t re-analysed. Open Analytics and tap Re-analyze everything.';
       });
     }
     return failed == null;
@@ -1616,12 +1603,9 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     }
     return n['absence_reason'] != null
         ? (l?.sleepDetailWindowUnrecorded ??
-            'Your times are saved, but the band wasn\u2019t recording for most '
-                'of those hours (off your wrist or charging), so there\u2019s '
-                'no night to score.')
+            'Your times are saved, but the band recorded too little of those hours to score a night.')
         : (l?.sleepDetailWindowNoSleep ??
-            'Your times are saved, but the band\u2019s recordings for those '
-                'hours show no sleep to score.');
+            'Your times are saved, but the recordings show no sleep to score.');
   }
 
   /// Why an automatic night has nothing to show, when the derive knows: the
@@ -1640,9 +1624,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       return null;
     }
     return l?.sleepDetailNightUnrecorded ??
-        'Your heart rate shows a night\u2019s sleep, but the band recorded '
-            'too little movement data for most of it, so there\u2019s no '
-            'night to score.';
+        'Heart rate shows sleep, but too little movement data was recorded to score it.';
   }
 
   /// Where the drawn window came from: 'auto', 'auto_fallback', 'manual' or
@@ -1724,14 +1706,14 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
           cycles > 0
               ? (mean == null
                   ? (l?.sleepDetailTapDragCycles(cycles) ??
-                      'Tap or drag the chart for any moment. $cycles '
+                      'Drag for detail. $cycles '
                           '${cycles == 1 ? 'cycle' : 'cycles'}.')
                   : (l?.sleepDetailTapDragCyclesAvg(cycles, hm(mean)) ??
-                      'Tap or drag the chart for any moment. $cycles '
+                      'Drag for detail. $cycles '
                           '${cycles == 1 ? 'cycle' : 'cycles'}, ${hm(mean)} '
-                          'on average.'))
+                          'average.'))
               : (l?.sleepDetailTapDragNone ??
-                  'Tap or drag the chart for any moment of the night.'),
+                  'Drag for detail.'),
           style: F.over.copyWith(color: p.ink3, height: 1.5),
         ),
           ),
@@ -1831,8 +1813,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
         const SizedBox(height: S.x3),
         Text(
             l?.sleepBedtimeSummary(clock(mid), hits, have.length) ??
-                'You fell asleep within 30 minutes of ${clock(mid)} on '
-                    '$hits of ${have.length} nights.',
+                'Asleep within 30 min of ${clock(mid)} on $hits of ${have.length}',
             style: F.body.copyWith(color: p.ink)),
       ]),
     );
@@ -1905,14 +1886,13 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       if (w != null)
         w == 0
             ? (l?.sleepDetailNoWakeups ??
-                'No wake-ups of 5 minutes or more; shorter ones are invisible to '
-                    'a wrist.')
+                'No wake-ups of 5+ minutes. Shorter ones go unseen.')
             : (l?.sleepDetailAtLeastWakeups(w) ??
-                'At least $w wake-up${w == 1 ? '' : 's'} of 5 minutes or more; '
-                    'shorter ones are invisible to a wrist.'),
+                'At least $w wake-up${w == 1 ? '' : 's'} of 5+ minutes. '
+                    'Shorter ones go unseen.'),
       if (longest != null)
         l?.sleepDetailLongestStretch(hm(longest)) ??
-            'Longest unbroken stretch ${hm(longest)}.',
+            'Longest stretch ${hm(longest)}.',
     ];
     return parts.isEmpty ? null : parts.join(' ');
   }
@@ -2467,7 +2447,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
         // rather than one published figure applied to every night.
         Text(
             l?.sleepDetailStageRangeExplain ??
-                'Each stage is a range, narrower the better we saw the night. Deep is the widest; awake is one figure. Nerd stats has exact counts.',
+                'Stages are estimates, shown as ranges. Nerd stats has exact counts.',
             style: F.over.copyWith(color: p.ink3, height: 1.5),
           ),
       ],
@@ -2495,17 +2475,13 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     final tst = (n['duration_min'] as num?)?.toDouble();
     if (tst != null) {
       rows.add(_Compare(
-        // No-scores mode measures the night against your usual, not a need.
-        label: VitalsOnlyMode.instance.on
-            ? (l?.sleepDetailAskUsualDuration ??
-                'Did you get your usual sleep duration?')
-            : (l?.sleepDetailAskEnough ?? 'Did you sleep enough?'),
+        label: l?.healthTimeAsleep ?? 'Time asleep',
         value: hm(tst),
         tonight: tst,
         history: d.tstHistory,
         color: C.indigo,
-        low: l?.sleepDetailShorterThanUsual ?? 'shorter than usual',
-        high: l?.sleepDetailLongerThanUsual ?? 'longer than usual',
+        low: l?.sleepDetailShorterThanUsual ?? 'shorter',
+        high: l?.sleepDetailLongerThanUsual ?? 'longer',
         fmt: (v) => hm(v),
         dfmt: (v) => hm(v),
       ),
@@ -2524,13 +2500,13 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       // The device's own count: no estimator interval to blur it by.
       final deep = (n['deep_min'] as num).toDouble();
       rows.add(_Compare(
-          label: l?.sleepDetailAskDeep ?? 'Did you get your usual deep sleep?',
+          label: l?.sleepDetailStageDeep ?? 'Deep sleep',
         value: hm(deep),
         tonight: deep,
         history: d.deepHistory,
         color: C.blue,
-        low: l?.sleepDetailLessThanUsual ?? 'less than usual',
-        high: l?.sleepDetailMoreThanUsual ?? 'more than usual',
+        low: l?.sleepDetailLessThanUsual ?? 'less',
+        high: l?.sleepDetailMoreThanUsual ?? 'more',
         fmt: (v) => hm(v),
         dfmt: (v) => hm(v),
       ),
@@ -2538,14 +2514,14 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     } else if (deepRange != null) {
       final deep = deepRange.pointSec / 60;
       rows.add(_Compare(
-        label: l?.sleepDetailAskDeep ?? 'Did you get your usual deep sleep?',
+        label: l?.sleepDetailStageDeep ?? 'Deep sleep',
         value: _rangeText(deepRange),
         tonight: deep,
         blur: (deepRange.hiSec - deepRange.loSec) / 120,
         history: d.deepHistory,
         color: C.blue,
-        low: l?.sleepDetailLessThanUsual ?? 'less than usual',
-        high: l?.sleepDetailMoreThanUsual ?? 'more than usual',
+        low: l?.sleepDetailLessThanUsual ?? 'less',
+        high: l?.sleepDetailMoreThanUsual ?? 'more',
         fmt: (v) => hm(v),
         dfmt: (v) => hm(v),
       ),
@@ -2556,13 +2532,13 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
     if (eff != null) {
       rows.add(_Compare(
         label: l?.sleepDetailAskSleptThrough ??
-            'Did you sleep through your time in bed?',
+            'Asleep in bed',
         value: _pct(eff * 100),
         tonight: eff * 100,
         history: d.effHistory,
         color: C.green,
-        low: l?.sleepDetailLowerThanUsual ?? 'lower than usual',
-        high: l?.sleepDetailHigherThanUsual ?? 'higher than usual',
+        low: l?.sleepDetailLowerThanUsual ?? 'lower',
+        high: l?.sleepDetailHigherThanUsual ?? 'higher',
         fmt: _pct,
         dfmt: (v) => sleepEfficiencyDelta(l, v),
       ),
@@ -2579,13 +2555,13 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       final rel = [for (final o in d.onsetHistory) _relMinutes(o, onset)];
       rows.add(_Compare(
         label: l?.sleepDetailAskOnTime ??
-            'Did you fall asleep at your usual time?',
+            'Fell asleep',
         value: clockOfTs(onset),
         tonight: 0,
         history: rel,
         color: C.purple,
-        low: l?.sleepDetailEarlierThanUsual ?? 'earlier than usual',
-        high: l?.sleepDetailLaterThanUsual ?? 'later than usual',
+        low: l?.sleepDetailEarlierThanUsual ?? 'earlier',
+        high: l?.sleepDetailLaterThanUsual ?? 'later',
         fmt: (v) => clockOfTs(onset + (v * 60).round()),
         dfmt: (v) => hm(v),
       ),
@@ -2626,7 +2602,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       const SizedBox(height: S.x2),
       Text(
           l?.sleepDetailBarExplain ??
-              'The bar is the middle half of your own nights.',
+              'Bar: the middle half of your nights.',
           style: F.over.copyWith(color: p.ink3, height: 1.5),
         ),
     ],
@@ -2673,8 +2649,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
         items.add(InsightCard(
             lowLabel,
             l?.sleepDetailLessThanAny(noun, fmt(v), hist.length, fmt(lo)) ??
-                '$noun ${fmt(v)} — less than any of your last ${hist.length} '
-                    'nights, the lowest of which was ${fmt(lo)}.',
+                '$noun ${fmt(v)}. The lowest of your last ${hist.length} nights was ${fmt(lo)}.',
             icon: LucideIcons.trendingDown,
             color: C.orange,
           ),
@@ -2683,8 +2658,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
         items.add(InsightCard(
             highLabel,
             l?.sleepDetailMoreThanAny(noun, fmt(v), hist.length, fmt(hi)) ??
-                '$noun ${fmt(v)} — more than any of your last ${hist.length} '
-                    'nights, the highest of which was ${fmt(hi)}.',
+                '$noun ${fmt(v)}. The highest of your last ${hist.length} nights was ${fmt(hi)}.',
             icon: LucideIcons.trendingUp,
             color: C.green,
           ),
@@ -2735,7 +2709,7 @@ class _SleepDetailState extends State<SleepDetail> with RevisionReload {
       items.add(InsightCard(
         l?.sleepDetailSleepingHrHighTitle ?? 'Sleeping heart rate ran high',
         l?.sleepDetailSleepingHrHighBody(displayFixed(vsBase, 1)) ??
-            '${displayFixed(vsBase, 1)} bpm above your usual. Common after alcohol, a late meal, a hard session or an infection starting. A measurement, not a diagnosis.',
+            '${displayFixed(vsBase, 1)} bpm above your usual. Common after alcohol, a late meal, hard training or an infection starting. Not a diagnosis.',
         icon: LucideIcons.heartPulse,
         color: C.red,
       ),
@@ -3148,7 +3122,7 @@ class _Compare extends StatelessWidget {
         const SizedBox(height: S.x1),
         Figure(
             l?.sleepDetailNoPersonalRangeYet(history.length, _minNights) ??
-                'No personal range yet — ${history.length} of $_minNights nights.',
+                'Learning your usual: ${history.length} of $_minNights nights.',
             style: F.over.copyWith(color: p.ink3),
           ),
       ],
@@ -3166,8 +3140,8 @@ class _Compare extends StatelessWidget {
                 // this night is not far enough from usual for us to tell —
                 // a different statement, and the honest one.
                 ? (l?.sleepDetailNotFarEnoughToCall ??
-                    'Not far enough from usual to call')
-                : (l?.sleepDetailTypicalForYou ?? 'Typical for you');
+                    'Too close to usual to call')
+                : (l?.sleepDetailTypicalForYou ?? 'Typical');
 
     final lo = math.min(tonight, history.reduce(math.min));
     final hi = math.max(tonight, history.reduce(math.max));
@@ -3188,8 +3162,7 @@ class _Compare extends StatelessWidget {
           l?.sleepDetailVerdictSummary(
                   verdict, fmt(band.lo), fmt(band.hi), band.n,
                 ) ??
-              '$verdict · usual ${fmt(band.lo)}–${fmt(band.hi)} over ${band.n} '
-                  'nights',
+              '$verdict · usual ${fmt(band.lo)}–${fmt(band.hi)}, ${band.n} nights',
           style: F.over.copyWith(color: p.ink3, height: 1.5),
         ),
     ],

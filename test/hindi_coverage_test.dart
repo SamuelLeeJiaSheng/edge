@@ -45,8 +45,8 @@ void main() {
   });
 
   test('counts agree with their noun', () {
-    expect(hi.homeFirstWeekSoFar(1), 'अब तक 1 दिन रिकॉर्ड हुआ');
-    expect(hi.homeFirstWeekSoFar(3), 'अब तक 3 दिन रिकॉर्ड हुए');
+    expect(hi.homeFirstWeekSoFar(1), 'अब तक 1 दिन');
+    expect(hi.homeFirstWeekSoFar(3), 'अब तक 3 दिन');
     expect(hi.homeRecoveryStartsIn(1), 'रिकवरी 1 रात में शुरू होगी');
     expect(hi.devicesSensorLimit(2), contains('2 सेंसर'));
   });

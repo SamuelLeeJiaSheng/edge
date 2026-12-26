@@ -15,6 +15,8 @@
 // product decision): answer/reject call (Android ANSWER_PHONE_CALLS; impossible on
 // iOS), workout lap.
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/widgets.dart' show BuildContext;
 
 import '../l10n/app_localizations.dart';
@@ -79,7 +81,7 @@ extension DeviceActionX on DeviceAction {
   String get label {
     switch (this) {
       case DeviceAction.none:
-        return 'Do nothing';
+        return 'Nothing';
       case DeviceAction.mediaPlayPause:
         return 'Play / pause music';
       case DeviceAction.mediaNext:
@@ -99,7 +101,7 @@ extension DeviceActionX on DeviceAction {
       case DeviceAction.markMoment:
         return 'Mark a moment';
       case DeviceAction.workoutToggle:
-        return 'Start / stop workout';
+        return 'Start or stop workout';
       case DeviceAction.logWater:
         return 'Log water';
       case DeviceAction.broadcastToTasker:
@@ -107,39 +109,17 @@ extension DeviceActionX on DeviceAction {
     }
   }
 
-  /// One-line description shown under the label.
-  String get blurb {
-    switch (this) {
-      case DeviceAction.none:
-        return 'Double-tap does nothing.';
-      case DeviceAction.mediaPlayPause:
-        return 'Toggle whatever is playing.';
-      case DeviceAction.mediaNext:
-        return 'Skip to the next track.';
-      case DeviceAction.mediaPrev:
-        return 'Go back a track.';
-      case DeviceAction.volumeUp:
-        return 'Raise media volume a step.';
-      case DeviceAction.volumeDown:
-        return 'Lower media volume a step.';
-      case DeviceAction.ringPhone:
-        return 'Play a loud sound so you can find your phone.';
-      case DeviceAction.torch:
-        return "Toggle your phone's flashlight.";
-      case DeviceAction.ask:
-        return 'Talk to your AI app through your earphones. During a workout it '
-            'finishes the workout instead.';
-      case DeviceAction.markMoment:
-        return 'Tag the current moment in your journal.';
-      case DeviceAction.workoutToggle:
-        return 'Begin or end a workout from your wrist.';
-      case DeviceAction.logWater:
-        return 'Add a glass to today\'s water, same step as the + on the '
-            'nutrition screen.';
-      case DeviceAction.broadcastToTasker:
-        return 'Fire a broadcast intent so Tasker can trigger any automation.';
-    }
-  }
+  /// One-line description shown under the label, empty where the label says it.
+  String get blurb => switch (this) {
+        // Android rings on the ringtone stream, which silent mode mutes.
+        DeviceAction.ringPhone
+            when defaultTargetPlatform == TargetPlatform.iOS =>
+          'Even on silent',
+        DeviceAction.ask => 'Talk to your AI app',
+        DeviceAction.logWater => 'Adds one glass',
+        DeviceAction.broadcastToTasker => 'Lets Tasker run an automation',
+        _ => '',
+      };
 
   /// Localized [label], falling back to the English string above when there is
   /// no [AppLocalizations] in scope (e.g. a widget test with no delegate
@@ -180,34 +160,17 @@ extension DeviceActionX on DeviceAction {
   /// Localized [blurb] — see [localizedLabel].
   String localizedBlurb(BuildContext c) {
     final l = AppLocalizations.of(c);
-    switch (this) {
-      case DeviceAction.none:
-        return l?.deviceActionNoneBlurb ?? blurb;
-      case DeviceAction.mediaPlayPause:
-        return l?.deviceActionMediaPlayPauseBlurb ?? blurb;
-      case DeviceAction.mediaNext:
-        return l?.deviceActionMediaNextBlurb ?? blurb;
-      case DeviceAction.mediaPrev:
-        return l?.deviceActionMediaPrevBlurb ?? blurb;
-      case DeviceAction.volumeUp:
-        return l?.deviceActionVolumeUpBlurb ?? blurb;
-      case DeviceAction.volumeDown:
-        return l?.deviceActionVolumeDownBlurb ?? blurb;
-      case DeviceAction.ringPhone:
-        return l?.deviceActionRingPhoneBlurb ?? blurb;
-      case DeviceAction.torch:
-        return l?.deviceActionTorchBlurb ?? blurb;
-      case DeviceAction.ask:
-        return l?.deviceActionAskBlurb ?? blurb;
-      case DeviceAction.markMoment:
-        return l?.deviceActionMarkMomentBlurb ?? blurb;
-      case DeviceAction.workoutToggle:
-        return l?.deviceActionWorkoutToggleBlurb ?? blurb;
-      case DeviceAction.logWater:
-        return l?.deviceActionLogWaterBlurb ?? blurb;
-      case DeviceAction.broadcastToTasker:
-        return l?.deviceActionBroadcastToTaskerBlurb ?? blurb;
-    }
+    return switch (this) {
+          DeviceAction.ringPhone
+              when defaultTargetPlatform == TargetPlatform.iOS =>
+            l?.deviceActionRingPhoneBlurb,
+          DeviceAction.ask => l?.deviceActionAskBlurb,
+          DeviceAction.logWater => l?.deviceActionLogWaterBlurb,
+          DeviceAction.broadcastToTasker =>
+            l?.deviceActionBroadcastToTaskerBlurb,
+          _ => null,
+        } ??
+        blurb;
   }
 
   /// In-app actions act on our own app/backend (handled in Dart, no native call,

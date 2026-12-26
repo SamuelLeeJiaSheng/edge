@@ -186,7 +186,7 @@ Widget? noBandCard(BuildContext c, AppLocalizations? l) {
   return StatusCard(
     l?.devicesNoBandPaired ?? 'No band is paired',
     l?.pairingSkipNote ??
-        'The app opens without a band. Nothing is measured until one is paired.',
+        'Nothing is measured until a band is paired.',
     fix: l?.devicesPairABand ?? 'Pair a band',
     icon: LucideIcons.watch,
     onFix: () => goto(c, const RePair()),
@@ -592,7 +592,7 @@ String? staleOvernightNote(Map<String, dynamic> today, [AppLocalizations? l]) {
   return (st is Map ? st['overnight_state']?.toString() : null) == 'building'
       ? l?.homeOvernightBuilding ?? 'Last night is still being worked out.'
       : l?.homeOvernightNothingYet ??
-          'Nothing from last night has reached the app yet.';
+          'No data from last night yet.';
 }
 
 /// An overnight envelope, REFUSED when the night behind it is not today's.
@@ -806,10 +806,10 @@ StatusCard? staleInsightsCard(
           'Updating after the latest app update.',
       'stale' => built == null || built.isEmpty
           ? (l?.homeInsightsStaleOverWeek ??
-              'Your trends were last updated over a week ago. Sync your device to bring them up to date.')
+              'Last updated over a week ago.')
           : (l?.homeInsightsStaleOnDay(prettyDay(built, l)) ??
-              'Your trends were last updated on ${prettyDay(built, l)}. Sync your device to bring them up to date.'),
-      _ => l?.homeInsightsNoVersionStamp ?? 'Your trends are being updated. This takes a minute after a sync.',
+              'Last updated ${prettyDay(built, l)}.'),
+      _ => l?.homeInsightsNoVersionStamp ?? 'Takes a minute after a sync.',
     },
     fix: onSync == null ? '' : (l?.homeSyncBand ?? 'Sync your device'),
     icon: LucideIcons.refreshCw,
@@ -992,6 +992,15 @@ String prettyDay(String? dayId, [AppLocalizations? l]) {
     l?.localeName ?? LocaleController.displayLanguageCode,
     weekday: true,
   );
+}
+
+/// 'YYYY-MM-DD' → "Fri 25 Dec", for the line under Today's greeting.
+String _shortDay(String? dayId, AppLocalizations? l) {
+  final d = dayId == null ? null : DateTime.tryParse(dayId);
+  return d == null
+      ? ''
+      : localizedDate(d, l?.localeName ?? LocaleController.displayLanguageCode,
+          pattern: 'EEE d MMM');
 }
 
 /// The readiness band. `readiness_glassbox` carries no label of its own, so the
@@ -1404,7 +1413,7 @@ String _strainWhy(HomeData d, AppLocalizations? l) {
       low is num && high is num ? '${n(low)}–${n(high)}' : n(high as num);
   final s = displayFixed(d.strain.value ?? 0, 1);
   return l?.homeWhyStrainBody(s, range) ??
-      'Strain $s, above today’s target of $range.';
+      'Strain $s, target $range.';
 }
 
 String _sleepWhy(HomeData d, AppLocalizations? l) {
@@ -1549,9 +1558,9 @@ String _fixed1OrEmpty(Object? v) => v is num ? displayFixed(v, 1) : '';
 String strainMetTitle(AppLocalizations? l, Map<String, dynamic> target) {
   final low = _fixed1OrEmpty(target['low']), high = _fixed1OrEmpty(target['high']);
   return low.isEmpty || high.isEmpty
-      ? (l?.homeStrainTargetMet ?? 'Strain target met')
+      ? (l?.homeStrainTargetMet ?? 'Target met')
       : (l?.homeStrainTargetMetRange(low, high) ??
-          'Strain target met ($low–$high)');
+          'Target met, $low–$high');
 }
 
 /// The day's strain target as fractions of the 0–21 ring, or null when there
@@ -1820,8 +1829,7 @@ _RingState _ringOf(HomeRingKind k, HomeData d, AppLocalizations? l,
             LucideIcons.batteryCharging, C.green,
             value: l?.homeRecoveryFinishingUp ?? 'Finishing up',
             why: l?.homeNightSettling ??
-                'Ready about an hour after you wake up, once your band has '
-                    'synced.',
+                'Ready about an hour after you wake up and sync.',
         );
       }
       if (v == null && baselineCountsFromNote(d.readiness.note) == null) {
@@ -1883,7 +1891,7 @@ _RingState _ringOf(HomeRingKind k, HomeData d, AppLocalizations? l,
         return _gap(k, label, LucideIcons.moon, C.blue, d.sleepMin,
             l?.homeRingNoSleep ?? 'No sleep', l,
             fallbackWhy: l?.homeSleepGapFallback ??
-                'No night long enough to score was recorded.',
+                'No night long enough to score.',
         );
       }
       if (noScores) return _sleepVsAverage(k, label, v, d, l);
@@ -2589,7 +2597,7 @@ Widget _nightsDial(BuildContext c, int nights, {VoidCallback? onTap}) {
           onTap: onTap),
       Text(
           l?.homeNothingDerivedBody ??
-              'Wear your device tonight and open the app in the morning.',
+              'Wear your device tonight.',
           textAlign: TextAlign.center,
           style: F.cap.copyWith(color: P.of(c).ink2)),
     ]),
@@ -2633,7 +2641,7 @@ Widget? homeDayCard(BuildContext c, DayGraph graph, {VoidCallback? onTap}) {
         if (graph.rest.isNotEmpty) (l?.dayTimelineAsleep ?? 'Asleep', asleep),
         if (graph.work.isNotEmpty) (l?.dayTimelineWorkout ?? 'Workout', workout),
         if (graph.taps.isNotEmpty)
-          (l?.dayTimelineDoubleTap ?? 'You double-tapped the band', tap),
+          (l?.dayTimelineDoubleTap ?? 'Double tap', tap),
       ],
       series: graph.hr,
       child: Stack(children: [
@@ -3585,8 +3593,7 @@ class _HomeScreenState extends State<HomeScreen>
     if (syncing) {
       return StatusCard(
         l?.homeSyncingTitle ?? 'Syncing with your band',
-        l?.homeSyncingBody ?? 'Pulling data now — this can take a few minutes '
-            'on a full backlog.',
+        l?.homeSyncingBody ?? 'This can take a few minutes.',
         leading: spinner,
         progress: syncStatusProgress(
             downloadProgressOf(c), todayLabel(widget.now), l),
@@ -3597,9 +3604,9 @@ class _HomeScreenState extends State<HomeScreen>
             l?.homeAnalyzingTitle ?? 'Crunching last night\'s numbers',
             VitalsOnlyMode.instance.on
                 ? (l?.homeAnalyzingBodyVitals ??
-                    'The data is in — sleep, resting HR and HRV are next.')
+                    'Sleep, resting HR and HRV are next.')
                 : (l?.homeAnalyzingBody ??
-                    'The data is in — sleep, recovery and strain are next.'),
+                    'Sleep, recovery and strain are next.'),
             leading: spinner,
             progress: deriveStatusProgress(days, l),
           );
@@ -3613,7 +3620,7 @@ class _HomeScreenState extends State<HomeScreen>
     if (_syncTapped) {
       return StatusCard(
         l?.homeConnectingTitle ?? 'Connecting to your band',
-        l?.homeConnectingBody ?? 'Hang on — this usually takes a few seconds.',
+        l?.homeConnectingBody ?? 'Usually a few seconds.',
         leading: spinner,
       );
     }
@@ -3645,7 +3652,7 @@ class _HomeScreenState extends State<HomeScreen>
           ? (l?.homeNothingDerivedTitle ?? 'No nights scored yet')
           : (l?.homeNothingTodayTitle ?? 'Nothing recorded for today'),
       d.heldOverNight == null
-          ? (l?.homeNothingDerivedBody ?? 'Wear your device tonight and open the app in the morning.')
+          ? (l?.homeNothingDerivedBody ?? 'Wear your device tonight.')
           : (l?.homeNothingTodayBody(prettyDay(d.heldOverNight, l)) ??
               'Last scored night: ${prettyDay(d.heldOverNight, l)}.'),
       fix: sync == null ? '' : (l?.homeSyncBand ?? 'Sync your device'),
@@ -3723,8 +3730,7 @@ class _HomeScreenState extends State<HomeScreen>
                 : (l?.homeDayLoadFailedTitle(prettyDay(_day, l)) ??
                     '${prettyDay(_day, l)} could not be read'),
             l?.homeLoadFailedBody ??
-                'The stored day failed to load. Nothing was deleted — this is a '
-                'read that went wrong, not missing data.',
+                'Loading failed. Nothing was deleted.',
             fix: l?.homeTryAgain ?? 'Try again',
             icon: LucideIcons.databaseZap,
             onFix: () => _model.refresh(LoadCause.retry),
@@ -3737,7 +3743,7 @@ class _HomeScreenState extends State<HomeScreen>
             final sync = _syncOf(c);
             return StatusCard(
               l?.homeNothingDerivedTitle ?? 'No nights scored yet',
-              l?.homeNothingDerivedBody ?? 'Wear your device tonight and open the app in the morning.',
+              l?.homeNothingDerivedBody ?? 'Wear your device tonight.',
               fix: sync == null ? '' : (l?.homeSyncBand ?? 'Sync your device'),
               icon: LucideIcons.watch,
               onFix: sync == null ? null : () => _tapSync(sync),
@@ -3828,7 +3834,7 @@ class _HomeScreenState extends State<HomeScreen>
               ],
                       ),
               const SizedBox(height: 2),
-              Text(prettyDay(_day ?? (mask ? todayLabel(widget.now) : d.dayId), l,
+              Text(_shortDay(_day ?? (mask ? todayLabel(widget.now) : d.dayId), l,
                         ), style: F.cap.copyWith(color: p.ink3),
                       ),
               // How far the band's data reaches, always — the question "am I
@@ -4009,7 +4015,7 @@ class _HomeScreenState extends State<HomeScreen>
               l?.homeReadinessNotScoredTitle ?? 'Recovery is not scored today',
               need != null
                   ? (l?.homeReadinessNeedBody(need) ??
-                      '$need to know what normal looks like for you.')
+                      '$need to learn your usual.')
                   // Was "Needs a night of beat-to-beat data, plus your own
                   // history to compare it to" — a cause, stated for every
                   // absence the note convention did not cover. The door below
@@ -4097,7 +4103,7 @@ class _HomeScreenState extends State<HomeScreen>
         // row existed the only ways in were two screens deep.
         const SizedBox(height: S.x5),
         detailLinkRow(c, LucideIcons.chartGantt,
-            l?.homeBreakdownTitle ?? 'Breakdown of your day',
+            l?.homeBreakdownTitle ?? 'Your day',
             l?.homeBreakdownSubtitle ?? 'Hour by hour',
             () => go(c, DayTimelineScreen(day: _day)),
             ),
@@ -4151,19 +4157,19 @@ class _HomeScreenState extends State<HomeScreen>
     return [
       Observation(
         state == 'red'
-            ? (l?.homeIllnessRedTitle ?? 'Recent nights add up to a raised resting heart rate')
+            ? (l?.homeIllnessRedTitle ?? 'Your resting heart rate looks raised')
             : sameNight
-                ? (l?.homeIllnessAmberSameNight ?? 'Last night sat outside your normal range')
+                ? (l?.homeIllnessAmberSameNight ?? 'Last night was outside your usual range')
                 : (l?.homeIllnessAmberOtherNight(prettyDay(d.illnessDay, l)) ??
-                    '${prettyDay(d.illnessDay, l)} sat outside your normal range'),
+                    '${prettyDay(d.illnessDay, l)} was outside your usual range'),
         z == null
             ? (l?.homeIllnessBodyNoZ ??
-                'Your resting heart rate has been above your usual over recent nights. A pattern, not a cause.')
+                'Resting heart rate above your usual over recent nights. A pattern, not a cause.')
             : (z >= 0
                 ? (l?.homeIllnessBodyAbove ??
-                    'Recent nights put your resting heart rate above your usual. That night was above it too. A pattern, not a cause.')
+                    'Resting heart rate above your usual over recent nights, and on that night too. A pattern, not a cause.')
                 : (l?.homeIllnessBodyBelow ??
-                    'Recent nights together put your resting heart rate above your usual, though that night alone was below it. A pattern, not a cause.')),
+                    'Resting heart rate above your usual over recent nights, though below it on that night alone. A pattern, not a cause.')),
         advice: l?.homeIllnessAdvice ?? 'Worth noting if it continues past a couple of days.',
         onTap: () => go(c, const MetricDetail('resting_hr')),
       ),
@@ -4286,7 +4292,7 @@ class _HomeScreenState extends State<HomeScreen>
           resting.rhr,
             why: d.sleepMin.isEmpty
                 ? (l?.homeNoRestingHrWhy ??
-                    'Resting heart rate is read from sleep, and no sleep was recorded.')
+                    'Read from sleep, and no sleep was recorded.')
                 : '',
         ),
         waiting:
@@ -4550,7 +4556,7 @@ class _HomeScreenState extends State<HomeScreen>
                 // is a wrong answer when the baselines exist and are being
                 // withheld.
                 why: d.insightsStale != null
-                    ? (l?.homeNoPlanWhyStale ?? 'Your trends are being updated. This takes a minute after a sync.')
+                    ? (l?.homeNoPlanWhyStale ?? 'Your trends are updating. Takes a minute after a sync.')
                     : (l?.homeNoPlanWhyNone ?? 'None are established yet.'),
               ) ??
             const SizedBox.shrink()
@@ -4700,13 +4706,13 @@ Widget firstWeekCard(BuildContext c,
       );
   return Surface(
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(l?.homeFirstWeekTitle ?? 'Your first weeks',
+      Text(l?.homeFirstWeekTitle ?? 'First weeks',
           style: F.head.copyWith(color: p.ink),
         ),
       const SizedBox(height: S.x2),
       step(days > 0, l?.homeFirstWeekWear ?? 'Wear your device tonight'),
       step(days > 0,
-          l?.homeFirstWeekSleep ?? 'Sleep: the morning after your first night',
+          l?.homeFirstWeekSleep ?? 'Sleep: after your first night',
         ),
       // Settings › Vitals only: the milestones are the readings and the
       // usual range they are read against, never a score's start.
@@ -4716,9 +4722,9 @@ Widget firstWeekCard(BuildContext c,
         step(days > 0,
             _activeWearableAdapter(c) == kPebbleFamily
                 ? (l?.homeFirstWeekVitalsHrSensor ??
-                    'Resting HR, if your watch has a heart-rate sensor: the morning after your first night')
+                    'Resting HR, if your watch measures heart rate: after your first night')
                 : (l?.homeFirstWeekVitals ??
-                    'Resting HR, and HRV if your band records it: the morning after your first night'),
+                    'Resting HR, and HRV if your band records it: after your first night'),
           ),
         // The range folds only nights before the one shown, so the first night with 14 earlier ones is 15.
         step(usualNights != null ? usualNights >= kUsualMinDays : days > kUsualMinDays,
@@ -4737,11 +4743,11 @@ Widget firstWeekCard(BuildContext c,
               ? (l?.homeRecoveryStartsIn(recoveryNightsLeft) ??
                   'Recovery starts in $recoveryNightsLeft nights')
               : (l?.homeFirstWeekRecovery(recoveryNight) ??
-                  'Recovery: from night $recoveryNight, once it knows your normal'),
+                  'Recovery: from night $recoveryNight'),
           ),
       ],
       const SizedBox(height: S.x1),
-      Text(l?.homeFirstWeekSoFar(days) ?? '$days days recorded so far',
+      Text(l?.homeFirstWeekSoFar(days) ?? '$days days so far',
           style: F.cap.copyWith(color: p.ink3),
         ),
     ],

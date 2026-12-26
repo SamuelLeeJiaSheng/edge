@@ -182,8 +182,7 @@ class LiveHrCard extends StatelessWidget {
                   trace.reduce(math.min),
                   trace.reduce(math.max),
                 ) ??
-                'Last ${trace.length} readings, ${trace.reduce(math.min)} to '
-                    '${trace.reduce(math.max)} bpm.',
+                'Last ${trace.length} readings, ${trace.reduce(math.min)}–${trace.reduce(math.max)} bpm. Not stored.',
             style: F.over.copyWith(color: p.ink3),
           ),
         ],
@@ -208,15 +207,13 @@ class LiveHrCard extends StatelessWidget {
             ? (
                 l?.liveHrNotConnectedWhy ?? 'Your band is not connected.',
                 l?.liveHrNotConnectedFix ??
-                    'Live beats need an open link — the app connects when you '
-                        'open it with the band in range.'
+                    'Open the app with the band in range.'
               )
             : (
                 l?.liveHrNoRecentBeatWhy(seconds) ??
                     'No beat in the last $seconds seconds.',
                 l?.liveHrStreamingFix ??
-                    'The band streams while it is on your wrist and the app '
-                        'is open.'
+                    'Wear the band and keep the app open.'
               );
     return StatusCard(l?.liveHrNoReadingTitle ?? 'No live reading', why,
         fix: fix, icon: LucideIcons.heartOff);

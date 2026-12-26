@@ -53,10 +53,9 @@ void main() {
     expect(find.text('Strain: from day ${quietHrrMinDays + 1}'),
         findsOneWidget);
     expect(
-        find.text('Recovery: from night ${readinessCompositeMinBaseline + 1}, '
-            'once it knows your normal'),
+        find.text('Recovery: from night ${readinessCompositeMinBaseline + 1}'),
         findsOneWidget);
-    expect(find.text('2 days recorded so far'), findsOneWidget);
+    expect(find.text('2 days so far'), findsOneWidget);
   });
 
   testWidgets('onboarding offers cycle tracking, on for a female profile',

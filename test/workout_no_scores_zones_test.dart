@@ -117,7 +117,7 @@ Future<_Repo> _pump(WidgetTester t,
         child: const Scaffold(body: WorkoutScreen()),
       )));
   await t.pumpAndSettle();
-  if (seek) await _scrollTo(t, 'Time in zones');
+  if (seek) await _scrollTo(t, 'Zones');
   return repo;
 }
 
@@ -141,7 +141,7 @@ void main() {
     testWidgets('zone card in place of Training load, no fitness/fatigue/form',
         (t) async {
       final repo = await _pump(t);
-      expect(find.text('Time in zones'), findsOneWidget);
+      expect(find.text('Zones'), findsOneWidget);
       expect(find.text('Zone minutes by day'), findsWidgets);
       expect(find.byType(ZoneRows), findsOneWidget);
       expect(
@@ -251,7 +251,7 @@ void main() {
       ].reduce((a, b) => a + b);
       expect(find.text('$total min'), findsOneWidget);
       expect(find.text('Some days could not be read'), findsOneWidget);
-      expect(find.textContaining('Zone data for 1 of the last seven days'),
+      expect(find.textContaining('1 of the last seven days failed to load'),
           findsOneWidget);
       expect(find.text('Heart-rate zones could not be read'), findsNothing);
       // Try again reads the week again.
@@ -267,7 +267,7 @@ void main() {
         (t) async {
       await _pump(t, empty: true, configured: false, seek: false);
       await _scrollTo(t, 'No zone minutes yet');
-      expect(find.textContaining('set your own zones'), findsOneWidget);
+      expect(find.textContaining('or your own zones'), findsOneWidget);
     });
   });
 
@@ -276,14 +276,14 @@ void main() {
     final repo = await _pump(t, seek: false);
     await _scrollTo(t, 'Training load');
     expect(find.text('Training load'), findsOneWidget);
-    expect(find.text('Time in zones'), findsNothing);
+    expect(find.text('Zones'), findsNothing);
     expect(repo.asked, isEmpty);
 
     VitalsOnlyMode.instance.set(true);
     addTearDown(() => VitalsOnlyMode.instance.set(false));
     await t.pumpAndSettle();
     expect(find.text('Training load'), findsNothing);
-    expect(find.text('Time in zones'), findsOneWidget);
+    expect(find.text('Zones'), findsOneWidget);
     expect(repo.asked.toSet(), hasLength(7));
   });
 
