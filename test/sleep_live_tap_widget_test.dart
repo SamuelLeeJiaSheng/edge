@@ -53,7 +53,7 @@ void main() {
     await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await t.pump();
     expect(saved, 0);
-    expect(find.textContaining('under 10 minutes'), findsOneWidget);
+    expect(find.textContaining('Under 10 minutes'), findsOneWidget);
     expect(app.sleepLiveStart, isNotNull);
 
     await t.tap(find.text('Cancel'));

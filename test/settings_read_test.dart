@@ -112,7 +112,7 @@ void main() {
     );
     await t.pumpWidget(_frame(app, const SignalPriorityScreen()));
     await _until(t, find.text('This could not be read'));
-    expect(find.textContaining('Nothing to order.'), findsNothing);
+    expect(find.textContaining('Nothing to order:'), findsNothing);
     await t.runAsync(
       () => db.execute('ALTER TABLE held_priority RENAME TO signal_priority'),
     );
@@ -124,10 +124,10 @@ void main() {
         t.widget<PendingContent>(find.byType(PendingContent)).pending,
         isTrue,
       );
-      expect(find.textContaining('Nothing to order.'), findsNothing);
+      expect(find.textContaining('Nothing to order:'), findsNothing);
       expect(find.text('This could not be read'), findsNothing);
     });
-    await _until(t, find.textContaining('Nothing to order.'));
+    await _until(t, find.textContaining('Nothing to order:'));
     expect(
       t.widget<PendingContent>(find.byType(PendingContent)).pending,
       isFalse,

@@ -419,10 +419,24 @@ class NumbersNote extends StatefulWidget {
 }
 
 class _NumbersNoteState extends State<NumbersNote> {
-  late final Future<List<(String, String)>> _lines = widget.lines != null
-      ? Future.value(widget.lines!)
-      : StrapNote.linesByDay(days: 1)
-          .then((d) => d[todayLabel()] ?? const <(String, String)>[]);
+  /// Null until read.
+  late List<(String, String)>? _lines = widget.lines;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_lines == null) _read();
+  }
+
+  Future<void> _read() async {
+    var lines = const <(String, String)>[];
+    try {
+      lines = (await StrapNote.linesByDay(days: 1))[todayLabel()] ?? lines;
+    } catch (e) {
+      debugPrint('[numbers] today: $e');
+    }
+    if (mounted) setState(() => _lines = lines);
+  }
 
   @override
   Widget build(BuildContext c) {
@@ -434,41 +448,31 @@ class _NumbersNoteState extends State<NumbersNote> {
       children: [
         Text(l?.numNoteLead ?? 'One note a day.', style: setupTitle(c, F.t1)),
         const SizedBox(height: S.x5),
-        FutureBuilder(
-          future: _lines,
-          builder: (c, s) => Surface(
-            child: !s.hasData && !s.hasError
-                ? const SizedBox(height: S.x6)
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+        Surface(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(StrapNote.title, style: F.head.copyWith(color: p.ink)),
+            const SizedBox(height: S.x2),
+            if (_lines?.isEmpty ?? false)
+              Text(l?.askNoNumbers ?? 'No numbers for today yet',
+                  style: F.body.copyWith(color: p.ink2)),
+            for (final (label, value) in _lines ?? const <(String, String)>[])
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: S.x2),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: S.x3,
                     children: [
-                        Text(StrapNote.title,
-                            style: F.head.copyWith(color: p.ink)),
-                        const SizedBox(height: S.x2),
-                        if (s.data?.isEmpty ?? true)
-                          Text(l?.askNoNumbers ?? 'No numbers for today yet',
-                              style: F.body.copyWith(color: p.ink2)),
-                        for (final (label, value)
-                            in s.data ?? const <(String, String)>[])
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: S.x2),
-                            child: SizedBox(
-                              width: double.infinity,
-                              child: Wrap(
-                              alignment: WrapAlignment.spaceBetween,
-                              spacing: S.x3,
-                              children: [
-                                Text(label,
-                                    style: F.body.copyWith(color: p.ink2)),
-                                Text(value,
-                                    style: F.body.copyWith(
-                                        color: p.ink,
-                                        fontWeight: FontWeight.w600)),
-                              ],
-                            )),
-                          ),
-                      ]),
-          ),
+                      Text(label, style: F.body.copyWith(color: p.ink2)),
+                      Text(value,
+                          style: F.body.copyWith(
+                              color: p.ink, fontWeight: FontWeight.w600)),
+                    ],
+                  ),
+                ),
+              ),
+          ]),
         ),
         const SizedBox(height: S.x3),
         Text(l?.numLeftOut ?? 'Anything not measured is left out.',

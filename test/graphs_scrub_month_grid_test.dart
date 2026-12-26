@@ -3,7 +3,7 @@
 // Each shaded row of the month grid is a 30-cell strip: where the day sat
 // against the person's usual range. Upstream has no way to read one cell. The
 // fork's strip scrubbed (ChartScrub, nearest cell) with a key row naming the
-// day's side. The panel reads "Above usual / Normal for you / Below usual"
+// day's side. The panel reads "Above usual / Usual / Below usual"
 // for the selected day, a dash for a day with no value, and a row that is not
 // shaded (too little history) has neither a strip to scrub nor a panel.
 import 'package:flutter/material.dart';
@@ -22,7 +22,7 @@ Side? _side(int i) =>
     i == _gapSlot ? null : Side.values[(i % 3 == 0 ? 2 : (i % 3 == 1 ? 0 : 1))];
 
 String _word(int slot) => switch (_side(slot)) {
-      Side.inside => 'Normalforyou',
+      Side.inside => 'Usual',
       Side.above => 'Aboveusual',
       Side.below => 'Belowusual',
       null => '—',
