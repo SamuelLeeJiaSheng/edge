@@ -77,11 +77,12 @@ void main() {
       }
     }
     ids.sort();
-    // 2243 as signed, less the six of Today's coach chip, which is gone.
-    expect(ids.toSet(), hasLength(2237));
+    // 2243 as signed, less the six of Today's coach chip and one line under
+    // Health's measures, which are gone.
+    expect(ids.toSet(), hasLength(2236));
     expect(
       _digest(ids.join('\n')),
-      '16c6ba902b781d079b1e305d8d0474dc463b321adc582c4350cc7df836d6b56f',
+      '90760ff455737d357ee6b40702143e8f7a45135176ce398e4d82f2fca4713fef',
     );
 
     final path = Platform.environment['SIGNED_LANE_INVENTORY'];
