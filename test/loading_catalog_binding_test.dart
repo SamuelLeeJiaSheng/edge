@@ -77,10 +77,11 @@ void main() {
       }
     }
     ids.sort();
-    expect(ids.toSet(), hasLength(2243));
+    // 2243 as signed, less the six of Today's coach chip, which is gone.
+    expect(ids.toSet(), hasLength(2237));
     expect(
       _digest(ids.join('\n')),
-      'e9d6eebc6bd9f1dedcb5a85d30130804dd8ce4e272e743d7e016077a4eb0ee8f',
+      '16c6ba902b781d079b1e305d8d0474dc463b321adc582c4350cc7df836d6b56f',
     );
 
     final path = Platform.environment['SIGNED_LANE_INVENTORY'];
