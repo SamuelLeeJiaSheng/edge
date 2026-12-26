@@ -18,11 +18,13 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
+import '../../gestures/ask_ai.dart';
 import '../../gestures/device_action.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/app_state.dart';
 import '../ui2.dart';
 import '../guides/help_entry.dart';
+import 'ask.dart';
 import 'profile.dart';
 
 class BandGestures extends StatelessWidget {
@@ -39,7 +41,13 @@ class BandGestures extends StatelessWidget {
       builder: (c, _) => BandGesturesView(
         chosen: g.doubleTap,
         supported: g.supported,
-        onPick: g.setDoubleTap,
+        onPick: (a) {
+          g.setDoubleTap(a);
+          // Ask does nothing until its shortcut exists, so go and make it.
+          if (a == DeviceAction.ask && AskAi.app == null) {
+            goto(c, const AskScreen());
+          }
+        },
         strap: const _StrapCard(),
       ),
     );
@@ -111,6 +119,10 @@ class BandGesturesView extends StatelessWidget {
                       onTap: onPick == null ? null : () => onPick!(a),
                     ),
                 ]),
+                if (chosen == DeviceAction.ask) ...[
+                  const SizedBox(height: S.x3),
+                  const _AskRow(),
+                ],
                 if (noPhoneActions) ...[
                   const SizedBox(height: S.x5),
                   Section(
@@ -141,6 +153,26 @@ class BandGesturesView extends StatelessWidget {
             ),
           ),
         ]),
+      ),
+    );
+  }
+}
+
+/// The way into Ask's own settings, there while Ask is the choice.
+class _AskRow extends StatelessWidget {
+  const _AskRow();
+
+  @override
+  Widget build(BuildContext c) {
+    final l = AppLocalizations.of(c);
+    return Surface(
+      pad: const EdgeInsets.symmetric(horizontal: S.x4),
+      child: ValueListenableBuilder(
+        valueListenable: AskAi.revision,
+        builder: (c, _, _) => SetRow(LucideIcons.headphones, C.amber,
+            l?.askSettingsTitle ?? 'Asking',
+            sub: AskAi.app?.label ?? (l?.askNotSetUp ?? 'Not set up yet'),
+            onTap: () => goto(c, const AskScreen())),
       ),
     );
   }

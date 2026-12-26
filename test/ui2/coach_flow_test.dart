@@ -84,6 +84,9 @@ class _Provider {
   });
 }
 
+void _open(dynamic app, Widget w) => app.navigator
+    .push(themedRoute<void>((_) => w, name: '${w.runtimeType}'));
+
 Finder _press(String label) =>
     find.byWidgetPredicate((w) => w is Pressable && w.semanticLabel == label);
 Finder _row(String title) =>
@@ -199,7 +202,9 @@ void main() {
       expect(find.text('No model is set up'), findsOneWidget);
       app.navigator.pop();
       await settleLiveGuide(t);
-      expect(_press('Set up the coach'), findsOneWidget);
+      // The chat has no entry on Today since the strap's Ask.
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(_press('Set up the coach'), findsNothing);
       await _dispose(t, app);
       config.dispose();
     }, () => fake.client);
@@ -251,19 +256,8 @@ void main() {
       expect(find.byType(ProfileHome), findsOneWidget);
       app.navigator.pop();
       await settleLiveGuide(t);
-      await _reveal(t, _press('Ask the coach'));
-      final chip = t.getRect(_press('Ask the coach'));
-      await _reveal(
-        t,
-        find.widgetWithText(TextButton, 'Looking for something?'),
-      );
-      final footer = t.getRect(
-        find.widgetWithText(TextButton, 'Looking for something?'),
-      );
-      final movedChip = t.getRect(_press('Ask the coach'));
-      expect(movedChip.bottom, lessThanOrEqualTo(footer.top));
-      expect(movedChip.size, chip.size);
-      await t.tap(_press('Ask the coach'));
+      expect(_press('Ask the coach'), findsNothing);
+      _open(app, const CoachScreen());
       await settleLiveGuide(t);
       expect(find.byType(CoachScreen), findsOneWidget);
       expect(find.textContaining('Ask about anything the app measures'), findsOneWidget);
@@ -282,7 +276,7 @@ void main() {
       expect(jsonDecode(post.body)['model'], 'test-coach');
       app.navigator.pop();
       await settleLiveGuide(t);
-      await t.tap(_press('Ask the coach'));
+      _open(app, const CoachScreen());
       await settleLiveGuide(t);
       await settleLiveGuide(t, frames: 30);
       expect(
@@ -338,7 +332,7 @@ void main() {
     }, () => fake.client);
   }
 
-  // why: the Home chip is also a setup entry; guides must release coach input
+  // why: guides must release coach input
   // after the guide exits, without leaving a stale input-blocking layer.
   Future<void> guideFlow(WidgetTester t) async {
     final fake = _Provider();
@@ -350,8 +344,7 @@ void main() {
         coachConfig: config,
       );
       await Prefs.reload();
-      await _reveal(t, _press('Set up the coach'));
-      await t.tap(_press('Set up the coach'));
+      _open(app, const CoachSetup());
       await settleLiveGuide(t);
       await _setup(t, config);
       expect(find.byType(HomeScreen), findsOneWidget);

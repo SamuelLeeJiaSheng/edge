@@ -24,6 +24,7 @@ class GestureDispatcher {
   final Future<void> Function()? onMarkMoment;
   final Future<void> Function()? onWorkoutToggle;
   final Future<void> Function()? onLogWater;
+  final Future<void> Function()? onAsk;
 
   GestureDispatcher({
     required this.settings,
@@ -31,6 +32,7 @@ class GestureDispatcher {
     this.onMarkMoment,
     this.onWorkoutToggle,
     this.onLogWater,
+    this.onAsk,
   });
 
   static const int _doubleTapEventId = 14; // EventId.doubleTap
@@ -76,6 +78,9 @@ class GestureDispatcher {
           break;
         case DeviceAction.logWater:
           onLogWater?.call();
+          break;
+        case DeviceAction.ask:
+          onAsk?.call();
           break;
         default:
           // isInApp said yes and there is no case for it — an action that is

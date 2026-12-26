@@ -837,31 +837,23 @@ void main() {
     });
   });
 
-  // ── the coach is findable before it is set up ──
-  group('the coach chip on Today', () {
-    Widget frame(bool configured) => MaterialApp(
-        theme: buildTheme(Brightness.light),
-        home: ChangeNotifierProvider<CoachConfig>.value(
-          value: _Coach(configured),
-          child: const Scaffold(
-              body: HomeScreen(data: HomeData(dayId: '2026-05-20'), hour: 20)),
-        ));
-
-    testWidgets('no model: the chip invites setting the coach up', (t) async {
-      await t.pumpWidget(frame(false));
-      expect(find.byIcon(LucideIcons.sparkles), findsOneWidget);
-      expect(find.text('Set up the coach'),
-          findsOneWidget);
+  // ── one AI: the chat lives in the user's own app, started by the strap ──
+  testWidgets('Today has no coach chip, set up or not', (t) async {
+    for (final configured in [false, true]) {
+      await t.pumpWidget(MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: ChangeNotifierProvider<CoachConfig>.value(
+            value: _Coach(configured),
+            child: const Scaffold(
+                body:
+                    HomeScreen(data: HomeData(dayId: '2026-05-20'), hour: 20)),
+          )));
+      expect(find.text('Set up the coach'), findsNothing);
+      expect(find.text('Ask the coach'), findsNothing);
       // Profile is the avatar every tab carries, not a gear on Home.
       expect(find.byType(ProfileAvatar), findsOneWidget);
       expect(find.byIcon(LucideIcons.settings), findsNothing);
-    });
-
-    testWidgets('a configured coach: the chip asks it', (t) async {
-      await t.pumpWidget(frame(true));
-      expect(find.byIcon(LucideIcons.sparkles), findsOneWidget);
-      expect(find.text('Ask the coach'), findsOneWidget);
-    });
+    }
   });
 
   // ── the breakdown describes today, so it only shows on today ──

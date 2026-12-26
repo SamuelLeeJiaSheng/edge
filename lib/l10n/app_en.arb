@@ -20977,5 +20977,262 @@
   "homeNightSettling": "Ready about an hour after you wake up, once your band has synced.",
   "@homeNightSettling": {
     "description": "Why recovery has no number yet on a morning whose night is still being confirmed."
+  },
+  "deviceActionAskLabel": "Ask",
+  "@deviceActionAskLabel": {
+    "description": "Strap double-tap Ask: deviceActionAskLabel"
+  },
+  "deviceActionAskBlurb": "Talk to your AI app through your earphones. During a workout it finishes the workout instead.",
+  "@deviceActionAskBlurb": {
+    "description": "Strap double-tap Ask: deviceActionAskBlurb"
+  },
+  "askNotSetUp": "Not set up yet",
+  "@askNotSetUp": {
+    "description": "Strap double-tap Ask: askNotSetUp"
+  },
+  "askTitle": "Ask from your strap",
+  "@askTitle": {
+    "description": "Strap double-tap Ask: askTitle"
+  },
+  "askLead": "Double tap, talk, listen. Your phone stays in your pocket.",
+  "@askLead": {
+    "description": "Strap double-tap Ask: askLead"
+  },
+  "askStrapJob": "Starts it, then buzzes to say go",
+  "@askStrapJob": {
+    "description": "Strap double-tap Ask: askStrapJob"
+  },
+  "askAppJob": "Checks your earphones are in",
+  "@askAppJob": {
+    "description": "Strap double-tap Ask: askAppJob"
+  },
+  "askYourAiApp": "Your AI app",
+  "@askYourAiApp": {
+    "description": "Strap double-tap Ask: askYourAiApp"
+  },
+  "askAiJob": "Talks with you, and keeps the chat",
+  "@askAiJob": {
+    "description": "Strap double-tap Ask: askAiJob"
+  },
+  "askEarphones": "Your earphones",
+  "@askEarphones": {
+    "description": "Strap double-tap Ask: askEarphones"
+  },
+  "askEarphonesJob": "Play it, only to you",
+  "@askEarphonesJob": {
+    "description": "Strap double-tap Ask: askEarphonesJob"
+  },
+  "askSetUp": "Set it up",
+  "@askSetUp": {
+    "description": "Strap double-tap Ask: askSetUp"
+  },
+  "askSetUpNote": "Once only, a few minutes, in Apple’s Shortcuts app",
+  "@askSetUpNote": {
+    "description": "Strap double-tap Ask: askSetUpNote"
+  },
+  "askChooseTitle": "Which AI do you use?",
+  "@askChooseTitle": {
+    "description": "Strap double-tap Ask: askChooseTitle"
+  },
+  "askChooseBody": "Double tap your strap to talk to it.",
+  "@askChooseBody": {
+    "description": "Strap double-tap Ask: askChooseBody"
+  },
+  "askWorksLocked": "Starts while your phone is locked",
+  "@askWorksLocked": {
+    "description": "Strap double-tap Ask: askWorksLocked"
+  },
+  "askNotListed": "Gemini, DeepSeek and Qwen aren’t listed because they can’t start while your phone is locked.",
+  "@askNotListed": {
+    "description": "Strap double-tap Ask: askNotListed"
+  },
+  "askUse": "Use {ai}",
+  "@askUse": {
+    "description": "Strap double-tap Ask: askUse",
+    "placeholders": {
+      "ai": {
+        "type": "String"
+      }
+    }
+  },
+  "askChangeLater": "You can change this any time",
+  "@askChangeLater": {
+    "description": "Strap double-tap Ask: askChangeLater"
+  },
+  "askStepsTitle": "Set up {ai}",
+  "@askStepsTitle": {
+    "description": "Strap double-tap Ask: askStepsTitle",
+    "placeholders": {
+      "ai": {
+        "type": "String"
+      }
+    }
+  },
+  "askStepMake": "In Shortcuts, make a new shortcut. Add Buzz Band from {app}, then {action} from {ai}.",
+  "@askStepMake": {
+    "description": "Strap double-tap Ask: askStepMake",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "action": {
+        "type": "String"
+      },
+      "ai": {
+        "type": "String"
+      }
+    }
+  },
+  "askStepWhen": "Set it to run when you receive a notification from {app}. Turn Automation on and Notify off.",
+  "@askStepWhen": {
+    "description": "Strap double-tap Ask: askStepWhen",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "askStepFilter": "Tap Add Filter and match the title {title}. Without it, every alert from {app} starts a chat.",
+  "@askStepFilter": {
+    "description": "Strap double-tap Ask: askStepFilter",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "askStepLocked": "Tap ⓘ, then Privacy, and turn on Allow Running When Locked.",
+  "@askStepLocked": {
+    "description": "Strap double-tap Ask: askStepLocked"
+  },
+  "askStepChatgpt": "In ChatGPT, open Settings, then Voice, and turn on Background Conversations.",
+  "@askStepChatgpt": {
+    "description": "Strap double-tap Ask: askStepChatgpt"
+  },
+  "askStepTry": "Put your earphones in, lock your phone and double tap your strap. When it buzzes, talk.",
+  "@askStepTry": {
+    "description": "Strap double-tap Ask: askStepTry"
+  },
+  "askOpenShortcuts": "Open Shortcuts",
+  "@askOpenShortcuts": {
+    "description": "Strap double-tap Ask: askOpenShortcuts"
+  },
+  "askCopyFilter": "Copy “{title}”",
+  "@askCopyFilter": {
+    "description": "Strap double-tap Ask: askCopyFilter",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "askSettingsTitle": "Asking",
+  "@askSettingsTitle": {
+    "description": "Strap double-tap Ask: askSettingsTitle"
+  },
+  "askNeverUsed": "Not used yet",
+  "@askNeverUsed": {
+    "description": "Strap double-tap Ask: askNeverUsed"
+  },
+  "askLastSent": "Last signal sent {time}",
+  "@askLastSent": {
+    "description": "Strap double-tap Ask: askLastSent",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "askLastNoEarphones": "{time}: no earphones found, so nothing started",
+  "@askLastNoEarphones": {
+    "description": "Strap double-tap Ask: askLastNoEarphones",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "askLastNoNotifications": "{time}: notifications are off, so nothing started",
+  "@askLastNoNotifications": {
+    "description": "Strap double-tap Ask: askLastNoNotifications",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "askChange": "Change",
+  "@askChange": {
+    "description": "Strap double-tap Ask: askChange"
+  },
+  "askStepsAgain": "Setup steps",
+  "@askStepsAgain": {
+    "description": "Strap double-tap Ask: askStepsAgain"
+  },
+  "askStepsAgainSub": "In Apple’s Shortcuts app",
+  "@askStepsAgainSub": {
+    "description": "Strap double-tap Ask: askStepsAgainSub"
+  },
+  "askOnlyEarphones": "Only with earphones",
+  "@askOnlyEarphones": {
+    "description": "Strap double-tap Ask: askOnlyEarphones"
+  },
+  "askEarphonesOn": "Connected now",
+  "@askEarphonesOn": {
+    "description": "Strap double-tap Ask: askEarphonesOn"
+  },
+  "askEarphonesOff": "Not connected now",
+  "@askEarphonesOff": {
+    "description": "Strap double-tap Ask: askEarphonesOff"
+  },
+  "askFinish": "To finish",
+  "@askFinish": {
+    "description": "Strap double-tap Ask: askFinish"
+  },
+  "askFinishSub": "End it in {ai}",
+  "@askFinishSub": {
+    "description": "Strap double-tap Ask: askFinishSub",
+    "placeholders": {
+      "ai": {
+        "type": "String"
+      }
+    }
+  },
+  "askPrivacyTitle": "{app} sends nothing",
+  "@askPrivacyTitle": {
+    "description": "Strap double-tap Ask: askPrivacyTitle",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "askPrivacy": "{ai} hears only what you say.",
+  "@askPrivacy": {
+    "description": "Strap double-tap Ask: askPrivacy",
+    "placeholders": {
+      "ai": {
+        "type": "String"
+      }
+    }
+  },
+  "askCopyNumbers": "Copy today’s numbers",
+  "@askCopyNumbers": {
+    "description": "Strap double-tap Ask: askCopyNumbers"
+  },
+  "askCopyNumbersSub": "A voice chat doesn’t include them",
+  "@askCopyNumbersSub": {
+    "description": "Strap double-tap Ask: askCopyNumbersSub"
+  },
+  "askNoNumbers": "No numbers for today yet",
+  "@askNoNumbers": {
+    "description": "Strap double-tap Ask: askNoNumbers"
+  },
+  "askCopied": "Copied",
+  "@askCopied": {
+    "description": "Strap double-tap Ask: askCopied"
   }
 }

@@ -35,6 +35,7 @@ void main() {
       onLogWater: () async {
         waterCalls++;
       },
+      onAsk: () async {},
     );
 
     controller.onEvent(14, now.millisecondsSinceEpoch ~/ 1000, 'first');

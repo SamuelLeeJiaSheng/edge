@@ -4,9 +4,8 @@
 //   "Connections"  ->  "AI coach"  ->  AI settings: pick where the model runs  ->  the
 //   provider's own step  ->  "List models"  ->  pick a model  ->  "Save".
 //
-// The settings door, not Today's chip: the chip opens setup only while the
-// coach is NOT set up (home_screen.dart coachChip), and the chat's own menu has
-// no door to the form on purpose (coach.dart _menu). The chip is footer 0.
+// The settings door is the only one: the chat has no entry on Today since the
+// strap's Ask, and its own menu has no door to the form (coach.dart _menu).
 //
 // One screen whatever the provider: the AI settings form keeps "List models",
 // "Model" and "Save" for every choice and changes only its middle. Each middle
@@ -197,11 +196,6 @@ Guide get coachSetupGuide => Guide(
         ]),
       ],
       footers: [
-        GuideFooter(
-          kind: GuideFooterKind.anotherWay,
-          title: GuideCopy.coachFooter0Title,
-          body: GuideCopy.coachFooter0Body,
-        ),
         GuideFooter(
           kind: GuideFooterKind.missingTarget,
           title: GuideCopy.coachFooter1Title,

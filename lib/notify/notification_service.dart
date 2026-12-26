@@ -136,6 +136,7 @@ class NotificationService {
   static const int idAlarmNightCheck = 2008; // scheduled daily, one-shot 19:00
   static const int idStillness = 2200; // provisional one-shot ("time to move", issue #123)
   static const int idFocusTimer = 2210; // one-shot the user starts: focus timer end
+  static const int idAsk = 2220; // immediate: the strap's Ask signal (AskAi)
   static const int idCheckIn = 2201; // daily ("how was today?" → the journal)
 
   /// Slot band [idMedsBase .. idMedsBase + maxMedSlots) — one ONE-SHOT per

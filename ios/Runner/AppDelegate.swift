@@ -314,7 +314,18 @@ enum ActionBridge {
     channel.setMethodCallHandler { call, result in
       switch call.method {
       case "capabilities":
-        result(["ring_phone", "torch"])
+        // "ask" is handled in Dart; it is listed because it needs Shortcuts.
+        result(["ring_phone", "torch", "ask"])
+      case "earphones_connected":
+        // Cars and speakers over Bluetooth look the same to iOS as earphones.
+        let earphones: Set<AVAudioSession.Port> = [
+          .headphones, .bluetoothA2DP, .bluetoothHFP, .bluetoothLE, .usbAudio,
+        ]
+        result(AVAudioSession.sharedInstance().currentRoute.outputs.contains {
+          earphones.contains($0.portType)
+        })
+      case "todays_numbers":
+        result(OpenStrapShared.hasData ? OpenStrapShared.numbersJSON() : nil)
       case "perform":
         let args = call.arguments as? [String: Any] ?? [:]
         result(perform(args["action"] as? String ?? ""))

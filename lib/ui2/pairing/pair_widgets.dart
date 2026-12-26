@@ -313,15 +313,20 @@ class SetupButton extends StatelessWidget {
   final String label;
   final IconData? icon;
   final bool soft;
+
+  /// A light fill of its own, under dark ink. Null is the green one.
+  final Color? color;
   final VoidCallback? onTap;
   const SetupButton(this.label,
-      {super.key, this.icon, this.soft = false, this.onTap});
+      {super.key, this.icon, this.soft = false, this.color, this.onTap});
 
   @override
   Widget build(BuildContext c) {
     final p = P.of(c);
     final off = onTap == null;
-    final ink = off ? p.ink3 : (soft ? p.ink : p.inkOnFill);
+    final ink = off
+        ? p.ink3
+        : (soft ? p.ink : (color == null ? p.inkOnFill : C.n900));
     return Pressable(
       onTap: onTap,
       semanticLabel: label,
@@ -331,7 +336,7 @@ class SetupButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: S.x6, vertical: S.x4),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-            color: soft || off ? p.card2 : p.fill(C.green),
+            color: soft || off ? p.card2 : (color ?? p.fill(C.green)),
             border: soft || off ? Border.all(color: p.line) : null,
             borderRadius: R.rPill),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -483,7 +488,9 @@ class PairStepRow extends StatelessWidget {
 
   /// The small one for sheets and cards: a smaller badge, caption text.
   final bool compact;
-  const PairStepRow(this.number, this.text, {super.key, this.compact = false});
+  final Color color;
+  const PairStepRow(this.number, this.text,
+      {super.key, this.compact = false, this.color = C.green});
 
   @override
   Widget build(BuildContext c) {
@@ -500,12 +507,12 @@ class PairStepRow extends StatelessWidget {
           height: badge,
           alignment: Alignment.center,
           decoration:
-              BoxDecoration(color: p.wash(C.green), shape: BoxShape.circle),
+              BoxDecoration(color: p.wash(color), shape: BoxShape.circle),
           child: Text('$number',
               textScaler:
                   MediaQuery.textScalerOf(c).clamp(maxScaleFactor: 2),
               style: F.cap
-                  .copyWith(color: p.on(C.green), fontWeight: FontWeight.w700)),
+                  .copyWith(color: p.on(color), fontWeight: FontWeight.w700)),
         ),
         SizedBox(width: compact ? S.x2 : S.x3),
         Expanded(

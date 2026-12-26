@@ -2121,7 +2121,8 @@ LiveFeed _feedOf(AppState app) {
     hr: app.liveHr,
     warmupNudge: w?.warmupNudge ?? false,
     tapFinishes: app.isConnected &&
-        app.gestureSettings.doubleTap == DeviceAction.workoutToggle,
+        (app.gestureSettings.doubleTap == DeviceAction.workoutToggle ||
+            app.gestureSettings.doubleTap == DeviceAction.ask),
     maxHr: (w?.maxHrSeen ?? 0) > 0 ? w!.maxHrSeen : null,
     zone: app.liveZone,
     calories: w?.caloriesOrNull,

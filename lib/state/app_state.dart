@@ -137,6 +137,7 @@ import '../integrations/intervals_icu.dart' show IntervalsIcu;
 import '../notify/notification_center.dart';
 import '../notify/notification_event.dart';
 import '../notify/notification_prefs.dart';
+import '../gestures/ask_ai.dart';
 import '../gestures/gesture_settings.dart';
 import '../health/auto_workout_import.dart';
 import '../health/health_export.dart';
@@ -2674,6 +2675,7 @@ class AppState extends ChangeNotifier {
       onMarkMoment: _markMomentFromGesture,
       onWorkoutToggle: _toggleWorkoutFromGesture,
       onLogWater: _logWaterFromGesture,
+      onAsk: _askFromGesture,
     );
     engine = BleEngine(
       onRecord: _onRecord,
@@ -2839,6 +2841,7 @@ class AppState extends ChangeNotifier {
       onMarkMoment: _markMomentFromGesture,
       onWorkoutToggle: _toggleWorkoutFromGesture,
       onLogWater: _logWaterFromGesture,
+      onAsk: _askFromGesture,
     );
     this.engine = engine ??
         BleEngine(
@@ -8568,6 +8571,13 @@ class AppState extends ChangeNotifier {
     } catch (e) {
       _log('[gesture] workout toggle failed: $e');
     }
+  }
+
+  /// Double-tap → signal the user's AI shortcut. A workout in progress wins: the
+  /// tap finishes it, so nobody starts a chat while trying to stop a run.
+  Future<void> _askFromGesture() async {
+    if (activeWorkout != null) return _toggleWorkoutFromGesture();
+    _log('[gesture] ask: ${(await AskAi.fire()).name}');
   }
 
   /// One water write at a time. `_logWaterFromGesture` reads the day, awaits, then

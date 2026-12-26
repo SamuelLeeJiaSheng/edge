@@ -99,7 +99,6 @@ import '../ui2.dart';
 import '../skeleton/async_section.dart';
 import '../guides/help_entry.dart';
 import 'ai_briefing.dart' show AiBriefingScreen;
-import 'coach.dart';
 import 'detected_activities.dart';
 import 'day_timeline.dart' show DayGraph, DayTimelineScreen, dayGraph;
 import 'health_screen.dart' show skinTempText;
@@ -3865,8 +3864,7 @@ class _HomeScreenState extends State<HomeScreen>
                   ),
           ),
           const SizedBox(width: S.x3),
-          // The coach moved to its own chip under the plan, and Profile is the
-          // same avatar every tab carries.
+          // Profile is the same avatar every tab carries.
           const ProfileAvatar(accent: C.domHome),
         ],
             ),
@@ -4114,10 +4112,6 @@ class _HomeScreenState extends State<HomeScreen>
           const SizedBox(height: S.x3),
           alarmDoor(c, a.$1, a.$2),
         ],
-      // The coach, set up or not, on every ordinary or bare today.
-      if (isToday) ...[
-        const SizedBox(height: S.x4),
-        coachChip(c)],
       // The Today guide starts on the strain ring, which a bare past day does not draw.
       if (isToday) const HelpEntry(topic: GuideTopic.today),
     ],
@@ -4751,43 +4745,6 @@ Widget firstWeekCard(BuildContext c,
           style: F.cap.copyWith(color: p.ink3),
         ),
     ],
-    ),
-  );
-}
-
-/// The coach's one door on Today. It used to be an icon that appeared only
-/// once a model was configured, so a new user never learned there was a
-/// coach. Not set up, the chip says what it is for and opens the setup.
-Widget coachChip(BuildContext c) {
-  final p = P.of(c);
-  final l = AppLocalizations.of(c);
-  final ready = coachReady(c);
-  final text = ready
-      ? (l?.homeAskCoach ?? 'Ask the coach')
-      : (l?.homeCoachSetUpChip ?? 'Set up the coach');
-  return Align(
-    alignment: Alignment.centerLeft,
-    child: Pressable(
-      semanticLabel: text,
-      onTap: () => go(c, ready ? const CoachScreen() : const CoachSetup()),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: S.x4, vertical: S.x3),
-        decoration:
-            BoxDecoration(color: p.wash(kCoachAccent), borderRadius: R.rPill,
-        ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(LucideIcons.sparkles, size: 16, color: p.on(kCoachAccent)),
-          const SizedBox(width: S.x2),
-          Flexible(
-            child: Text(text,
-                style: F.cap.copyWith(
-                    color: p.on(kCoachAccent), fontWeight: FontWeight.w600,
-                ),
-              ),
-          ),
-        ],
-        ),
-      ),
     ),
   );
 }

@@ -30,6 +30,9 @@ enum DeviceAction {
   torch,
   // In-app actions — act on our own app/backend, so they work on every platform
   // (iOS can't reach other apps, but it can always do these).
+  // `ask` runs in Dart too, but what it starts is an iPhone Shortcut, so it is
+  // offered only where native lists it (GestureSettings.bootstrap).
+  ask,
   markMoment,
   workoutToggle,
   logWater,
@@ -59,6 +62,8 @@ extension DeviceActionX on DeviceAction {
         return 'ring_phone';
       case DeviceAction.torch:
         return 'torch';
+      case DeviceAction.ask:
+        return 'ask';
       case DeviceAction.markMoment:
         return 'mark_moment';
       case DeviceAction.workoutToggle:
@@ -89,6 +94,8 @@ extension DeviceActionX on DeviceAction {
         return 'Ring my phone';
       case DeviceAction.torch:
         return 'Flashlight';
+      case DeviceAction.ask:
+        return 'Ask';
       case DeviceAction.markMoment:
         return 'Mark a moment';
       case DeviceAction.workoutToggle:
@@ -119,6 +126,9 @@ extension DeviceActionX on DeviceAction {
         return 'Play a loud sound so you can find your phone.';
       case DeviceAction.torch:
         return "Toggle your phone's flashlight.";
+      case DeviceAction.ask:
+        return 'Talk to your AI app through your earphones. During a workout it '
+            'finishes the workout instead.';
       case DeviceAction.markMoment:
         return 'Tag the current moment in your journal.';
       case DeviceAction.workoutToggle:
@@ -154,6 +164,8 @@ extension DeviceActionX on DeviceAction {
         return l?.deviceActionRingPhoneLabel ?? label;
       case DeviceAction.torch:
         return l?.deviceActionTorchLabel ?? label;
+      case DeviceAction.ask:
+        return l?.deviceActionAskLabel ?? label;
       case DeviceAction.markMoment:
         return l?.deviceActionMarkMomentLabel ?? label;
       case DeviceAction.workoutToggle:
@@ -185,6 +197,8 @@ extension DeviceActionX on DeviceAction {
         return l?.deviceActionRingPhoneBlurb ?? blurb;
       case DeviceAction.torch:
         return l?.deviceActionTorchBlurb ?? blurb;
+      case DeviceAction.ask:
+        return l?.deviceActionAskBlurb ?? blurb;
       case DeviceAction.markMoment:
         return l?.deviceActionMarkMomentBlurb ?? blurb;
       case DeviceAction.workoutToggle:
@@ -199,6 +213,7 @@ extension DeviceActionX on DeviceAction {
   /// In-app actions act on our own app/backend (handled in Dart, no native call,
   /// available on every platform). Everything else (except `none`) is native.
   bool get isInApp =>
+      this == DeviceAction.ask ||
       this == DeviceAction.markMoment ||
       this == DeviceAction.workoutToggle ||
       this == DeviceAction.logWater;

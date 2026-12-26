@@ -32,6 +32,28 @@ class DeviceActions {
     }
   }
 
+  /// Whether sound would go to earphones right now, not the phone's speaker.
+  /// iOS only; false when native can't say.
+  static Future<bool> earphonesConnected() async {
+    try {
+      return await _ch.invokeMethod<bool>('earphones_connected') ?? false;
+    } catch (e) {
+      debugPrint('[device_actions] earphones_connected failed: $e');
+      return false;
+    }
+  }
+
+  /// The JSON the "Get Today's Numbers" shortcut returns, or null when there
+  /// are none to give (iOS only).
+  static Future<String?> todaysNumbers() async {
+    try {
+      return await _ch.invokeMethod<String>('todays_numbers');
+    } catch (e) {
+      debugPrint('[device_actions] todays_numbers failed: $e');
+      return null;
+    }
+  }
+
   /// Execute one action by its wire id. Returns true on success. Never throws —
   /// a gesture failing is never worth crashing a background isolate over.
   static Future<bool> perform(String actionId) async {

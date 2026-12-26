@@ -28,8 +28,9 @@ class GestureSettings extends ChangeNotifier {
     final caps = await DeviceActions.capabilities();
     supported = {
       DeviceAction.none,
-      // In-app actions act on our own app, so they're offerable everywhere.
-      ...DeviceAction.values.where((a) => a.isInApp),
+      // In-app actions act on our own app, so they're offerable everywhere —
+      // except `ask`, which native lists below where Shortcuts exists.
+      ...DeviceAction.values.where((a) => a.isInApp && a != DeviceAction.ask),
       // Native actions: only what this platform reported it can do.
       ...?caps?.map(DeviceActionX.fromId).whereType<DeviceAction>(),
     };

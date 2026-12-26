@@ -45,6 +45,8 @@ class C {
   static const red = Color(0xFFFF5C63);
   static const teal = Color(0xFF14B8A6);
   static const yellow = Color(0xFFEAB308);
+  /// The strap's Ask, and the button on its pages (dark ink on it).
+  static const amber = Color(0xFFFFC46B);
   static const pink = Color(0xFFEC4899);
   static const indigo = Color(0xFF6366F1);
 
@@ -130,7 +132,8 @@ class C {
   /// Every accent the contrast test sweeps. Adding a colour above without
   /// adding it here means it ships unverified.
   static const all = <Color>[
-    green, greenD, blue, purple, orange, red, teal, yellow, pink, indigo,
+    green, greenD, blue, purple, orange, red, teal, yellow, amber, pink,
+    indigo,
     sky, blueSoft,
     domHome, domSleep, domHealth, domFood, domMove, domMind,
   ];
