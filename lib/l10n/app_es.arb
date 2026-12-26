@@ -4833,5 +4833,6 @@
   "gesturesGlassesLater": "Aún no se pueden conectar. Previsto para una versión posterior.",
   "workoutWeekAverage": "Media {value}",
   "@workoutWeekAverage": {"placeholders": {"value": {"type": "String"}}},
-  "workoutStrengthTitle": "Fuerza"
+  "workoutStrengthTitle": "Fuerza",
+  "homeNightSettling": "Listo más o menos una hora después de despertarte, cuando la banda se haya sincronizado."
 }

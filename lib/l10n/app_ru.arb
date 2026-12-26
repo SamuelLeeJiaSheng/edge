@@ -10603,5 +10603,6 @@
   "gesturesGlassesLater": "Пока не подключаются. Запланировано в следующей версии.",
   "workoutWeekAverage": "В среднем {value}",
   "@workoutWeekAverage": {"placeholders": {"value": {"type": "String"}}},
-  "workoutStrengthTitle": "Сила"
+  "workoutStrengthTitle": "Сила",
+  "homeNightSettling": "Будет готово примерно через час после пробуждения, когда браслет синхронизируется."
 }

@@ -4833,5 +4833,6 @@
   "gesturesGlassesLater": "अभी कनेक्ट नहीं हो सकता। आगे के संस्करण में आएगा।",
   "workoutWeekAverage": "औसत {value}",
   "@workoutWeekAverage": {"placeholders": {"value": {"type": "String"}}},
-  "workoutStrengthTitle": "ताकत"
+  "workoutStrengthTitle": "ताकत",
+  "homeNightSettling": "जागने के लगभग एक घंटे बाद, बैंड सिंक होने पर तैयार।"
 }

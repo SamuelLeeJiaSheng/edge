@@ -18440,5 +18440,6 @@
   "gesturesGlassesLater": "ยังเชื่อมต่อไม่ได้ วางแผนไว้ในรุ่นถัดไป",
   "workoutWeekAverage": "เฉลี่ย {value}",
   "@workoutWeekAverage": {"placeholders": {"value": {"type": "String"}}},
-  "workoutStrengthTitle": "ความแข็งแรง"
+  "workoutStrengthTitle": "ความแข็งแรง",
+  "homeNightSettling": "พร้อมประมาณหนึ่งชั่วโมงหลังตื่นนอน เมื่อสายรัดซิงค์แล้ว"
 }

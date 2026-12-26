@@ -4819,5 +4819,6 @@
   "gesturesGlassesLater": "Ainda não conecta. Previsto para uma versão futura.",
   "workoutWeekAverage": "Média {value}",
   "@workoutWeekAverage": {"placeholders": {"value": {"type": "String"}}},
-  "workoutStrengthTitle": "Força"
+  "workoutStrengthTitle": "Força",
+  "homeNightSettling": "Pronto cerca de uma hora depois de acordar, quando a pulseira sincronizar."
 }

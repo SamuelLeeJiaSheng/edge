@@ -4835,5 +4835,6 @@
   "gesturesGlassesLater": "Non ancora collegabili. Previsti in una versione futura.",
   "workoutWeekAverage": "Media {value}",
   "@workoutWeekAverage": {"placeholders": {"value": {"type": "String"}}},
-  "workoutStrengthTitle": "Forza"
+  "workoutStrengthTitle": "Forza",
+  "homeNightSettling": "Pronto circa un’ora dopo il risveglio, quando la fascia si è sincronizzata."
 }

@@ -4833,5 +4833,6 @@
   "gesturesGlassesLater": "暂时无法连接，计划在后续版本支持。",
   "workoutWeekAverage": "平均 {value}",
   "@workoutWeekAverage": {"placeholders": {"value": {"type": "String"}}},
-  "workoutStrengthTitle": "力量"
+  "workoutStrengthTitle": "力量",
+  "homeNightSettling": "醒来约一小时后、手环同步完成即可查看。"
 }

@@ -705,7 +705,8 @@ void main() {
       expect(find.text('6h 00m'), findsOneWidget);
       expect(find.byKey(const ValueKey('home-note:provisional:sleep')),
           findsOneWidget);
-      expect(find.text('Finishing up'), findsOneWidget);
+      expect(find.text('Finishing up'), findsNWidgets(2),
+          reason: 'the recovery ring and the sleep note say one thing');
       // 360 of a 462 need is 78% — under the 85% that presses, but a number
       // that can still move is never something to press on.
       expect(find.byKey(const ValueKey('home-why:sleep')), findsNothing);

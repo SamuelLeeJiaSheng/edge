@@ -4833,5 +4833,6 @@
   "gesturesGlassesLater": "Noch nicht verbindbar. Für eine spätere Version geplant.",
   "workoutWeekAverage": "Durchschnitt {value}",
   "@workoutWeekAverage": {"placeholders": {"value": {"type": "String"}}},
-  "workoutStrengthTitle": "Kraft"
+  "workoutStrengthTitle": "Kraft",
+  "homeNightSettling": "Etwa eine Stunde nach dem Aufwachen fertig, sobald dein Band synchronisiert ist."
 }

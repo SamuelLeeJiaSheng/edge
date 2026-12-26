@@ -72,7 +72,10 @@ import '../../state/locale_controller.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:openstrap_analytics/onehz.dart'
-    show quietHrrMinDays, readinessCompositeMinBaseline;
+    show
+        quietHrrMinDays,
+        readinessCompositeMinBaseline,
+        readinessCompositeMinInputs;
 import '../../models/metric.dart';
 import '../../models/payloads.dart' show todayHeadlineOf;
 import '../../notify/notification_prefs.dart' show NotificationPrefs;
@@ -1764,6 +1767,27 @@ class _RingState {
 
 /// [noScores] (Vitals only) measures the sleep ring against your average time
 /// asleep instead of a need.
+/// Nights recorded toward recovery's first score, last night included, off the
+/// composite's own refusal. Null when it refused for anything but too few
+/// nights: that has its own sentence.
+int? _nightsTowardRecovery(HomeData d) {
+  final diag = d.absentDiag;
+  if (diag == null || !'${diag['note']}'.startsWith('need_inputs:')) return null;
+  // It scores once two of these have enough earlier nights, so the second best
+  // is the one being waited for. The same reading as
+  // [readinessInputShortfallNote].
+  final prior = [
+    for (final key in const ['hrv', 'rhr', 'resp'])
+      if (diag[key] case {'value': true} && final e)
+        (e['baseline_n'] as num?)?.toInt() ?? 0,
+  ]..sort((a, b) => b.compareTo(a));
+  if (prior.length < readinessCompositeMinInputs ||
+      prior[1] >= readinessCompositeMinBaseline) {
+    return null;
+  }
+  return prior[1] + 1;
+}
+
 _RingState _ringOf(HomeRingKind k, HomeData d, AppLocalizations? l,
     {bool noScores = false,
 }) {
@@ -1789,6 +1813,28 @@ _RingState _ringOf(HomeRingKind k, HomeData d, AppLocalizations? l,
             frac: (v / 100).clamp(0.0, 1.0),
             provisional: true,
         );
+      }
+      if (v == null && d.recoveryState == 'provisional') {
+        // The night is in but its end is not confirmed, so nothing is refused
+        // yet: "Not scored" would read as a verdict on it.
+        return _RingState(k, l?.homeRingRecovery ?? 'Recovery',
+            LucideIcons.batteryCharging, C.green,
+            value: l?.homeRecoveryFinishingUp ?? 'Finishing up',
+            why: l?.homeNightSettling ??
+                'Ready about an hour after you wake up, once your band has '
+                    'synced.',
+        );
+      }
+      if (v == null && baselineCountsFromNote(d.readiness.note) == null) {
+        final nights = _nightsTowardRecovery(d);
+        if (nights != null) {
+          return _gap(k, l?.homeRingRecovery ?? 'Recovery',
+              LucideIcons.batteryCharging, C.green,
+              Metric(
+                  note: 'need_baseline:have=$nights,'
+                      'need=$readinessCompositeMinBaseline'),
+              '', l);
+        }
       }
       return v == null
           ? _gap(k, l?.homeRingRecovery ?? 'Recovery', LucideIcons.batteryCharging,

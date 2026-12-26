@@ -137,4 +137,49 @@ void main() {
     final other = await HomeData.loadForDay(_Repo('2026-12-19'), '2026-12-20');
     expect(other.graph.hasCurve, isFalse);
   });
+
+  group('the first nights', () {
+    testWidgets('an unconfirmed night is finishing up, not refused', (t) async {
+      await _pump(
+          t,
+          RingTrio(
+              d: HomeData(
+                  sleepMin: _m(449),
+                  sleepProvisional: true,
+                  recoveryState: 'provisional')));
+      expect(find.text('Not scored'), findsNothing);
+      expect(find.text('Finishing up'), findsWidgets);
+      expect(find.textContaining('about an hour after you wake up'),
+          findsOneWidget);
+    });
+
+    testWidgets('a confirmed first night counts as one of fourteen',
+        (t) async {
+      await _pump(
+          t,
+          RingTrio(
+              d: HomeData(sleepMin: _m(449), recoveryState: 'final', absentDiag: const {
+            'note': 'need_inputs:have=0,need=2,weight=0,need_weight=0.5',
+            'hrv': {'value': true, 'baseline_n': 0},
+            'rhr': {'value': true, 'baseline_n': 0},
+            'resp': {'value': true, 'baseline_n': 0},
+          })));
+      expect(find.text('Not scored'), findsNothing);
+      expect(find.text('1 of 14 nights'), findsOneWidget);
+    });
+
+    testWidgets('a refusal that is not about nights is not counted as one',
+        (t) async {
+      await _pump(
+          t,
+          RingTrio(
+              d: HomeData(sleepMin: _m(449), recoveryState: 'final', absentDiag: const {
+            'note': 'need_inputs:have=1,need=2,weight=0.2,need_weight=0.5',
+            'hrv': {'value': false, 'baseline_n': 20},
+            'rhr': {'value': true, 'baseline_n': 20},
+          })));
+      expect(find.text('Not scored'), findsOneWidget);
+      expect(find.textContaining('of 14 nights'), findsNothing);
+    });
+  });
 }

@@ -4833,5 +4833,6 @@
   "gesturesGlassesLater": "Connexion pas encore possible. Prévue dans une version ultérieure.",
   "workoutWeekAverage": "Moyenne {value}",
   "@workoutWeekAverage": {"placeholders": {"value": {"type": "String"}}},
-  "workoutStrengthTitle": "Force"
+  "workoutStrengthTitle": "Force",
+  "homeNightSettling": "Prêt environ une heure après le réveil, une fois le bracelet synchronisé."
 }

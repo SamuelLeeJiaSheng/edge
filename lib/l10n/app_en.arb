@@ -20973,5 +20973,9 @@
   "workoutStrengthTitle": "Strength",
   "@workoutStrengthTitle": {
     "description": "Redesigned screens: Strength"
+  },
+  "homeNightSettling": "Ready about an hour after you wake up, once your band has synced.",
+  "@homeNightSettling": {
+    "description": "Why recovery has no number yet on a morning whose night is still being confirmed."
   }
 }
