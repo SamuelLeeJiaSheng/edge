@@ -12,6 +12,7 @@ import 'package:openstrap_edge/data/day_label.dart';
 import 'package:openstrap_edge/data/db.dart';
 import 'package:openstrap_edge/integrations/strap_note.dart';
 import 'package:openstrap_edge/state/prefs.dart';
+import 'package:openstrap_edge/ui2/trend.dart' show UsualRange;
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -107,6 +108,63 @@ void main() {
       expect(strapNoteLines(v, share: {NoteShare.activity}, today: true),
           [('Strain so far', '11.4 out of 21')]);
     });
+
+    test('the usual range stands beside the number, in its own unit', () {
+      final lines = strapNoteLines(
+        const {'tst_min': 460, 'efficiency': 91.4, 'rmssd': 62, 'nap_min': 0},
+        share: all,
+        usual: const {'tst_min': UsualRange(400, 480), 'rmssd': UsualRange(50, 70)},
+      );
+      expect(lines, [
+        ('Slept', '7h 40m (usual 6h 40m to 8h 0m)'),
+        ('Sleep efficiency', '91%'),
+        ('HRV', '62 ms (usual 50 to 70 ms)'),
+      ]);
+    });
+
+    test('a workout says its heart rate zones only when it has them', () {
+      String line(List<num> z) => strapNoteLines(const {}, share: all, workouts: [
+            (type: 'running', minutes: 42, avgHr: 153, zoneMin: z)
+          ]).single.$2;
+      expect(line(const []), 'running, 42m, average 153 bpm');
+      expect(line(const [2, 5.4, 20, 10, 0]),
+          'running, 42m, average 153 bpm, minutes in heart rate zones 1 to 5: 2, 5, 20, 10, 0');
+    });
+  });
+
+  test('a usual range needs two weeks of days before it is written', () async {
+    Future<void> fill(int n) async {
+      for (var i = 1; i <= n; i++) {
+        await day(dayLabelBefore(today, i)!, {'steps': 8000.0 + 100 * i, 'rmssd': 60.0 + i});
+      }
+    }
+
+    String stepsLine(Map<String, List<(String, String)>> m) =>
+        m[yesterday]!.firstWhere((l) => l.$1 == 'Steps').$2;
+    await fill(10);
+    expect(stepsLine(await StrapNote.linesByDay(days: 7)), '8100');
+    await fill(20);
+    final m = await StrapNote.linesByDay(days: 7);
+    expect(stepsLine(m), matches(RegExp(r'^8100 \(usual \d+ to \d+\)$')));
+    expect(m[yesterday]!.firstWhere((l) => l.$1 == 'HRV').$2, '61 ms',
+        reason: 'HRV has a baseline of its own; without it there is no range');
+  });
+
+  test('HRV takes the range of the baseline stored with its day', () async {
+    await LocalDb.putDayResult(
+        dayId: yesterday,
+        algoVersion: kAlgoVersion,
+        payloadJson: jsonEncode({
+          'date': yesterday,
+          'baselines': {
+            'hrv': {'baseline': 60, 'spread': 8, 'n_valid': 20}
+          },
+        }),
+        windowJson: '{}',
+        series: {'rmssd': 62});
+    final m = await StrapNote.linesByDay(days: 7);
+    expect(m[yesterday]!.firstWhere((l) => l.$1 == 'HRV').$2,
+        matches(RegExp(r'^62 ms \(usual \d+ to \d+ ms\)$')));
   });
 
   test('writes one note a day, in place, and only when it changed', () async {

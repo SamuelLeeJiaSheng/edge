@@ -207,6 +207,8 @@ List<({DateTime start, DateTime end, int steps})> healthStepSpans(
   return [
     for (final s in spans)
       if (s is Map &&
+          // The phone writes its own hours to the store itself.
+          s['from_band'] != false &&
           s['start_ts'] is int &&
           s['end_ts'] is int &&
           s['steps'] is int &&

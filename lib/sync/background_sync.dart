@@ -39,6 +39,7 @@ import '../data/db.dart';
 import '../ecg/ecg_guard_store.dart';
 import '../ecg/ecg_recovery.dart';
 import '../ecg/ecg_transport.dart';
+import '../integrations/strap_note.dart';
 import '../notify/notification_center.dart';
 import '../notify/notification_event.dart';
 import '../state/alarm_schedule.dart';
@@ -545,6 +546,7 @@ Future<bool> runHeadlessSync({BandLease? lease}) async {
         log: (l) => debugPrint('[bgsync-derive] $l'),
         background: true,
       ).run(await loadHeadlessProfile());
+      await StrapNote.writeAfterDerive();
     } catch (e) {
       debugPrint('[bgsync] derive skipped: $e');
     }

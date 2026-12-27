@@ -34,6 +34,7 @@ import '../compute/derivation_engine.dart';
 import '../compute/profile.dart';
 import '../ble/ios_ble_restore.dart';
 import '../data/local_repository_impl.dart';
+import '../integrations/strap_note.dart';
 import '../widget/widget_service.dart';
 import 'background_sync.dart';
 import 'headless_gate.dart';
@@ -152,5 +153,6 @@ class IosBgTask {
     await WidgetService.refresh(
       LocalRepositoryImpl(getProfileMap: () => profile.toMap()),
     );
+    await StrapNote.writeAfterDerive();
   }
 }

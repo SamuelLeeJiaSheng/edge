@@ -136,8 +136,15 @@ void main() {
           lines: strapNoteLines(const {
             'tst_min': 460, 'deep_min': 80, 'rem_min': 95, 'light_min': 285,
             'rmssd': 62, 'rhr': 54, 'readiness': 68, 'strain': 11.4,
-            'steps': 6140,
-          }, share: NoteShare.values.toSet(), today: true)),
+            'steps': 6140, 'efficiency': 93, 'awakenings': 1, 'stress': 84,
+            'resp_rate': 14.4, 'active_min': 72, 'calories': 610,
+            'calories_total': 2240,
+          }, share: NoteShare.values.toSet(), today: true, usual: const {
+            'tst_min': UsualRange(410, 480), 'rmssd': UsualRange(54, 70),
+            'rhr': UsualRange(52, 57), 'steps': UsualRange(5200, 9800),
+          }, workouts: const [
+            (type: 'running', minutes: 42, avgHr: 153, zoneMin: [2, 5, 20, 12, 3]),
+          ])),
       'settings': () => AskSettings(
           app: AskApp.claude,
           me: 'Strap New',

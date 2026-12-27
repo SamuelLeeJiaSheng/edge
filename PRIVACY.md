@@ -281,8 +281,12 @@ configure:
   access when you turn it on.
 - **Your numbers in a calendar** — off until you pick a calendar. The App then
   writes one all-day event a day, "Strap numbers", with the parts you leave
-  on: sleep, recovery (HRV, resting heart rate, breathing rate) and activity
-  (strain, steps, each workout's type, length and average heart rate). Your
+  on: sleep (times, stages, efficiency, awakenings, naps), recovery (score,
+  HRV, resting heart rate, breathing rate, stress index) and activity (strain,
+  steps, movement, energy, and each workout's type, length, average heart rate
+  and minutes in each heart rate zone), with your own usual range beside a
+  number once there is one. It is written after a sync, also when a sync runs
+  in the background. Your
   phone hands it to that calendar's own account, so Google, Apple or whoever
   runs the account stores it, and anyone or any AI app you let into that
   account can read it, with the rest of your calendars. Never written: your

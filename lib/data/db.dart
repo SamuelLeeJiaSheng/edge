@@ -11640,6 +11640,22 @@ class LocalDb {
     );
   }
 
+  /// The served day's personal baselines (`baselines` in its bundle), or null.
+  static Future<Map<String, dynamic>?> storedBaselines(String dayId) async {
+    final db = await instance;
+    if (!await hasJson1(db)) return null;
+    final rows = await db.rawQuery(
+      'SELECT CASE WHEN json_valid(payload_json) THEN '
+      "json_extract(payload_json, '\$.baselines') END AS b "
+      'FROM day_result WHERE day_id = ? AND algo_version <= ? AND skipped = 0 '
+      'ORDER BY algo_version DESC LIMIT 1',
+      [dayId, _servedAlgoCeiling],
+    );
+    final b = rows.firstOrNull?['b'];
+    final m = b is String ? jsonDecode(b) : null;
+    return m is Map ? m.cast<String, dynamic>() : null;
+  }
+
   /// When the served night of [dayId] began and ended, or null. json_extract, so
   /// the bundle is never decoded here.
   static Future<({int onsetMs, int offsetMs})?> storedNight(String dayId) async {

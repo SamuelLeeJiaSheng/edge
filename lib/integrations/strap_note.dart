@@ -9,6 +9,7 @@
 // line the user pastes into their AI app names the event by this title.
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:device_calendar/device_calendar.dart';
 import 'package:flutter/foundation.dart';
@@ -20,12 +21,13 @@ import '../data/served_readiness.dart';
 import '../notify/notification_service.dart';
 import '../state/prefs.dart';
 import '../state/vitals_only.dart';
+import '../ui2/trend.dart' show UsualRange, usualRangeFor;
 
 /// What the user lets into the note.
 enum NoteShare { sleep, recovery, activity }
 
 /// One finished workout, as the note tells it.
-typedef NoteWorkout = ({String type, int? minutes, int? avgHr});
+typedef NoteWorkout = ({String type, int? minutes, int? avgHr, List<num> zoneMin});
 
 String _hm(num min) {
   final m = min.round();
@@ -35,38 +37,56 @@ String _hm(num min) {
 String _clock(int ms) =>
     DateFormat('HH:mm', 'en').format(DateTime.fromMillisecondsSinceEpoch(ms));
 
-/// The note as label and value. [v] is `metric_series` key to value. A value
-/// that was not measured has no line, never a zero.
+/// The note as label and value. [v] is `metric_series` key to value, [usual]
+/// the same keys to the wearer's own range, once the app has one. A value that
+/// was not measured has no line, never a zero.
 List<(String, String)> strapNoteLines(
   Map<String, double> v, {
   required Set<NoteShare> share,
+  Map<String, UsualRange> usual = const {},
   ({int onsetMs, int offsetMs})? night,
   List<NoteWorkout> workouts = const [],
   bool today = false,
 }) {
+  String? show(String k, String Function(double) f, String unit) {
+    final x = v[k], u = usual[k];
+    if (x == null) return null;
+    return '${f(x)}$unit${u == null ? '' : ' (usual ${f(u.lo)} to ${f(u.hi)}$unit)'}';
+  }
+
   String? n(String k, String unit, [int digits = 0]) =>
-      v[k] == null ? null : '${v[k]!.toStringAsFixed(digits)}$unit';
-  String? min(String k) => v[k] == null ? null : _hm(v[k]!);
+      show(k, (x) => x.toStringAsFixed(digits), unit);
+  String? min(String k) => show(k, _hm, '');
   final soFar = today ? ' so far' : '';
   final slept = (v['tst_min'] ?? 0) > 0;
   final all = <(String, String?)>[
-    if (share.contains(NoteShare.sleep) && slept) ...[
-      ('Slept', min('tst_min')),
-      ('Asleep and awake at',
-          night == null ? null : '${_clock(night.onsetMs)} to ${_clock(night.offsetMs)}'),
-      ('Deep sleep, estimated', min('deep_min')),
-      ('REM sleep, estimated', min('rem_min')),
-      ('Light sleep, estimated', min('light_min')),
+    if (share.contains(NoteShare.sleep)) ...[
+      if (slept) ...[
+        ('Slept', min('tst_min')),
+        ('Asleep and awake at',
+            night == null ? null : '${_clock(night.onsetMs)} to ${_clock(night.offsetMs)}'),
+        ('Deep sleep, estimated', min('deep_min')),
+        ('REM sleep, estimated', min('rem_min')),
+        ('Light sleep, estimated', min('light_min')),
+        ('Sleep efficiency', n('efficiency', '%')),
+        ('Awakenings of 5 min or more', n('awakenings', '')),
+        ('Time to fall asleep, estimated', min('sol_min')),
+      ],
+      if ((v['nap_min'] ?? 0) > 0) ('Naps', min('nap_min')),
     ],
     if (share.contains(NoteShare.recovery)) ...[
       ('Recovery', n('readiness', ' out of 100')),
       ('HRV', n('rmssd', ' ms')),
-      ('Resting heart rate', n('rhr', ' bpm')),
+      ('Resting heart rate (lowest 30 min)', n('rhr', ' bpm')),
       ('Breathing rate', n('resp_rate', ' per minute', 1)),
+      ('Stress index (lower is calmer)', n('stress', '')),
     ],
     if (share.contains(NoteShare.activity)) ...[
       ('Strain$soFar', n('strain', ' out of 21', 1)),
       ('Steps$soFar', n('steps', '')),
+      ('Movement$soFar', min('active_min')),
+      ('Active energy$soFar, estimated', n('calories', ' kcal')),
+      ('Total energy$soFar, estimated', n('calories_total', ' kcal')),
       for (final w in workouts)
         (
           'Workout',
@@ -74,6 +94,9 @@ List<(String, String)> strapNoteLines(
             w.type.replaceAll('_', ' '),
             if (w.minutes != null) _hm(w.minutes!),
             if (w.avgHr != null) 'average ${w.avgHr} bpm',
+            if (w.zoneMin.any((z) => z > 0))
+              'minutes in heart rate zones 1 to ${w.zoneMin.length}: '
+                  '${[for (final z in w.zoneMin) z.round()].join(', ')}',
           ].join(', ')
         ),
     ],
@@ -180,8 +203,9 @@ class StrapNote {
 
   static DateTime? _lastAuto;
 
-  /// After each derive pass. Light passes come every few minutes; a calendar
-  /// account does not need every step, so at most one write in 15 minutes.
+  /// After each derive pass, the app open or not. Light passes come every few
+  /// minutes; a calendar account does not need every step, so at most one
+  /// write in 15 minutes.
   static Future<void> writeAfterDerive() async {
     await Prefs.ensureLoaded();
     final now = DateTime.now();
@@ -283,7 +307,28 @@ class StrapNote {
     ];
   }
 
-  static const _overnight = ['tst_min', 'deep_min', 'rem_min', 'light_min', 'rmssd', 'rhr', 'resp_rate'];
+  static const _overnight = [
+    'tst_min', 'deep_min', 'rem_min', 'light_min', 'efficiency', 'awakenings', //
+    'sol_min', 'rmssd', 'rhr', 'resp_rate', 'stress',
+  ];
+  static const _daily = ['strain', 'steps', 'active_min', 'calories', 'calories_total', 'nap_min'];
+
+  /// Series key to the name the app's own usual-range rule knows it by. Only
+  /// what a page of the app also shows a usual range for.
+  static const _usualKeys = {
+    'tst_min': 'sleep',
+    'deep_min': 'deep',
+    'rem_min': 'rem',
+    'efficiency': 'efficiency',
+    'rmssd': 'hrv',
+    'rhr': 'resting_hr',
+    'resp_rate': 'resp_rate',
+    'stress': 'stress',
+    'strain': 'strain',
+    'steps': 'steps',
+    'active_min': 'active_min',
+    'calories': 'calories',
+  };
 
   /// What each of the last [days] days says, by day label. The numbers the
   /// app's own screens serve: own-measured only, a night still being worked
@@ -291,23 +336,31 @@ class StrapNote {
   static Future<Map<String, List<(String, String)>>> linesByDay({required int days}) async {
     final today = todayLabel();
     final from = dayLabelBefore(today, days - 1)!;
+    // Far enough back for the oldest note's own usual range.
+    final history = dayLabelBefore(from, 60)!;
     final scores = !await VitalsOnlyMode.stored();
-    final v = <String, Map<String, double>>{};
+    final series = <String, Map<String, double>>{};
     void add(String key, List<Map<String, Object?>> rows) {
+      final m = series[key] = {};
       for (final r in rows) {
         final x = (r['value'] as num?)?.toDouble();
-        if (x != null && x.isFinite) (v[r['date'] as String] ??= {})[key] = x;
+        if (x != null && x.isFinite) m[r['date'] as String] = x;
       }
     }
 
     for (final k in _overnight) {
-      add(k, await servedOvernightRows(k, from));
+      if (scores || !isScoreKey(k)) add(k, await servedOvernightRows(k, history));
     }
-    if (scores) {
-      add('readiness', await servedReadinessRows(from));
-      add('strain', await LocalDb.metricSeries('strain', from: from, measuredOnly: true));
+    if (scores) add('readiness', await servedReadinessRows(from));
+    for (final k in _daily) {
+      if (scores || !isScoreKey(k)) {
+        add(k, await LocalDb.metricSeries(k, from: history, measuredOnly: true));
+      }
     }
-    add('steps', await LocalDb.metricSeries('steps', from: from, measuredOnly: true));
+    final v = <String, Map<String, double>>{};
+    series.forEach((k, m) => m.forEach((day, x) {
+          if (day.compareTo(from) >= 0) (v[day] ??= {})[k] = x;
+        }));
 
     final workouts = <String, List<NoteWorkout>>{};
     final fromSec = localDayStartSec(from) ?? 0;
@@ -321,15 +374,43 @@ class StrapNote {
         type: '${s['type']}',
         minutes: (s['duration_min'] as num?)?.toInt(),
         avgHr: (s['avg_hr'] as num?)?.toInt(),
+        zoneMin: _zones(s['zone_min_json']),
       ));
     }
     return {
       for (final day in {...v.keys, ...workouts.keys})
         day: strapNoteLines(v[day] ?? const {},
             share: share,
+            usual: await _usual(day, v[day] ?? const {}, series),
             night: v[day]?['tst_min'] == null ? null : await LocalDb.storedNight(day),
             workouts: workouts[day] ?? const [],
             today: day == today),
     };
+  }
+
+  static List<num> _zones(Object? json) {
+    try {
+      final z = json is String ? jsonDecode(json) : null;
+      return z is List ? z.whereType<num>().toList() : const [];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// The app's usual ranges for [day]'s values, from that day and the days
+  /// before it. A key without enough days, or without a baseline, has none.
+  static Future<Map<String, UsualRange>> _usual(String day, Map<String, double> values,
+      Map<String, Map<String, double>> series) async {
+    if (values.isEmpty) return const {};
+    final baselines = await LocalDb.storedBaselines(day);
+    final out = <String, UsualRange>{};
+    for (final k in values.keys) {
+      final name = _usualKeys[k];
+      if (name == null) continue;
+      final days = [for (final d in series[k]!.keys) if (d.compareTo(day) <= 0) d]..sort();
+      final r = usualRangeFor(name, [for (final d in days) series[k]![d]!], baselines);
+      if (r != null) out[k] = r;
+    }
+    return out;
   }
 }

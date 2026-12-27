@@ -1728,10 +1728,15 @@ class LocalRepositoryImpl extends LocalRepository {
             _localDayEndSec(date) - 1,
           );
     if (counter != null) {
+      // Hours the check gave to the phone (step_reconcile.dart).
+      final fromPhone = [
+        for (final s in counter)
+          if (s is Map && s['from_band'] == false) (s['steps'] as num).toInt(),
+      ].fold(0, (a, b) => a + b);
       return {
         'total': dayTotal ?? 0,
-        'strap': dayTotal ?? 0,
-        'phone': 0,
+        'strap': (dayTotal ?? 0) - fromPhone,
+        'phone': fromPhone,
         'day_total': dayTotal,
         'day_source': 'strap_counter',
         'note': st?['note'] as String?,
@@ -1740,7 +1745,9 @@ class LocalRepositoryImpl extends LocalRepository {
             if (s is Map && s['start_ts'] is num && s['end_ts'] is num)
               {
                 ...s,
-                'source': LocalDb.kStepSourceBand,
+                'source': s['from_band'] == false
+                    ? LocalDb.kStepSourcePhone
+                    : LocalDb.kStepSourceBand,
                 'activity': _sessionOver(
                   sessions,
                   (s['start_ts'] as num).toInt(),

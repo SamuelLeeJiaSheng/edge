@@ -996,6 +996,31 @@ int? _creditedCounterDelta(
   return delta > 0 ? delta : 0;
 }
 
+/// The credited deltas of [counterDeltasFromSubstrate] one by one, each over
+/// the time between its two records. Null when that is null.
+List<({int startTs, int endTs, int steps})>? counterSteps(
+  Substrate sub, {
+  required int? cumulativeCounterModulus,
+  int maxStepsPerSecond = 5,
+}) {
+  final wrap = cumulativeCounterModulus;
+  if (wrap == null || wrap <= 0) return null;
+  final out = <({int startTs, int endTs, int steps})>[];
+  int? prev, prevTs;
+  for (var i = 0; i < sub.length; i++) {
+    final c = sub.stepCounterAt(i);
+    if (c == null) continue;
+    final ts = sub.tsSec[i];
+    if (prev != null && ts > prevTs!) {
+      final d = _creditedCounterDelta(prev, c, ts - prevTs, wrap, maxStepsPerSecond);
+      if (d != null && d > 0) out.add((startTs: prevTs, endTs: ts, steps: d));
+    }
+    prev = c;
+    prevTs = ts;
+  }
+  return prev == null ? null : out;
+}
+
 /// Counter ticks inside each `[start, end)` window, credited like
 /// [counterDeltasFromSubstrate]. A window's entry is null when the counter did
 /// not see it end to end: no record within [maxGapSec] of an edge, or a record

@@ -86,6 +86,18 @@ void main() {
     expect(attempts, 3, reason: 'done once confirmed');
   });
 
+  test('an hour the phone counted is left to the phone', () {
+    Map<String, Object> at(int t, {required bool band}) =>
+        {'start_ts': t, 'end_ts': t + 3600, 'steps': 500, 'from_band': band};
+    final out = healthStepSpans({
+      'steps': {
+        'source': 'strap_counter',
+        'spans': [at(1780000000, band: true), at(1780003600, band: false)],
+      },
+    });
+    expect(out, hasLength(1));
+  });
+
   test('only strap counter steps are exported', () {
     const span = {'start_ts': 1000, 'end_ts': 4600, 'steps': 30};
     final out = healthStepSpans({

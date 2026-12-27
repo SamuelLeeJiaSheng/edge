@@ -21256,7 +21256,7 @@
   "@numSleep": {
     "description": "Daily calendar note: numSleep"
   },
-  "numSleepSub": "Length, stages, bed and wake",
+  "numSleepSub": "Length, stages, efficiency, naps",
   "@numSleepSub": {
     "description": "Daily calendar note: numSleepSub"
   },
@@ -21264,7 +21264,7 @@
   "@numRecovery": {
     "description": "Daily calendar note: numRecovery"
   },
-  "numRecoverySub": "Score, HRV, resting heart rate",
+  "numRecoverySub": "Score, HRV, resting heart rate, stress",
   "@numRecoverySub": {
     "description": "Daily calendar note: numRecoverySub"
   },
@@ -21272,7 +21272,7 @@
   "@numActivity": {
     "description": "Daily calendar note: numActivity"
   },
-  "numActivitySub": "Strain, steps, workouts with heart rate",
+  "numActivitySub": "Strain, steps, energy, workouts",
   "@numActivitySub": {
     "description": "Daily calendar note: numActivitySub"
   },

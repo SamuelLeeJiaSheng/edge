@@ -94,6 +94,7 @@ import 'derive_prepare.dart';
 import 'hr_dip_baseline.dart';
 import 'onehz_pipeline.dart';
 import 'step_cadence.dart';
+import 'step_reconcile.dart';
 import 'profile.dart';
 import 'substrate.dart';
 import 'vendor_sleep.dart';
@@ -2122,7 +2123,13 @@ import 'vendor_sleep.dart';
 // leaves out saved workouts and moving minutes. `hr_dip` / `dip_pct` move and
 // are fixed from the moment the night is scored; with no HR from the day before
 // (first day of wear, pruned raw) the dip is absent. Nothing else moves.
-const int kAlgoVersion = 158;
+// 158 → 159: where the phone was with the wearer, a strap_counter day is counted
+// hour by hour (step_reconcile.dart): the larger of the phone's count and the
+// chip minutes that look like walking. Hand work (piano, dishes) no longer
+// stands as steps because the chip's day total was the larger. `steps.value`,
+// `by_source` and `spans` (which gain `from_band`) move on days with phone
+// hours; days without them, gen4 days and everything else stay.
+const int kAlgoVersion = 159;
 
 /// First algo version whose gen4 skin temp comes from u16@72. Older gen4 (or
 /// unstamped) days hold u16@68 counts and stay out of baselines and records.
@@ -8161,6 +8168,7 @@ class DerivationEngine {
         liveStepsReal: liveSteps.total,
         liveStepsFromStrap: liveSteps.strap,
         wearableSteps: await wearableDaySteps(daySub, day.date),
+        phoneHours: await LocalDb.phoneCoverageForDay(day.date),
         counterProfile: counterProfile,
         counterWearing: counterWearing,
         // The same resolution's credited spans, so the walking-cadence term
@@ -10338,6 +10346,7 @@ class DerivationEngine {
     int liveStepsReal = 0,
     int liveStepsFromStrap = 0,
     int? wearableSteps,
+    List<PhoneHour> phoneHours = const [],
     int dynHistoryDays = 0,
     List<List<int>> stepSpans = const [],
     /// This day's `sessions` rows (`LocalDb.sessionsInRange`), for the
@@ -10440,6 +10449,7 @@ class DerivationEngine {
       counterProfile: counterProfile,
       counterWearing: counterWearing,
       wearableSteps: wearableSteps,
+      phoneHours: phoneHours,
     );
     // `_stepsAndEnergy` just wrote `steps` — REAL pedometer counts from
     // `live_coverage`, band 100 Hz or phone, never an estimate. `wake` was
@@ -10780,6 +10790,7 @@ class DerivationEngine {
     StepCalibrationProfile? profile,
     int wearing = Wearing.wrist,
     List<({int startTs, int endTs, int steps})>? bandSpans,
+    ReconciledSteps? checked,
   }) {
     // THE SOURCE LADDER, and where each rung is actually decided.
     //
@@ -10807,8 +10818,11 @@ class DerivationEngine {
     final strap = liveStepsFromStrap.clamp(0, liveStepsReal);
     final phone = liveStepsReal - strap;
     final rawBand = counter?.total;
-    final calibratedBand =
-        rawBand == null ? null : applyStepCalibration(rawBand, profile);
+    // With phone hours to check it against, the chip's answer is the checked
+    // one: a wrist at a piano counts more than any pocket, so "the larger day
+    // total" alone always published the hand work.
+    final calibratedBand = checked?.total ??
+        (rawBand == null ? null : applyStepCalibration(rawBand, profile));
     final useBand = calibratedBand != null &&
         calibratedBand > 0 &&
         calibratedBand > liveStepsReal;
@@ -10860,8 +10874,22 @@ class DerivationEngine {
       // When the on-chip counter is the day's answer, WHEN it counted: hourly
       // spans off the counter's own per-record times, scaled by the same
       // factor as `value` and summing to it exactly.
-      if (useBand && !useWearable && bandSpans != null)
-        'spans': _scaleSpans(bandSpans, rawBand!, calibratedBand),
+      if (useBand && !useWearable)
+        if (checked != null)
+          'spans': [
+            for (final s in checked.spans)
+              {
+                'start_ts': s.startTs,
+                'end_ts': s.endTs,
+                'steps': s.steps,
+                'from_band': s.fromBand,
+              },
+          ]
+        else if (bandSpans != null)
+          'spans': _scaleSpans(bandSpans, rawBand!, calibratedBand),
+      // Chip steps in phone hours that did not look like walking.
+      if (useBand && !useWearable && checked != null)
+        'not_walking': checked.dropped,
       // WHICH SENSOR COUNTED WHAT, so a screen can say so instead of implying
       // the phone's count came off the wrist or the other way round. Only the
       // keys that contributed are present — a zero here would read as "that
@@ -10872,6 +10900,14 @@ class DerivationEngine {
               // in `counter_calibration`.
               if (useWearable)
                 'wearable': wearable
+              else if (useBand && checked != null)
+                ...{
+                  for (final band in const [true, false])
+                    if (checked.spans.any((s) => s.fromBand == band))
+                      (band ? 'strap_counter' : 'phone'): checked.spans
+                          .where((s) => s.fromBand == band)
+                          .fold(0, (a, s) => a + s.steps),
+                }
               else if (useBand)
                 'strap_counter': rawBand!
               else ...{
@@ -10921,6 +10957,10 @@ class DerivationEngine {
               ? 'the wearable\'s own daily step count, as it counted it; used '
                   'whole when it counted more than the other sensors, never '
                   'added to them'
+              : useBand && checked != null
+              ? 'the strap\'s own on-chip pedometer checked against your phone '
+                  'hour by hour: where the phone was with you, only strap '
+                  'steps that look like walking count'
               : useBand
               ? 'the strap\'s own on-chip pedometer, summed from its cumulative '
                   'counter; wrapped and reset boundaries contribute nothing '
@@ -10987,6 +11027,7 @@ class DerivationEngine {
     StepCalibrationProfile? counterProfile,
     int counterWearing = Wearing.wrist,
     int? wearableSteps,
+    List<PhoneHour> phoneHours = const [],
   }) {
     try {
       // STEPS FIRST — they depend on NOTHING from the band substrate.
@@ -11019,6 +11060,15 @@ class DerivationEngine {
           daySub,
           cumulativeCounterModulus:
               ana.calibrationFor(_stepCounterModulus, daySub.deviceFamily),
+        ),
+        checked: reconcileCounterWithPhone(
+          daySub,
+          phoneHours,
+          cumulativeCounterModulus:
+              ana.calibrationFor(_stepCounterModulus, daySub.deviceFamily),
+          factor: counterProfile != null && counterProfile.isCalibrated
+              ? counterProfile.factor
+              : 1,
         ),
       );
 
@@ -12845,6 +12895,7 @@ class DerivationEngine {
       liveStepsReal: inp.liveStepsReal,
       liveStepsFromStrap: inp.liveStepsFromStrap,
       wearableSteps: inp.wearableSteps,
+      phoneHours: inp.phoneHours,
       counterProfile: inp.counterProfile,
       counterWearing: inp.counterWearing,
       dynHistoryDays: inp.dynHistoryDays,
@@ -13654,6 +13705,7 @@ class _DayBlocksInput {
   /// null: a whole-day alternative to the windowed sum, like the gen5 chip
   /// counter (`_writeSteps`). Read before the isolate, which has no handle.
   final int? wearableSteps;
+  final List<PhoneHour> phoneHours;
 
   /// The SAME resolution's credited spans, as `[startSec, endSec, steps]` —
   /// the walking-cadence energy term prices wake minutes off these (see
@@ -13731,6 +13783,7 @@ class _DayBlocksInput {
     this.counterWearing = Wearing.wrist,
     this.liveStepsFromStrap = 0,
     this.wearableSteps,
+    this.phoneHours = const [],
     this.stepSpans = const [],
     required this.dynFloorG,
     required this.dynHistoryDays,

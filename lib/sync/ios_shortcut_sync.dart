@@ -11,6 +11,7 @@ import '../ble/ble_state.dart';
 import '../compute/derivation_engine.dart';
 import '../data/db.dart';
 import '../data/local_repository_impl.dart';
+import '../integrations/strap_note.dart';
 import '../state/prefs.dart';
 import '../widget/widget_service.dart';
 import 'background_sync.dart';
@@ -365,6 +366,7 @@ class IosShortcutSync {
     await WidgetService.refresh(
       LocalRepositoryImpl(getProfileMap: () => profile.toMap()),
     );
+    await StrapNote.writeAfterDerive();
     return ShortcutSyncResult('complete', records: task.records);
   }
 
