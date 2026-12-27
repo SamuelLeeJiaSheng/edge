@@ -79,7 +79,7 @@ List<(String, String)> strapNoteLines(
       ('HRV', n('rmssd', ' ms')),
       ('Resting heart rate (lowest 30 min)', n('rhr', ' bpm')),
       ('Breathing rate', n('resp_rate', ' per minute', 1)),
-      ('Stress index (lower is calmer)', n('stress', '')),
+      ('Stress (lower is calmer)', n('stress', ' out of 100')),
     ],
     if (share.contains(NoteShare.activity)) ...[
       ('Strain$soFar', n('strain', ' out of 21', 1)),

@@ -282,7 +282,7 @@ configure:
 - **Your numbers in a calendar** — off until you pick a calendar. The App then
   writes one all-day event a day, "Strap numbers", with the parts you leave
   on: sleep (times, stages, efficiency, awakenings, naps), recovery (score,
-  HRV, resting heart rate, breathing rate, stress index) and activity (strain,
+  HRV, resting heart rate, breathing rate, stress) and activity (strain,
   steps, movement, energy, and each workout's type, length, average heart rate
   and minutes in each heart rate zone), with your own usual range beside a
   number once there is one. It is written after a sync, also when a sync runs
