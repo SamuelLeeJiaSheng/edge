@@ -449,6 +449,21 @@ void main() {
       'within the behind-gap but rows persisted → continues (#451 stale newest)',
       () => expect(cont(strapNewest: 1100, frontier: 1000, rows: 30), isTrue),
     );
+    test('a continuation that banked under a burst was the last of it', () {
+      bool next(int rows, {int newest = 1100}) =>
+          BackfillContinuation.shouldAutoContinue(
+            stillConnected: true,
+            strapNewestTs: newest,
+            ourFrontierTs: 1000,
+            rowsPersistedThisSession: rows,
+            lastTrimAdvanced: true,
+            consecutiveUnproductiveCount: 0,
+            isContinuation: true,
+          );
+      expect(next(7), isFalse);
+      expect(next(60), isTrue);
+      expect(next(7, newest: 5000), isTrue, reason: 'still minutes behind');
+    });
     test(
       'within the behind-gap and no rows → stops',
       () => expect(cont(strapNewest: 1100, frontier: 1000, rows: 0), isFalse),

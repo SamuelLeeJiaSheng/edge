@@ -671,6 +671,9 @@ class BackfillContinuation {
   static const int defaultMaxAutoContinues = 6;
   static const int defaultBehindGapSeconds = 300;
 
+  /// One full burst: a minute of 1 Hz records.
+  static const int caughtUpRows = 60;
+
   /// Ceiling on one continuous auto-continue run, seconds. Rounds that are
   /// making progress no longer spend [defaultMaxAutoContinues], so this is what
   /// bounds the run — which is the right unit anyway, because what actually
@@ -689,6 +692,10 @@ class BackfillContinuation {
   /// more to fetch, so it must not consume the budget — otherwise a single
   /// background wake stops after [maxAutoContinues] rounds no matter how far
   /// behind the strap is, and the backlog outruns the sync.
+  ///
+  /// A round that is itself a continuation ([isContinuation]) and banked less
+  /// than [caughtUpRows] only picked up what was recorded while the one before
+  /// it ran: the strap is caught up, and one more round is an empty request.
   static bool shouldAutoContinue({
     required bool stillConnected,
     required int? strapNewestTs,
@@ -697,6 +704,7 @@ class BackfillContinuation {
     required bool lastTrimAdvanced,
     required int consecutiveUnproductiveCount,
     double elapsedSeconds = 0,
+    bool isContinuation = false,
     int maxAutoContinues = defaultMaxAutoContinues,
     int behindGapSeconds = defaultBehindGapSeconds,
     int maxAutoContinueSeconds = defaultMaxAutoContinueSeconds,
@@ -708,7 +716,7 @@ class BackfillContinuation {
     if (strapNewestTs != null && ourFrontierTs != null) {
       if ((strapNewestTs - ourFrontierTs) > behindGapSeconds) return true;
     }
-    return rowsPersistedThisSession > 0;
+    return rowsPersistedThisSession >= (isContinuation ? caughtUpRows : 1);
   }
 }
 

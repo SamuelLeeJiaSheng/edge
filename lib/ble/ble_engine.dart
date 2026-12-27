@@ -848,6 +848,11 @@ class _Session {
   /// before the current task's first HISTORY_START (diagnostics; first logs).
   int preStartHistoryEndsDropped = 0;
 
+  /// The token of the last such END that arrived after the current task's
+  /// request went out. The same one again means the band is still waiting on
+  /// the old burst and will not answer.
+  String? preStartEndToken;
+
   _Session(this.device);
 
   void cancelFirstStartWatchdog() {
@@ -3486,6 +3491,7 @@ class BleEngine {
     _historyAwaitingFirstStart = drains;
     session.ownedTaskGen = drains ? _historyTaskGen : null;
     session.cancelFirstStartWatchdog();
+    session.preStartEndToken = null;
     _setOffloadActive(drains);
     return _historyTaskGen;
   }
@@ -6938,7 +6944,8 @@ class BleEngine {
   /// through the ordinary abort boundary (no burst of this task exists, so
   /// there is no open chunk to protect or discard) and retry at most
   /// [kHistoryNoStartRetriesPerSession] times this session.
-  Future<void> _onFirstStartTimeout(_Session session, int taskGen) async {
+  Future<void> _onFirstStartTimeout(_Session session, int taskGen,
+      {bool reoffered = false}) async {
     if (_sessionIsStale(session) ||
         _historyTaskGen != taskGen ||
         session.historyTaskEnded ||
@@ -6948,8 +6955,8 @@ class BleEngine {
     _firstStartTimeouts++;
     final retry = session.noStartRetries < kHistoryNoStartRetriesPerSession;
     if (retry) session.noStartRetries++;
-    _log('[SYNC] no answer to SEND_HISTORICAL_DATA within '
-        '${kHistoryFirstStartTimeoutSeconds}s — ending the request with one '
+    _log('[SYNC] ${reoffered ? 'the band keeps re-offering an old burst' : 'no answer to SEND_HISTORICAL_DATA within ${kHistoryFirstStartTimeoutSeconds}s'}'
+        ' — ending the request with one '
         'abort${retry ? '; one retry after settle' : '; no further retry this session'}.');
     _log('[DIAG] inbound since SEND_HISTORICAL_DATA: '
         '${session.rx.closeWindow()} | session rx ${session.rx.totals()} '
@@ -7712,6 +7719,19 @@ class BleEngine {
             'duplicate from a previous task; dropping without ACK.',
           );
         }
+        // Re-offered after our request went out: the band is stuck on a burst
+        // a killed app never ACKed. Abort and retry now, not at the deadline.
+        // Without a retry left, the request keeps its full window.
+        if (session.firstStartWatchdog != null &&
+            session.noStartRetries < kHistoryNoStartRetriesPerSession) {
+          final token = m.token!.join(',');
+          if (session.preStartEndToken == token) {
+            session.cancelFirstStartWatchdog();
+            unawaited(_onFirstStartTimeout(session, _historyTaskGen,
+                reoffered: true));
+          }
+          session.preStartEndToken = token;
+        }
         return;
       }
       final tokenHex = m.token!
@@ -8359,6 +8379,7 @@ class BleEngine {
       rowsPersistedThisSession: d.recordsThisOffload,
       lastTrimAdvanced: d.lastTrimAdvanced,
       consecutiveUnproductiveCount: _autoContinue.unproductiveStreak,
+      isContinuation: _autoContinue.active,
       // Monotonic, not wall-clock: this ceiling must not un-arm itself if the
       // phone's clock steps backward mid-chain.
       elapsedSeconds: _autoContinue.elapsed(_monotonicSecs()),

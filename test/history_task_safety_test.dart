@@ -1465,6 +1465,42 @@ void main() {
       });
     });
 
+    test('the same old END twice after the request aborts at once and retries',
+        () {
+      fakeAsync((async) {
+        final r = _Rig();
+        r.engine.debugStartHistoricalRefresh();
+        async.elapse(Duration.zero);
+        r.rx(_historyEnd(expected: 3, token: 0x9350));
+        async.elapse(const Duration(seconds: 1));
+        expect(r.aborts, isEmpty, reason: 'one may be a straggler');
+        r.rx(_historyEnd(expected: 3, token: 0x9350));
+        async.elapse(const Duration(seconds: 1));
+        expect(r.aborts, hasLength(1));
+        expect(r.successResults, isEmpty, reason: 'never ACKed');
+        async.elapse(const Duration(seconds: 10));
+        expect(r.drainRequests, hasLength(2));
+
+        // The one retry is spent: the second request keeps its full window.
+        r.rx(_historyEnd(expected: 3, token: 0x9350));
+        r.rx(_historyEnd(expected: 3, token: 0x9350));
+        async.elapse(const Duration(seconds: 1));
+        expect(r.aborts, hasLength(1));
+      });
+    });
+
+    test('different old ENDs are stragglers, not a stuck band', () {
+      fakeAsync((async) {
+        final r = _Rig();
+        r.engine.debugStartHistoricalRefresh();
+        async.elapse(Duration.zero);
+        r.rx(_historyEnd(expected: 3, token: 0x9350));
+        r.rx(_historyEnd(expected: 3, token: 0x9351));
+        async.elapse(const Duration(seconds: 2));
+        expect(r.aborts, isEmpty);
+      });
+    });
+
     test('a START inside the window cancels it', () {
       fakeAsync((async) {
         final r = _Rig();
