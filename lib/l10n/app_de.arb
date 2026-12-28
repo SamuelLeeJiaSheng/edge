@@ -4890,7 +4890,7 @@
   "numRecovery": "Erholung",
   "numRecoverySub": "Wert, HRV, Ruhepuls, Stress",
   "numActivity": "Aktivität",
-  "numActivitySub": "Belastung, Schritte, Energie, Trainings",
+  "numActivitySub": "Herzfrequenz, Schritte, Belastung, Trainings",
   "numNever": "Nie geschrieben",
   "numNoPlace": "Standort und Routen",
   "numNoStream": "Sekundengenauer Puls",

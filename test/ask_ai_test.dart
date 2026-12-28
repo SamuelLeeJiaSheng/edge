@@ -143,8 +143,12 @@ void main() {
             'tst_min': UsualRange(410, 480), 'rmssd': UsualRange(54, 70),
             'rhr': UsualRange(52, 57), 'steps': UsualRange(5200, 9800),
           }, workouts: const [
-            (type: 'running', minutes: 42, avgHr: 153, zoneMin: [2, 5, 20, 12, 3]),
-          ])),
+            (type: 'running', startMs: null, minutes: 42, avgHr: 153, maxHr: 171, kcal: 420, strain: 9.1, zoneMin: [2, 5, 20, 12, 3]),
+          ], hours: (
+            hr: [for (var m = 0; m < 1200; m++) (DateTime(2026, 12, 28).millisecondsSinceEpoch ~/ 1000 + m * 60, 55 + m ~/ 30)],
+            stages: [for (var i = 0; i < 20; i++) (DateTime(2026, 12, 27, 23).millisecondsSinceEpoch ~/ 1000 + i * 1400, i.isEven ? 'light' : 'rem')],
+            steps: const {7: 320, 8: 1204, 12: 2210},
+          ))),
       'settings': () => AskSettings(
           app: AskApp.claude,
           me: 'Strap New',

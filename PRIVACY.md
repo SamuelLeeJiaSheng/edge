@@ -281,17 +281,19 @@ configure:
   access when you turn it on.
 - **Your numbers in a calendar** — off until you pick a calendar. The App then
   writes one all-day event a day, "Strap numbers", with the parts you leave
-  on: sleep (times, stages, efficiency, awakenings, naps), recovery (score,
-  HRV, resting heart rate, breathing rate, stress) and activity (strain,
-  steps, movement, energy, and each workout's type, length, average heart rate
-  and minutes in each heart rate zone), with your own usual range beside a
-  number once there is one. It is written after a sync, also when a sync runs
-  in the background. Your
+  on: sleep (times, each stage through the night, efficiency, awakenings,
+  naps), recovery (score, HRV and other beat-timing measures, resting and lowest
+  heart rate, breathing rate, stress, skin temperature, the irregular rhythm
+  check) and activity (heart rate every 5 minutes through the day and night,
+  steps by hour, strain, movement, energy, hours worn, and each workout's type,
+  start, length, heart rate, energy, strain and minutes in each heart rate
+  zone), with your own usual range beside a number once there is one. It is
+  written after a sync, also when a sync runs in the background. Your
   phone hands it to that calendar's own account, so Google, Apple or whoever
   runs the account stores it, and anyone or any AI app you let into that
   account can read it, with the rest of your calendars. Never written: your
   location and routes, second-by-second heart rate, your journal, notes and
-  photos, and workouts you marked private. The App keeps the last 30 days and
+  photos, and workouts you marked private or the heart rate during them. The App keeps the last 30 days and
   deletes older ones. "Stop and delete notes" removes them all; what an AI app
   already read stays in that app.
 - **Strava** — there is no Strava connection. Sharing a workout to Strava saves

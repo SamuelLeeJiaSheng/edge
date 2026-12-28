@@ -465,9 +465,12 @@ class _NumbersNoteState extends State<NumbersNote> {
                     spacing: S.x3,
                     children: [
                       Text(label, style: F.body.copyWith(color: p.ink2)),
-                      Text(value,
-                          style: F.body.copyWith(
-                              color: p.ink, fontWeight: FontWeight.w600)),
+                      // The hour-by-hour lines are for the AI: small.
+                      Text(value.trim(),
+                          style: value.length > 80
+                              ? F.cap.copyWith(color: p.ink)
+                              : F.body.copyWith(
+                                  color: p.ink, fontWeight: FontWeight.w600)),
                     ],
                   ),
                 ),

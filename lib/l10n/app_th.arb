@@ -18434,7 +18434,7 @@
   "numRecovery": "การฟื้นตัว",
   "numRecoverySub": "คะแนน HRV ชีพจรขณะพัก ความเครียด",
   "numActivity": "กิจกรรม",
-  "numActivitySub": "ความหนัก ก้าว พลังงาน การออกกำลัง",
+  "numActivitySub": "ชีพจร ก้าว ความหนัก การออกกำลัง",
   "numNever": "ไม่เขียนเลย",
   "numNoPlace": "ตำแหน่งและเส้นทาง",
   "numNoStream": "ชีพจรรายวินาที",

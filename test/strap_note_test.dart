@@ -124,12 +124,89 @@ void main() {
 
     test('a workout says its heart rate zones only when it has them', () {
       String line(List<num> z) => strapNoteLines(const {}, share: all, workouts: [
-            (type: 'running', minutes: 42, avgHr: 153, zoneMin: z)
+            (type: 'running', startMs: null, minutes: 42, avgHr: 153, maxHr: null, kcal: null, strain: null, zoneMin: z)
           ]).single.$2;
       expect(line(const []), 'running, 42m, average 153 bpm');
       expect(line(const [2, 5.4, 20, 10, 0]),
           'running, 42m, average 153 bpm, minutes in heart rate zones 1 to 5: 2, 5, 20, 10, 0');
     });
+  });
+
+  test('a full day carries its hours, and still fits in a Google event', () async {
+    final start = localDayStartSec(yesterday)!;
+    int at(int h, [int m = 0]) => start + h * 3600 + m * 60;
+    await LocalDb.putDayResult(
+        dayId: yesterday,
+        algoVersion: kAlgoVersion,
+        payloadJson: jsonEncode({
+          'date': yesterday,
+          'scalars': {'waking_hr': 71.4, 'sleeping_hr_nadir': 41, 'stress_si': 80},
+          'steps': {
+            'source': 'strap_counter',
+            'spans': [
+              {'start_ts': at(8), 'end_ts': at(9), 'steps': 300, 'from_band': true},
+              {'start_ts': at(8, 30), 'end_ts': at(9), 'steps': 20, 'from_band': false},
+            ],
+          },
+          'series': {
+            'hr_curve': [
+              for (var m = 0; m < 1440; m++)
+                if (m < 600 || m >= 660) {'t': at(0, m), 'v': 60 + m ~/ 60}
+            ],
+            'hypnogram': [
+              {'start': at(-1), 'end': at(1), 'stage': 'light'},
+              {'start': at(1), 'end': at(2), 'stage': 'deep'},
+              {'start': at(2), 'end': at(3), 'stage': 'wake'},
+            ],
+          },
+        }),
+        windowJson: '{}',
+        series: {'tst_min': 460, 'worn_min': 1300, 'steps': 320, 'brv_cv': .12, 'midsleep_sec': -3600});
+    await (await LocalDb.instance).insert('sessions', {
+      'id': 'p', 'start_ts': at(12), 'end_ts': at(13), 'type': 'running', //
+      'status': 'done', 'private': 1, 'created_at': 0,
+    });
+    final m = Map.fromEntries([
+      for (final (a, b) in (await StrapNote.linesByDay(days: 7))[yesterday]!) MapEntry(a, b)
+    ]);
+    expect(m['Steps by hour'], '08h 320');
+    expect(m['Sleep stages, each from its start time, estimated'],
+        '23:00 light, 01:00 deep, 02:00 awake');
+    expect(m['Middle of sleep at'], '03:00');
+    expect(m['Average heart rate awake'], '71 bpm');
+    expect(m['Lowest heart rate asleep'], '41 bpm');
+    expect(m['Breathing rate variation'], '12%');
+    final grid = m.entries.singleWhere((e) => e.key.startsWith('Heart rate in bpm')).value.split('\n');
+    expect(grid[1], '00h ${List.filled(12, 60).join(' ')}');
+    expect(grid.any((l) => l.startsWith('10h')), isFalse, reason: 'not worn');
+    expect(grid.any((l) => l.startsWith('12h')), isFalse, reason: 'a private workout');
+    expect(m.values.any((x) => x.contains('running')), isFalse);
+
+    await StrapNote.start(google);
+    expect(noteOf(yesterday)!.length, lessThanOrEqualTo(StrapNote.maxChars));
+  });
+
+  test('a day too long for the event says its heart rate more coarsely', () async {
+    final start = localDayStartSec(yesterday)!;
+    await LocalDb.putDayResult(
+        dayId: yesterday,
+        algoVersion: kAlgoVersion,
+        payloadJson: jsonEncode({
+          'date': yesterday,
+          'series': {
+            'hr_curve': [for (var m = 0; m < 1440; m++) {'t': start + m * 60, 'v': 120}],
+            'hypnogram': [
+              for (var i = 0; i < 480; i++)
+                {'start': start + i * 60, 'end': start + i * 60 + 60, 'stage': i.isEven ? 'light' : 'deep'}
+            ],
+          },
+        }),
+        windowJson: '{}',
+        series: {'tst_min': 460, 'worn_min': 1440});
+    final lines = (await StrapNote.linesByDay(days: 7))[yesterday]!;
+    expect([for (final (a, b) in lines) '$a: $b'].join('\n').length,
+        lessThanOrEqualTo(StrapNote.maxChars));
+    expect(lines.last.$1, contains('each number 10 minutes'));
   });
 
   test('a usual range needs two weeks of days before it is written', () async {
@@ -203,7 +280,7 @@ void main() {
       });
     }
     await StrapNote.start(google);
-    expect(noteOf(yesterday), contains('Workout: running, 42m, average 153 bpm'));
+    expect(noteOf(yesterday), contains('Workout: running, started 08:00, 42m, average 153 bpm'));
     expect(noteOf(yesterday), isNot(contains('yoga')));
   });
 

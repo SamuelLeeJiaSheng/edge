@@ -21272,7 +21272,7 @@
   "@numActivity": {
     "description": "Daily calendar note: numActivity"
   },
-  "numActivitySub": "Strain, steps, energy, workouts",
+  "numActivitySub": "Heart rate, steps, strain, workouts",
   "@numActivitySub": {
     "description": "Daily calendar note: numActivitySub"
   },

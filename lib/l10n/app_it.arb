@@ -4892,7 +4892,7 @@
   "numRecovery": "Recupero",
   "numRecoverySub": "Punteggio, HRV, battito a riposo, stress",
   "numActivity": "Attività",
-  "numActivitySub": "Sforzo, passi, energia, allenamenti",
+  "numActivitySub": "Battito, passi, sforzo, allenamenti",
   "numNever": "Mai scritto",
   "numNoPlace": "Posizione e percorsi",
   "numNoStream": "Battito secondo per secondo",

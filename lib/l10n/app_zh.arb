@@ -4890,7 +4890,7 @@
   "numRecovery": "恢复",
   "numRecoverySub": "评分、HRV、静息心率、压力",
   "numActivity": "活动",
-  "numActivitySub": "负荷、步数、能量、训练",
+  "numActivitySub": "心率、步数、负荷、训练",
   "numNever": "绝不写入",
   "numNoPlace": "位置和路线",
   "numNoStream": "逐秒心率",

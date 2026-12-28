@@ -4890,7 +4890,7 @@
   "numRecovery": "Recuperación",
   "numRecoverySub": "Puntuación, VFC, pulso en reposo, estrés",
   "numActivity": "Actividad",
-  "numActivitySub": "Esfuerzo, pasos, energía, entrenos",
+  "numActivitySub": "Frecuencia cardiaca, pasos, esfuerzo, entrenos",
   "numNever": "Nunca se escribe",
   "numNoPlace": "Ubicación y rutas",
   "numNoStream": "Pulso segundo a segundo",

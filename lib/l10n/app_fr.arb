@@ -4890,7 +4890,7 @@
   "numRecovery": "Récupération",
   "numRecoverySub": "Score, VFC, pouls au repos, stress",
   "numActivity": "Activité",
-  "numActivitySub": "Effort, pas, énergie, séances",
+  "numActivitySub": "Fréquence cardiaque, pas, effort, séances",
   "numNever": "Jamais écrit",
   "numNoPlace": "Position et itinéraires",
   "numNoStream": "Pouls seconde par seconde",

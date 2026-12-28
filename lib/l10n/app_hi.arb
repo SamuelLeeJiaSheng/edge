@@ -4890,7 +4890,7 @@
   "numRecovery": "रिकवरी",
   "numRecoverySub": "स्कोर, HRV, विश्राम हृदय गति, तनाव",
   "numActivity": "गतिविधि",
-  "numActivitySub": "स्ट्रेन, क़दम, ऊर्जा, वर्कआउट",
+  "numActivitySub": "हृदय गति, क़दम, स्ट्रेन, वर्कआउट",
   "numNever": "कभी नहीं लिखा जाता",
   "numNoPlace": "स्थान और रास्ते",
   "numNoStream": "हर सेकंड की हृदय गति",
